@@ -1,9 +1,10 @@
-[gd_resource type="TileSet" format=3 uid="uid://bjcge3uqakeg3"]
+[gd_resource type="TileSet" format=3]
 
 [ext_resource type="Texture2D" uid="uid://cioq7p4cmrca0" path="res://assets/PixelFantasy_Caves_1.0/mainlev_build.png" id="1_caves"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_caves"]
 texture = ExtResource("1_caves")
+texture_region_size = Vector2i(16, 16)
 6:40/0 = 0
 6:40/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 6:58/0 = 0
@@ -63,10 +64,28 @@ texture = ExtResource("1_caves")
 19:49/0 = 0
 19:49/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 47:1/0 = 0
-47:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -7, 8, -7, 8, -3, -8, -3)
+47:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
 47:1/0/physics_layer_0/polygon_0/one_way = true
+48:1/0 = 0
+48:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
+48:1/0/physics_layer_0/polygon_0/one_way = true
+49:1/0 = 0
+49:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
+49:1/0/physics_layer_0/polygon_0/one_way = true
+50:1/0 = 0
+50:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
+50:1/0/physics_layer_0/polygon_0/one_way = true
+51:1/0 = 0
+51:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
+51:1/0/physics_layer_0/polygon_0/one_way = true
+52:1/0 = 0
+52:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
+52:1/0/physics_layer_0/polygon_0/one_way = true
+53:1/0 = 0
+53:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
+53:1/0/physics_layer_0/polygon_0/one_way = true
 57:1/0 = 0
-57:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -7, 8, -7, 8, -3, -8, -3)
+57:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
 57:1/0/physics_layer_0/polygon_0/one_way = true
 
 [resource]
