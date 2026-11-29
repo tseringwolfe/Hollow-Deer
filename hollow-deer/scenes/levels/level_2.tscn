@@ -104,6 +104,7 @@ barriers = [NodePath("../Barriers/ArenaGate")]
 size = Vector2(16, 96)
 
 [node name="AntlerDropSpot" type="Marker2D" parent="."]
+unique_name_in_owner = true
 position = Vector2(648, 304)
 
 [node name="BossHealthBar" parent="." instance=ExtResource("8_health_bar")]
