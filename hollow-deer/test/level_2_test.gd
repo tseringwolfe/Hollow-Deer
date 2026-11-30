@@ -56,6 +56,8 @@ func test_route_from_spawn_to_arena_is_not_sealed() -> void:
 func test_arena_encounter_includes_wolf_and_gate() -> void:
 	var runner := scene_runner(LEVEL_2)
 	var level := runner.scene()
+	# EncounterTrigger disables barrier collision with set_deferred, so let it apply.
+	await _wait_physics_frames(2)
 	var encounter := level.get_node("ArenaEncounter") as EncounterTrigger
 	assert_array(encounter.enemies).contains([level.get_node("Wolf")])
 	assert_array(encounter.barriers).contains([level.get_node("Barriers/ArenaGate")])

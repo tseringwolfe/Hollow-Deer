@@ -59,6 +59,8 @@ func test_route_from_spawn_to_exit_is_not_sealed() -> void:
 
 func test_encounters_have_enemies_and_start_open() -> void:
 	var runner := scene_runner(LEVEL_1)
+	# EncounterTrigger disables barrier collision with set_deferred, so let it apply.
+	await _wait_physics_frames(2)
 	var encounters := runner.scene().find_children("*", "EncounterTrigger", true, false)
 	assert_int(encounters.size()).is_greater(0)
 	for node: Node in encounters:
