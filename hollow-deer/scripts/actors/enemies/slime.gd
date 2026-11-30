@@ -23,7 +23,10 @@ func _move_in_direction(dir: float, speed: float, delta: float) -> bool:
 	_face(dir)
 	# Probe where the hop will land: time in the air is 2 * v / g.
 	# (hop_interval is the pause on the ground, not the flight time.)
-	var air_time := 2.0 * absf(hop_velocity) / maxf(get_gravity().y, 1.0)
+	# Physics runs in fixed steps and skips gravity on the take-off frame, so
+	# the real hop lasts about one step longer than the formula says.
+	var air_time := 2.0 * absf(hop_velocity) / maxf(get_gravity().y, 1.0) \
+			+ get_physics_process_delta_time()
 	if _is_path_blocked(dir, speed * air_time):
 		return false
 	velocity = Vector2(dir * speed, hop_velocity)

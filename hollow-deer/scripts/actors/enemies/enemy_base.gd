@@ -23,6 +23,9 @@ enum State { IDLE, CHASE, ATTACK, HURT, DEAD }
 @export var ledge_check_distance: float = 8.0
 ## A drop deeper than this counts as a ledge.
 @export var ledge_check_depth: float = 12.0
+## Ledge check depth while airborne (e.g. a slime hit mid-hop), measured from
+## the enemy's current height, so it must also cover the height of a hop.
+@export var airborne_ledge_check_depth: float = 40.0
 
 @export_group("Patrol")
 ## How far from its spawn point the enemy wanders while idle. 0 stands still.
@@ -185,8 +188,16 @@ func _update_hurt(delta: float) -> void:
 	# Slide to a stop over the hurt time.
 	velocity.x = move_toward(velocity.x, 0.0, knockback_speed / hurt_time * delta)
 	# Knockback must not push the enemy off a ledge or into a wall.
-	if _is_path_blocked(signf(velocity.x), ledge_check_distance):
-		velocity.x = 0.0
+	var dir := signf(velocity.x)
+	if is_on_floor():
+		if _is_path_blocked(dir, ledge_check_distance):
+			velocity.x = 0.0
+	elif dir != 0.0:
+		var step := Vector2(dir * ledge_check_distance, 0.0)
+		var ahead := global_transform.translated(step)
+		if test_move(global_transform, step) \
+				or not test_move(ahead, Vector2(0.0, airborne_ledge_check_depth)):
+			velocity.x = 0.0
 	if _state_time >= hurt_time:
 		_change_state(State.CHASE if _target else State.IDLE)
 
