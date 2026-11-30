@@ -52,7 +52,9 @@ func _process(delta: float) -> void:
 		_advance()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+# _input, not _unhandled_input: the full-screen panels are Controls that would
+# consume mouse clicks first, so clicking (attack) could never advance.
+func _input(event: InputEvent) -> void:
 	if _done or _switching:
 		return
 	if event.is_action_pressed(&"pause"):
@@ -119,7 +121,22 @@ func _finish() -> void:
 	if _done:
 		return
 	_done = true
-	finished.emit()
 	if next_scene == "":
+		_show_last_panel()
+		finished.emit()
 		return
+	finished.emit()
 	SceneManager.change_scene(next_scene, next_spawn)
+
+
+## With nowhere to go next (the ending, until credits exist), skipping jumps to
+## the final panel and shows it fully, so the cutscene holds on its last shot.
+func _show_last_panel() -> void:
+	if panels.is_empty():
+		return
+	if _index != panels.size() - 1:
+		_show_panel(panels.size() - 1)
+	if _typing != null:
+		_typing.kill()
+	_caption.visible_ratio = 1.0
+	_fade.modulate.a = 0.0
