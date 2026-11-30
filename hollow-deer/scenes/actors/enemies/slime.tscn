@@ -140,9 +140,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_c7v1j")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"death",
-"speed": 8.0
+"speed": 16.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -198,6 +198,7 @@ move_speed = 50.0
 [node name="AnimatedSprite2D" parent="." index="0"]
 position = Vector2(0, -8)
 sprite_frames = SubResource("SpriteFrames_gbvcw")
-animation = &"walk"
-frame_progress = 0.6269019
+animation = &"death"
+frame = 7
+frame_progress = 1.0
 flip_h = true
