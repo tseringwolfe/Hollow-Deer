@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/antler_pickup.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
+size = Vector2(28, 24)
+
+[node name="AntlerPickup" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="Visual" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.9)
+color = Color(1, 0.92, 0.55, 0.35)
+polygon = PackedVector2Array(0, -30, 12, -24, 18, -12, 12, 0, 0, 4, -12, 0, -18, -12, -12, -24)
+
+[node name="LeftAntler" type="Polygon2D" parent="Visual"]
+color = Color(0.9, 0.85, 0.7, 1)
+polygon = PackedVector2Array(-2, 0, -4, -10, -10, -14, -12, -22, -9, -21, -7, -16, -5, -18, -6, -26, -3, -24, -2, -14, 0, -6)
+
+[node name="RightAntler" type="Polygon2D" parent="Visual"]
+color = Color(0.9, 0.85, 0.7, 1)
+polygon = PackedVector2Array(2, 0, 4, -10, 10, -14, 12, -22, 9, -21, 7, -16, 5, -18, 6, -26, 3, -24, 2, -14, 0, -6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_pickup")

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dtcgj24l6d3ik"]
 
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="1_2venv"]
+[ext_resource type="PackedScene" uid="uid://c7hrjd27478qi" path="res://scenes/actors/enemies/slime.tscn" id="2_paw1w"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_olr6o"]
 
@@ -14,6 +15,11 @@ position = Vector2(100, 150)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=2044707598]
 zoom = Vector2(6, 6)
+
+[node name="Slime" parent="." unique_id=1503144440 instance=ExtResource("2_paw1w")]
+position = Vector2(248, 151)
+hop_velocity = -140.0
+hop_interval = 0.6
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=261207557]
 position = Vector2(320, 160)
