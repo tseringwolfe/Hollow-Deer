@@ -5,8 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="4_enemy_base"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
-[ext_resource type="PackedScene" path="res://scenes/components/level_transition.tscn" id="6_transition"]
 [ext_resource type="TileSet" path="res://resources/tilesets/caves_tileset.tres" id="7_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="13_trapdoor"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="8_bg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
 
@@ -216,7 +216,7 @@ position = Vector2(504, 592)
 [node name="HealthPotionSpot" type="Marker2D" parent="."]
 position = Vector2(456, 592)
 
-[node name="ExitToLevel2" parent="." instance=ExtResource("6_transition")]
+[node name="ExitToLevel2" parent="." instance=ExtResource("13_trapdoor")]
 position = Vector2(512, 368)
 target_scene = "res://scenes/levels/level_2.tscn"
 target_spawn = &"SpawnFromLevel1"
