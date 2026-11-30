@@ -129,7 +129,10 @@ func _start_dash() -> void:
 	
 	# TODO: implement offset calculation
 	# TODO: create dictionary for parameters
-	VFXManager.play("dash", global_position, _dash_direction < 0)
+	if is_on_floor():
+		VFXManager.play("dash", global_position, _dash_direction < 0)
+	else:
+		VFXManager.play("air_dash", global_position, _dash_direction < 0)
 		
 	dash_started.emit()
 
