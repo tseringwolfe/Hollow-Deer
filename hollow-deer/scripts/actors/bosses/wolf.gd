@@ -306,7 +306,11 @@ func _begin_active() -> void:
 
 func _fire_bolts() -> void:
 	var origin := global_position + Vector2(BOLT_OFFSET.x * _facing, BOLT_OFFSET.y)
-	var aim := origin.direction_to(_target.global_position)
+	# Aim at the body, not the feet: the target's origin sits on the floor, so
+	# a bolt aimed there would hit the ground before reaching a grounded player.
+	var shape := _target.get_node_or_null("CollisionShape2D") as Node2D
+	var aim_point := shape.global_position if shape else _target.global_position
+	var aim := origin.direction_to(aim_point)
 	var count := 1 if _phase < 3 else 3
 	for i in count:
 		var angle := deg_to_rad(bolt_spread_degrees) * (i - (count - 1) / 2.0)
