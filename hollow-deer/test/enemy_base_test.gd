@@ -12,6 +12,10 @@ func before_test() -> void:
 	add_child(_arena)
 
 
+func after_test() -> void:
+	EnemyBase.max_attackers = 2
+
+
 ## Spawns the enemy on a floor that runs from x = -300 to floor_right.
 func _spawn_enemy(x: float, floor_right: float = 600.0) -> EnemyBase:
 	_arena.add_floor(-300.0, floor_right)
@@ -176,3 +180,66 @@ func test_keeps_patrolling_when_blocked_from_home() -> void:
 
 	assert_float(max_x - min_x).is_greater(20.0)
 	assert_float(min_x).is_greater(75.0)
+
+
+## Spawns a still enemy at x, for tests that place several around the player.
+func _spawn_still_enemy(x: float) -> EnemyBase:
+	var enemy := (load(ENEMY) as PackedScene).instantiate() as EnemyBase
+	enemy.patrol_distance = 0.0
+	enemy.position = Vector2(x, 0.0)
+	_arena.add_child(enemy)
+	return enemy
+
+
+func test_a_group_takes_turns_attacking() -> void:
+	_arena.add_floor(-300.0, 300.0)
+	_arena.add_player(Vector2(0.0, 0.0))
+	var enemies: Array[EnemyBase] = [
+		_spawn_still_enemy(-10.0), _spawn_still_enemy(10.0), _spawn_still_enemy(-8.0)]
+
+	var most_at_once := 0
+	var attacked: Array[EnemyBase] = []
+	for i in 180:
+		await get_tree().physics_frame
+		var attacking := enemies.filter(
+			func(e: EnemyBase) -> bool: return e._state == EnemyBase.State.ATTACK)
+		most_at_once = maxi(most_at_once, attacking.size())
+		for e: EnemyBase in attacking:
+			if e not in attacked:
+				attacked.append(e)
+
+	assert_int(most_at_once).is_equal(EnemyBase.max_attackers)
+	# The one left waiting still gets its turn.
+	assert_int(attacked.size()).is_equal(3)
+
+
+func test_waiting_enemy_holds_still() -> void:
+	EnemyBase.max_attackers = 1
+	_arena.add_floor(-300.0, 300.0)
+	_arena.add_player(Vector2(0.0, 0.0))
+	var first := _spawn_still_enemy(-10.0)
+	await _arena.wait_until(func() -> bool: return first._state == EnemyBase.State.ATTACK)
+	var waiting := _spawn_still_enemy(10.0)
+	# A frame or two of chasing before its attack box registers the player.
+	await _arena.wait(0.1)
+	var held_x := waiting.global_position.x
+	await _arena.wait(0.3)
+
+	assert_int(waiting._state).is_equal(EnemyBase.State.CHASE)
+	assert_float(waiting.global_position.x).is_equal_approx(held_x, 0.1)
+
+
+func test_dying_mid_windup_frees_the_turn() -> void:
+	EnemyBase.max_attackers = 1
+	_arena.add_floor(-300.0, 300.0)
+	_arena.add_player(Vector2(0.0, 0.0))
+	var first := _spawn_still_enemy(-10.0)
+	await _arena.wait_until(func() -> bool: return first._state == EnemyBase.State.ATTACK)
+	var second := _spawn_still_enemy(10.0)
+	await _arena.wait(0.1)
+	assert_int(second._state).is_not_equal(EnemyBase.State.ATTACK)
+
+	first.take_damage(first.max_health)
+	var took_turn := await _arena.wait_until(
+		func() -> bool: return second._state == EnemyBase.State.ATTACK, 0.5)
+	assert_bool(took_turn).is_true()
