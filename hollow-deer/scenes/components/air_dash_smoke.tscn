@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://2j38f4qb0r7h"]
+
+[ext_resource type="Script" uid="uid://bytms8rvdxrxj" path="res://scripts/components/vfx.gd" id="1_n07px"]
+[ext_resource type="Texture2D" uid="uid://4mjvr2g65o1g" path="res://assets/dash_sheets/SmokeNDust P03 VFX 4.png" id="2_n07px"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0on6g"]
+atlas = ExtResource("2_n07px")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qdmyd"]
+atlas = ExtResource("2_n07px")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ylhrf"]
+atlas = ExtResource("2_n07px")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b1vay"]
+atlas = ExtResource("2_n07px")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m2ki5"]
+atlas = ExtResource("2_n07px")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nlrc4"]
+atlas = ExtResource("2_n07px")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_phwha"]
+atlas = ExtResource("2_n07px")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gbvcw"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0on6g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qdmyd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ylhrf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b1vay")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m2ki5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nlrc4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_phwha")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 12.0
+}]
+
+[node name="AirDashSmoke" type="Node2D" unique_id=2105960111]
+script = ExtResource("1_n07px")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=202906144]
+position = Vector2(-1, -10)
+sprite_frames = SubResource("SpriteFrames_gbvcw")
+autoplay = "default"
+frame = 6
+frame_progress = 1.0

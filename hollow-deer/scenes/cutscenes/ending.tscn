@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/cutscenes/cutscene_panel.gd" id="2_panel"]
+
+[sub_resource type="Resource" id="Panel_E1"]
+script = ExtResource("2_panel")
+duration = 4.0
+placeholder_color = Color(0.1, 0.07, 0.12, 1)
+shot_description = "E1: Medium. The Wolf collapses in the arena and the antlers fall from his grip."
+
+[sub_resource type="Resource" id="Panel_E2"]
+script = ExtResource("2_panel")
+duration = 4.0
+flash = true
+placeholder_color = Color(0.25, 0.22, 0.12, 1)
+shot_description = "E2: Close-up. The antlers settle back onto the deer's head and flare with light."
+
+[sub_resource type="Resource" id="Panel_E3"]
+script = ExtResource("2_panel")
+caption = "Without his stolen power, the wolf was just a lonesome wolf again."
+duration = 6.0
+placeholder_color = Color(0.1, 0.1, 0.13, 1)
+shot_description = "E3: Medium. The Wolf, shrunk to a scrawny ordinary wolf, slinks off into the dark."
+
+[sub_resource type="Resource" id="Panel_E4"]
+script = ExtResource("2_panel")
+caption = "The antlers' light reached every corner of the dungeon."
+duration = 6.0
+placeholder_color = Color(0.22, 0.2, 0.14, 1)
+shot_description = "E4: Wide. Light spreads up through the dungeon and the darkness dissolves."
+
+[sub_resource type="Resource" id="Panel_E5"]
+script = ExtResource("2_panel")
+caption = "And the forest bloomed once more."
+duration = 7.0
+placeholder_color = Color(0.14, 0.26, 0.16, 1)
+shot_description = "E5: Wide. The forest clearing is restored and glowing, the deer standing in the center."
+
+[sub_resource type="Resource" id="Panel_E6"]
+script = ExtResource("2_panel")
+caption = "Hollow Deer"
+duration = 4.0
+placeholder_color = Color(0.02, 0.02, 0.03, 1)
+shot_description = "E6: Title card. The Hollow Deer logo, then fade into the credits."
+
+[node name="Ending" instance=ExtResource("1_player")]
+panels = Array[ExtResource("2_panel")]([SubResource("Panel_E1"), SubResource("Panel_E2"), SubResource("Panel_E3"), SubResource("Panel_E4"), SubResource("Panel_E5"), SubResource("Panel_E6")])
