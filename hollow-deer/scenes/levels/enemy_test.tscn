@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="4_enemy_base"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/rat.tscn" id="5_rat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(600, 20)
@@ -17,7 +18,6 @@ script = ExtResource("1_script")
 [node name="Player" parent="." unique_id=1629465873 instance=ExtResource("2_player")]
 unique_name_in_owner = true
 position = Vector2(60, 150)
-collision_layer = 2
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1430426987]
 zoom = Vector2(4, 4)
@@ -25,13 +25,25 @@ zoom = Vector2(4, 4)
 [node name="Enemies" type="Node2D" parent="." unique_id=1260124417]
 unique_name_in_owner = true
 
-[node name="Slime" parent="Enemies" unique_id=1760210157 instance=ExtResource("3_slime")]
+[node name="Rat" parent="Enemies" instance=ExtResource("5_rat")]
 position = Vector2(200, 150)
+
+[node name="Slime" parent="Enemies" unique_id=1760210157 instance=ExtResource("3_slime")]
+position = Vector2(310, 150)
 hop_velocity = -140.0
 hop_interval = 0.6
 
 [node name="Walker" parent="Enemies" unique_id=583324107 instance=ExtResource("4_enemy_base")]
-position = Vector2(320, 150)
+position = Vector2(470, 150)
+patrol_distance = 16.0
+
+[node name="Walker2" parent="Enemies" instance=ExtResource("4_enemy_base")]
+position = Vector2(490, 150)
+patrol_distance = 16.0
+
+[node name="Walker3" parent="Enemies" instance=ExtResource("4_enemy_base")]
+position = Vector2(510, 150)
+patrol_distance = 16.0
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=273605537]
 position = Vector2(300, 160)
