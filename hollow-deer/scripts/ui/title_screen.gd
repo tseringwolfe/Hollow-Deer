@@ -14,7 +14,10 @@ func _ready() -> void:
 
 func _on_start_pressed() -> void:
 	_start_button.disabled = true
-	SceneManager.change_scene(FIRST_LEVEL)
+	var result := await SceneManager.change_scene(FIRST_LEVEL)
+	if result != OK and get_tree().current_scene == self:
+		_start_button.disabled = false
+		_start_button.grab_focus()
 
 
 func _on_quit_pressed() -> void:

@@ -36,12 +36,12 @@ func _ready() -> void:
 	add_child(_fade_rect)
 
 
-func change_scene(path: String, spawn_name: StringName = &"", arrival: StringName = &"") -> void:
+func change_scene(path: String, spawn_name: StringName = &"", arrival: StringName = &"") -> Error:
 	if is_transitioning:
-		return
+		return ERR_BUSY
 	if not ResourceLoader.exists(path):
 		push_error("SceneManager: scene not found: %s" % path)
-		return
+		return ERR_FILE_NOT_FOUND
 	is_transitioning = true
 	transition_started.emit(path)
 	get_tree().paused = true
@@ -52,7 +52,7 @@ func change_scene(path: String, spawn_name: StringName = &"", arrival: StringNam
 		get_tree().paused = false
 		await _fade_to(0.0)
 		is_transitioning = false
-		return
+		return err
 	await get_tree().scene_changed
 	var new_scene := get_tree().current_scene
 	if spawn_name != &"":
@@ -63,6 +63,7 @@ func change_scene(path: String, spawn_name: StringName = &"", arrival: StringNam
 	get_tree().paused = false
 	await _fade_to(0.0)
 	is_transitioning = false
+	return OK
 
 
 ## Reloads the current level from its start. Useful for death and restart flows.
