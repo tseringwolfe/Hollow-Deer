@@ -9,11 +9,14 @@ extends CharacterBody2D
 ## invulnerable while it roars between phases.
 
 signal fight_started
-## The player died mid-fight; the Wolf is back to full health and asleep.
+## The fight was reset (the player died); the Wolf is back to full health and asleep.
 signal fight_reset
 signal phase_changed(phase: int)
 signal health_changed(current: int, maximum: int)
-signal attack_landed(target: Node2D, damage: int)
+## An attack's windup began. attack is "swipe", "thrust", "magic_bolt" or "antler_spikes".
+signal attack_started(attack: StringName)
+## An attack hit something. attack names which one, as in attack_started.
+signal attack_landed(target: Node2D, damage: int, attack: StringName)
 signal died
 
 enum State { DORMANT, CHASE, WINDUP, ACTIVE, RECOVER, ROAR, DEAD }
@@ -101,8 +104,9 @@ func _physics_process(delta: float) -> void:
 	_state_time += delta
 
 	if _state != State.DORMANT and _state != State.DEAD and not is_instance_valid(_target):
-		# Player was freed (e.g. died and the level reloaded them).
-		_reset_fight()
+		# Backup for when the player is freed (e.g. the level reloads) and
+		# nobody called reset_fight().
+		reset_fight()
 
 	match _state:
 		State.DORMANT, State.RECOVER, State.ROAR, State.WINDUP:
@@ -149,6 +153,25 @@ func get_phase_thresholds() -> Array[float]:
 	return [phase_two_at, phase_three_at]
 
 
+## Puts the Wolf back to its pre-fight state so a retry starts fresh:
+## full health, phase 1, asleep, and no bolts or spikes left in the arena.
+## The level calls this when the player dies. A respawn that only moves the
+## player leaves the node alive, so the Wolf can't notice that on its own.
+## Does nothing before the fight starts or once the Wolf is dead.
+## The player starts the next fight by walking into the detection area again.
+func reset_fight() -> void:
+	if _state == State.DORMANT or _state == State.DEAD:
+		return
+	_target = null
+	_health = max_health
+	_phase = 1
+	_repeat_count = 0
+	velocity = Vector2.ZERO
+	_clear_hazards()
+	_change_state(State.DORMANT)
+	fight_reset.emit()
+
+
 func _change_state(new_state: State) -> void:
 	_state = new_state
 	_state_time = 0.0
@@ -180,19 +203,6 @@ func _change_state(new_state: State) -> void:
 			tween.tween_interval(1.0)
 			tween.tween_property(self, "modulate:a", 0.0, 0.8)
 			tween.finished.connect(queue_free)
-
-
-## Puts the Wolf back to its pre-fight state so a retry starts fresh:
-## full health, phase 1, asleep, and no bolts or spikes left in the arena.
-func _reset_fight() -> void:
-	_target = null
-	_health = max_health
-	_phase = 1
-	_repeat_count = 0
-	velocity = Vector2.ZERO
-	_clear_hazards()
-	_change_state(State.DORMANT)
-	fight_reset.emit()
 
 
 ## Removes any bolts and spikes still in the arena, so they cannot hit the
@@ -241,7 +251,7 @@ func _update_active() -> void:
 	var is_melee := _attack == Attack.SWIPE or _attack == Attack.THRUST
 	if is_melee and not _has_hit and _melee_area.overlaps_body(_target):
 		_has_hit = true
-		_deal_damage(_target, swipe_damage if _attack == Attack.SWIPE else thrust_damage)
+		_deal_damage(_target, swipe_damage if _attack == Attack.SWIPE else thrust_damage, _attack)
 
 	if _state_time >= _active_time:
 		velocity.x = 0.0
@@ -287,6 +297,7 @@ func _begin_windup() -> void:
 			_sprite.modulate = magic_tint
 			_play("summon")
 	_windup_time *= _pace()
+	attack_started.emit(_attack_name(_attack))
 
 
 func _begin_active() -> void:
@@ -317,7 +328,7 @@ func _fire_bolts() -> void:
 		var bolt: WolfMagicBolt = BOLT_SCENE.instantiate()
 		bolt.top_level = true
 		add_child(bolt)
-		bolt.hit.connect(_on_hazard_hit)
+		bolt.hit.connect(_on_hazard_hit.bind(Attack.MAGIC_BOLT))
 		bolt.launch(origin, aim.rotated(angle))
 
 
@@ -330,12 +341,12 @@ func _summon_spikes() -> void:
 		var spike: WolfAntlerSpike = SPIKE_SCENE.instantiate()
 		spike.top_level = true
 		add_child(spike)
-		spike.hit.connect(_on_hazard_hit)
+		spike.hit.connect(_on_hazard_hit.bind(Attack.ANTLER_SPIKES))
 		spike.global_position = Vector2(center_x + offset, global_position.y)
 
 
-func _deal_damage(body: Node2D, damage: int) -> void:
-	attack_landed.emit(body, damage)
+func _deal_damage(body: Node2D, damage: int, attack: Attack) -> void:
+	attack_landed.emit(body, damage, _attack_name(attack))
 	# Works automatically once the player gets a take_damage(amount) method.
 	if body.has_method("take_damage"):
 		body.call("take_damage", damage)
@@ -344,6 +355,11 @@ func _deal_damage(body: Node2D, damage: int) -> void:
 ## Windups and recovery shrink each phase.
 func _pace() -> float:
 	return pow(phase_speedup, _phase - 1)
+
+
+## "swipe", "thrust", "magic_bolt" or "antler_spikes".
+func _attack_name(attack: Attack) -> StringName:
+	return StringName((Attack.keys()[attack] as String).to_lower())
 
 
 func _phase_for_health() -> int:
@@ -395,5 +411,5 @@ func _on_detection_area_body_entered(body: Node2D) -> void:
 	_change_state(State.ROAR)
 
 
-func _on_hazard_hit(body: Node2D, damage: int) -> void:
-	attack_landed.emit(body, damage)
+func _on_hazard_hit(body: Node2D, damage: int, attack: Attack) -> void:
+	attack_landed.emit(body, damage, _attack_name(attack))

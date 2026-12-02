@@ -149,3 +149,36 @@ func test_antlers_collected_after_cutscene_emits_recovered() -> void:
 	player.global_position = antlers.global_position + Vector2(0, -6)
 	await _wait_physics_frames(4)
 	assert_bool(recovered[0]).is_true()
+
+
+func test_player_death_mid_fight_resets_wolf() -> void:
+	var runner := scene_runner(LEVEL_2)
+	var level := runner.scene()
+	var wolf := level.get_node("Wolf") as WolfBoss
+	var player := level.get_node("Player")
+	var resets := [0]
+	wolf.fight_reset.connect(func() -> void: resets[0] += 1)
+	await _wait_physics_frames(2)
+
+	wolf._on_detection_area_body_entered(player)
+	player.emit_signal("died")
+	assert_int(resets[0]).is_equal(1)
+	assert_int(wolf.get_health()).is_equal(wolf.max_health)
+	assert_int(wolf.get_phase()).is_equal(1)
+
+	# The Wolf is asleep again, so a second death signal changes nothing.
+	player.emit_signal("died")
+	assert_int(resets[0]).is_equal(1)
+
+
+func test_player_death_before_fight_leaves_wolf_alone() -> void:
+	var runner := scene_runner(LEVEL_2)
+	var level := runner.scene()
+	var wolf := level.get_node("Wolf") as WolfBoss
+	var resets := [0]
+	wolf.fight_reset.connect(func() -> void: resets[0] += 1)
+	await _wait_physics_frames(2)
+
+	level.get_node("Player").emit_signal("died")
+
+	assert_int(resets[0]).is_equal(0)
