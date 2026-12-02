@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/cutscenes/cutscene_panel.gd" id="2_panel"]
+
+[sub_resource type="Resource" id="Panel_O1"]
+script = ExtResource("2_panel")
+caption = "Deep in the old forest, a deer's antlers kept the woods alive."
+duration = 7.0
+placeholder_color = Color(0.08, 0.12, 0.22, 1)
+shot_description = "O1: Wide. Moonlit forest clearing. The deer sleeps under a tree, its antlers glowing softly."
+
+[sub_resource type="Resource" id="Panel_O2"]
+script = ExtResource("2_panel")
+duration = 4.0
+placeholder_color = Color(0.12, 0.2, 0.25, 1)
+shot_description = "O2: Close-up. The glowing antlers. Light pulses out to nearby plants."
+
+[sub_resource type="Resource" id="Panel_O3"]
+script = ExtResource("2_panel")
+caption = "But one wolf could never resist a treasure that wasn't his."
+duration = 6.0
+placeholder_color = Color(0.06, 0.08, 0.12, 1)
+shot_description = "O3: Medium. The Wolf's eyes in the bushes. He is draped in stolen trinkets."
+
+[sub_resource type="Resource" id="Panel_O4"]
+script = ExtResource("2_panel")
+duration = 3.0
+flash = true
+placeholder_color = Color(0.03, 0.03, 0.05, 1)
+shot_description = "O4: Action. Silhouette of the Wolf tearing the antlers away."
+
+[sub_resource type="Resource" id="Panel_O5"]
+script = ExtResource("2_panel")
+caption = "He fled into the dungeon below, and the forest began to fade."
+duration = 7.0
+placeholder_color = Color(0.07, 0.08, 0.1, 1)
+shot_description = "O5: Wide. The antlerless deer watches the Wolf flee into a cave in the hillside. The forest dims."
+
+[sub_resource type="Resource" id="Panel_O6"]
+script = ExtResource("2_panel")
+caption = "The deer would take them back."
+duration = 6.0
+placeholder_color = Color(0.05, 0.05, 0.07, 1)
+shot_description = "O6: Medium. At the cave mouth, the deer picks up an old scythe left at the entrance."
+
+[node name="Opening" instance=ExtResource("1_player")]
+panels = Array[ExtResource("2_panel")]([SubResource("Panel_O1"), SubResource("Panel_O2"), SubResource("Panel_O3"), SubResource("Panel_O4"), SubResource("Panel_O5"), SubResource("Panel_O6")])
+next_scene = "res://scenes/levels/level_1.tscn"
+next_spawn = &"SpawnFromTutorial"

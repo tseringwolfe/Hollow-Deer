@@ -129,9 +129,52 @@ func _start_dash() -> void:
 	
 	# TODO: implement offset calculation
 	# TODO: create dictionary for parameters
-	VFXManager.play("dash", global_position, _dash_direction < 0)
+	if is_on_floor():
+		VFXManager.play("dash", global_position, _dash_direction < 0)
+	else:
+		VFXManager.play("air_dash", global_position, _dash_direction < 0)
 		
 	dash_started.emit()
+
+signal health_changed(current: int, maximum: int)
+signal died
+
+@export var max_health: int = 5
+@export var invincible_time: float = 0.5 #seconds player cant be hurt after a hit
+
+var health: int = 5
+var _invincible: bool = false
+var _dead: bool = false
+
+
+func _ready() -> void:
+	health = max_health
+	health_changed.emit(health, max_health)#show HP when level starts
+
+#called by enemies
+func take_damage(amount: int) -> void:
+	if _dead or _invincible:
+		return
+
+	health = maxi(health - amount, 0)
+	health_changed.emit(health, max_health)
+
+	if health == 0:
+		_die()
+		return
+
+	_invincible = true
+	animated_sprite.modulate = Color.RED #tints the deer red
+	await get_tree().create_timer(invincible_time).timeout #creates timer for invincible_time
+	animated_sprite.modulate = Color.WHITE #undo tint
+	_invincible = false
+
+
+func _die() -> void:
+	_dead = true
+	velocity = Vector2.ZERO
+	set_physics_process(false)#stop moving
+	died.emit()
 
 func _update_dash(delta: float) -> void:
 	velocity.x = _dash_direction * dash_speed
