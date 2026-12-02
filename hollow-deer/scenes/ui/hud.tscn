@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bpek3rlnf6n76"]
+
+[ext_resource type="Script" uid="uid://dwhlumm73mbs0" path="res://scripts/ui/hud.gd" id="1_0mwgc"]
+
+[node name="HUD" type="CanvasLayer" unique_id=104746413]
+layer = 5
+script = ExtResource("1_0mwgc")
+
+[node name="HealthLabel" type="Label" parent="." unique_id=1828668073]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 71.0
+offset_bottom = 39.0
+theme_override_font_sizes/font_size = 24
+text = "HP: 5/5"
