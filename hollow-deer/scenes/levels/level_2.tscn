@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/boss_health_bar.tscn" id="8_health_bar"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="9_bg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="10_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/debug/playtest_logger.tscn" id="11_logger"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(16, 96)
@@ -109,4 +110,7 @@ unique_name_in_owner = true
 position = Vector2(648, 304)
 
 [node name="BossHealthBar" parent="." instance=ExtResource("8_health_bar")]
+unique_name_in_owner = true
+
+[node name="PlaytestLogger" parent="." instance=ExtResource("11_logger")]
 unique_name_in_owner = true
