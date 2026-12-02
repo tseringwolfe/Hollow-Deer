@@ -19,6 +19,12 @@ TODO
 ## Project layout
 See [`docs/conventions.md`](docs/conventions.md) for folder, scene, and workflow rules.
 
+## Developer tools
+See [`docs/tools.md`](docs/tools.md).
+- **F1** in game opens the debug menu (editor and debug builds only).
+- `tools/validate.sh` checks the project before a PR.
+- `tools/export.sh` builds Web and Windows versions into `build/`.
+
 ## Credits and licenses
 Outside assets are listed in [`hollow-deer/assets/CREDITS.md`](hollow-deer/assets/CREDITS.md).
 
