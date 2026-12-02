@@ -1,11 +1,12 @@
 extends Node2D
 ## Level 2: a short approach, a checkpoint, then the Wolf arena.
-## Approach: tall block (climb the wooden steps), dip, step up to the
-## arena checkpoint. Walking into the arena closes the gate behind the player;
+## Approach: wall-jump up the shaft beside the tall block, drop into the dip,
+## walk under its left wall and wall-jump up the second shaft to the arena
+## checkpoint. Walking into the arena closes the gate behind the player;
 ## it opens again once the Wolf and the arena grunts are defeated.
 ## The arena floor is flat because the Wolf's antler spikes assume it. The three
-## platforms are one-way wooden planks 2 tiles up, above the spikes: jump straight
-## up onto the step under either end, then up through the plank.
+## platforms are one-way wooden planks 1 tile up: jump straight up through them
+## from the floor, and walk underneath them.
 ##
 ## Placeholders until other tasks land:
 ## - Checkpoints/* are markers where L02 checkpoints go.
