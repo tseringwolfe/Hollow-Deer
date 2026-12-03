@@ -18,7 +18,8 @@ extends Node2D
 ## - Entrance: a fake wall at the bottom-left of Tier 3 (col 0, rows 35-36,
 ##   marked by a hairline crack). Walking into it drops the deer under the level.
 ## - The maze runs right under the level, climbs a shaft on the right side, and
-##   reaches a lore room with a health potion and ammo on a shrine.
+##   reaches a lore room with a shrine. The shrine is empty for now: the health
+##   potion and ammo rewards get added once Bhavya's potion and ammo code lands.
 ## - Exit: a tunnel that comes out of the wall above the trap door ledge, so the
 ##   deer lands on the tile right before the Level 2 trap door.
 ## - BurrowCover holds fake (non-solid) tiles over both openings. It fades out

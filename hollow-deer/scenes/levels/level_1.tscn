@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="8_bg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="13_trapdoor"]
-[ext_resource type="Script" uid="uid://ilawkf3fagyn" path="res://scripts/components/secret_pickup.gd" id="20_pickup"]
 [ext_resource type="Script" uid="uid://cmdryuelvvmuo" path="res://scripts/components/lore_sign.gd" id="21_sign"]
 [ext_resource type="Script" uid="uid://bfxeatsr442lr" path="res://scripts/components/spike_strip.gd" id="22_spikes"]
 [ext_resource type="Script" uid="uid://rujih8vhw0nu" path="res://scripts/components/camera_zone.gd" id="23_zone"]
@@ -62,9 +61,6 @@ size = Vector2(688, 336)
 
 [sub_resource type="RectangleShape2D" id="Burrow_zone_RightSide"]
 size = Vector2(512, 704)
-
-[sub_resource type="RectangleShape2D" id="Burrow_pickup"]
-size = Vector2(12, 12)
 
 [sub_resource type="RectangleShape2D" id="Burrow_sign"]
 size = Vector2(24, 24)
@@ -475,28 +471,6 @@ position = Vector2(1016, 512)
 script = ExtResource("24_decor")
 kind = 3
 twinkle_time = null
-
-[node name="HealthPotion" type="Area2D" parent="SecretBurrow/Rewards" unique_id=172422557]
-position = Vector2(1006, 498)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("20_pickup")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretBurrow/Rewards/HealthPotion" unique_id=2063669113]
-shape = SubResource("Burrow_pickup")
-
-[node name="AmmoCache" type="Area2D" parent="SecretBurrow/Rewards" unique_id=165322444]
-position = Vector2(1026, 498)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("20_pickup")
-kind = 1
-amount = 5
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretBurrow/Rewards/AmmoCache" unique_id=1408479784]
-shape = SubResource("Burrow_pickup")
 
 [node name="Signs" type="Node2D" parent="SecretBurrow" unique_id=1760711351]
 
