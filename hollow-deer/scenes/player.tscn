@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://bprgsoiheecpn" path="res://assets/deer.png" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://2kxdmhy6rcdm" path="res://scripts/player.gd" id="1_g2els"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/melee_hit_box.tscn" id="3_melee"]
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_3v2ag"]
 atlas = ExtResource("1_3vyb7")
 region = Rect2(0, 32, 16, 16)
@@ -149,3 +151,7 @@ flip_h = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1207493282]
 position = Vector2(0.5, -5)
 shape = SubResource("RectangleShape2D_mq1tv")
+
+[node name="MeleeHitBox" parent="." instance=ExtResource("3_melee")]
+unique_name_in_owner = true
+position = Vector2(12, -8)
