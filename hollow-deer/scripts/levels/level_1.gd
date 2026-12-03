@@ -31,6 +31,9 @@ extends Node2D
 
 const DEBUG_ATTACK_RANGE := 24.0
 const PIT_DAMAGE := 1
+## Where the deer lands after falling through the secret entrance.
+const BURROW_LANDING := Vector2(8, 752)
+const BURROW_FALL_TIME := 0.6
 
 @onready var _player: CharacterBody2D = %Player
 @onready var _enemies: Node2D = %Enemies
@@ -39,6 +42,8 @@ const PIT_DAMAGE := 1
 @onready var _burrow_cover: CanvasItem = %BurrowCover
 @onready var _camera_zones: Node2D = %BurrowCameraZones
 @onready var _entrance_seal: CollisionShape2D = %EntranceSeal.get_node("CollisionShape2D")
+@onready var _burrow_entrance: Area2D = %BurrowEntrance
+@onready var _under_level_zone: CameraZone = %BurrowCameraZones.get_node("UnderLevel")
 
 var _main_limits: Rect2i
 var _active_zones: Array[CameraZone] = []
@@ -57,6 +62,7 @@ func _ready() -> void:
 		if zone != null:
 			zone.body_entered.connect(_on_zone_entered.bind(zone))
 			zone.body_exited.connect(_on_zone_exited.bind(zone))
+	_burrow_entrance.body_entered.connect(_on_burrow_entrance_entered)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -78,6 +84,28 @@ func _on_pit_entered(body: Node2D, pit: Area2D) -> void:
 		_player.call_deferred("take_damage", PIT_DAMAGE)
 	for camera: Camera2D in _player.find_children("*", "Camera2D", true, false):
 		camera.call_deferred("reset_smoothing")
+
+
+## Walking into the fake wall drops the deer into the burrow on its own:
+## control is taken away, the camera switches to the maze, and the deer falls
+## to the start of the maze. No input needed, and no wall cling on the way down.
+func _on_burrow_entrance_entered(body: Node2D) -> void:
+	if body != _player or _burrow_revealed:
+		return
+	_reveal_burrow()
+	_player.set_physics_process(false)
+	_player.velocity = Vector2.ZERO
+	_active_zones.erase(_under_level_zone)
+	_active_zones.append(_under_level_zone)
+	_apply_camera_limits()
+	var sprite := _player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite != null:
+		sprite.play("jump")
+	var fall := create_tween()
+	fall.tween_property(_player, "global_position", BURROW_LANDING, BURROW_FALL_TIME) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await fall.finished
+	_player.set_physics_process(true)
 
 
 func _on_zone_entered(body: Node2D, zone: CameraZone) -> void:
