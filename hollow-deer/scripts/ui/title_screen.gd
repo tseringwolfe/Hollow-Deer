@@ -1,6 +1,7 @@
 extends Control
 
-const FIRST_LEVEL := "res://scenes/levels/level_1.tscn"
+## Start plays the opening cutscene, which loads Level 1 when it ends.
+const OPENING_SCENE := "res://scenes/cutscenes/opening.tscn"
 
 @onready var _start_button: Button = %StartButton
 @onready var _quit_button: Button = %QuitButton
@@ -14,7 +15,7 @@ func _ready() -> void:
 
 func _on_start_pressed() -> void:
 	_start_button.disabled = true
-	var result := await SceneManager.change_scene(FIRST_LEVEL)
+	var result := await SceneManager.change_scene(OPENING_SCENE)
 	if result != OK and get_tree().current_scene == self:
 		_start_button.disabled = false
 		_start_button.grab_focus()
