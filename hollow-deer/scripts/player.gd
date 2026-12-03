@@ -1,8 +1,13 @@
 extends CharacterBody2D
 
+signal attack_started
+signal attack_finished
+
 signal dash_started
 signal dash_ended
 signal dash_available_changed(available: bool)
+
+const ATTACK_COMMAND := preload("res://scripts/commands/attack_command.gd")
 
 const SPEED = 100.0
 const JUMP_VELOCITY = -200.0
@@ -18,6 +23,22 @@ const WALL_JUMP_LOCKOUT = 0.12
 @export var dash_time: float = 0.15
 @export var dash_cooldown: float = 0.4
 
+@export_group("Melee Attack")
+@export_range(1, 100) var attack_damage: int = 1
+@export_range(1.0, 100.0) var attack_range: float = 24.0
+@export_range(1.0, 100.0) var attack_height: float = 16.0
+@export_range(0.01, 2.0) var attack_active_duration: float = 0.12
+@export_range(0.01, 5.0) var attack_cooldown: float = 0.35
+@export var attack_uses_animation: bool = false
+@export_group("")
+
+var _attack_time_left := 0.0
+var _attack_cooldown_left := 0.0
+var fire1 := ATTACK_COMMAND.new()
+var _attacking := false
+
+@onready var _melee_hit_box := %MeleeHitBox
+
 var _is_dashing := false
 var _dash_timer := 0.0
 var _dash_cooldown_timer := 0.0 #stops player from dashing forever
@@ -32,6 +53,7 @@ var _wall_cling_time := 0.0
 
 
 func _physics_process(delta: float) -> void:
+	_attack_cooldown_left = maxf(_attack_cooldown_left - delta, 0.0)
 	if is_on_floor() and not _can_air_dash:
 		_can_air_dash = true
 		dash_available_changed.emit(true)
@@ -43,9 +65,11 @@ func _physics_process(delta: float) -> void:
 		_start_dash()
 
 	if _is_dashing:
-		animated_sprite.play("jump")
+		if not (_attacking and attack_uses_animation):
+			animated_sprite.play("jump")
 		_update_dash(delta)
 		move_and_slide() #move player using dash velocity
+		_update_melee(delta)
 		return
 
 	var on_wall := is_on_wall_only()
@@ -80,7 +104,6 @@ func _physics_process(delta: float) -> void:
 		_wall_jump_lockout -= delta
 
 	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
 	var direction := Input.get_axis("move_left", "move_right")
 
 	# Flip the sprite
@@ -89,16 +112,18 @@ func _physics_process(delta: float) -> void:
 	elif direction < 0:
 		animated_sprite.flip_h = false
 
-	# play animations
-	if is_on_floor():
-		if direction == 0:
-			animated_sprite.play("idle")
+	# An animation-controlled attack owns the sprite until finish_attack().
+	if not (_attacking and attack_uses_animation):
+		# play animations
+		if is_on_floor():
+			if direction == 0:
+				animated_sprite.play("idle")
+			else:
+				animated_sprite.play("walk")
 		else:
-			animated_sprite.play("walk")
-	else:
-		# TODO: add dash animation
-		# TODO: swap to a wall_slide animation when it exists.
-		animated_sprite.play("jump")
+			# TODO: add dash animation
+			# TODO: swap to a wall_slide animation when it exists.
+			animated_sprite.play("jump")
 
 	# During the lockout, preserve the wall-jump push instead of taking input.
 	if _wall_jump_lockout <= 0.0:
@@ -108,6 +133,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+	_update_melee(delta)
 
 func _start_dash() -> void:
 	_is_dashing = true
@@ -120,6 +146,7 @@ func _start_dash() -> void:
 
 	var direction := Input.get_axis("move_left", "move_right")
 	if direction != 0:
+		animated_sprite.flip_h = direction > 0.0
 		_dash_direction = sign(direction)
 	#if you press dash without left or right just dash the way youre already facing
 	elif animated_sprite.flip_h:
@@ -148,6 +175,7 @@ var _dead: bool = false
 
 
 func _ready() -> void:
+	_melee_hit_box.configure(attack_range, attack_height)
 	health = max_health
 	health_changed.emit(health, max_health)#show HP when level starts
 
@@ -172,6 +200,7 @@ func take_damage(amount: int) -> void:
 
 func _die() -> void:
 	_dead = true
+	finish_attack()
 	velocity = Vector2.ZERO
 	set_physics_process(false)#stop moving
 	died.emit()
@@ -183,3 +212,55 @@ func _update_dash(delta: float) -> void:
 	if _dash_timer <= 0.0:
 		_is_dashing = false
 		dash_ended.emit()
+
+
+func attack() -> void:
+	if _dead or not is_physics_processing() or _attacking or _attack_cooldown_left > 0.0:
+		return
+	_attacking = true
+	_attack_time_left = attack_active_duration
+	_attack_cooldown_left = attack_cooldown
+	_melee_hit_box.reset_swing()
+	if not attack_uses_animation:
+		begin_attack_window()
+	attack_started.emit()
+
+
+#call on the first damaging frame
+func begin_attack_window() -> void:
+	if _attacking and not _dead and is_physics_processing():
+		_melee_hit_box.begin_attack_window()
+
+
+#call after the last damaging frame
+func end_attack_window() -> void:
+	_melee_hit_box.end_attack_window()
+
+
+#call at the end
+func finish_attack() -> void:
+	end_attack_window()
+	_attack_time_left = 0.0
+	if _attacking:
+		_attacking = false
+		attack_finished.emit()
+
+
+func _update_melee(delta: float) -> void:
+	var facing := 1.0 if animated_sprite.flip_h else -1.0
+	var turned := signf(_melee_hit_box.position.x) != facing
+	_melee_hit_box.position = Vector2(facing * attack_range * 0.5, -8.0)
+	if Input.is_action_just_pressed("attack"):
+		fire1.execute(self)
+	if not _attacking:
+		return
+	if turned:
+		return
+	_melee_hit_box.check_hit(attack_damage)
+	if _dead or not is_physics_processing():
+		finish_attack()
+		return
+	if not attack_uses_animation:
+		_attack_time_left = maxf(_attack_time_left - delta, 0.0)
+		if _attack_time_left == 0.0:
+			finish_attack()
