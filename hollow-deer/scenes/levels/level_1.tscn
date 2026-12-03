@@ -425,6 +425,11 @@ position = Vector2(12, 576)
 script = ExtResource("24_decor")
 kind = 4
 
+[node name="EntranceSparkle" type="Node2D" parent="SecretBurrow/BurrowCover" unique_id=1346864031]
+position = Vector2(12, 576)
+script = ExtResource("24_decor")
+kind = 5
+
 [node name="BurrowCameraZones" type="Node2D" parent="SecretBurrow" unique_id=687185384]
 unique_name_in_owner = true
 
