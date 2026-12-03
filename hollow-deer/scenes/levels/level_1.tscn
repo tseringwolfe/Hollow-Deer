@@ -75,6 +75,9 @@ size = Vector2(32, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wtwp4"]
 size = Vector2(14, 32)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bahl2"]
+size = Vector2(16, 32)
+
 [node name="Level1" type="Node2D" unique_id=123222229]
 script = ExtResource("1_script")
 
@@ -597,3 +600,13 @@ monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SecretBurrow/BurrowEntrance" unique_id=723493343]
 shape = SubResource("RectangleShape2D_wtwp4")
+
+[node name="BurrowExit" type="Area2D" parent="SecretBurrow" unique_id=2084225058]
+unique_name_in_owner = true
+position = Vector2(664, 336)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretBurrow/BurrowExit" unique_id=1405566148]
+shape = SubResource("RectangleShape2D_bahl2")

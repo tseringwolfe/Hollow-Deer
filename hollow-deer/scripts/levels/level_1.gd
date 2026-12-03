@@ -37,6 +37,8 @@ const BURROW_LANDING := Vector2(8, 752)
 const BURROW_ZOOM := Vector2(3.5, 3.5)
 const BURROW_DROP_IN_HEIGHT := 96.0
 const BURROW_THOUGHT := "A secret tunnel...?"
+## Where the deer comes back out: the tile right before the Level 2 trap door.
+const BURROW_EXIT_LANDING := Vector2(536, 384)
 
 @onready var _player: CharacterBody2D = %Player
 @onready var _enemies: Node2D = %Enemies
@@ -46,12 +48,14 @@ const BURROW_THOUGHT := "A secret tunnel...?"
 @onready var _camera_zones: Node2D = %BurrowCameraZones
 @onready var _entrance_seal: CollisionShape2D = %EntranceSeal.get_node("CollisionShape2D")
 @onready var _burrow_entrance: Area2D = %BurrowEntrance
+@onready var _burrow_exit: Area2D = %BurrowExit
 @onready var _under_level_zone: CameraZone = %BurrowCameraZones.get_node("UnderLevel")
 
 var _main_limits: Rect2i
 var _active_zones: Array[CameraZone] = []
 var _burrow_revealed: bool = false
 var _fade: ColorRect
+var _burrow_exited: bool = false
 
 
 func _ready() -> void:
@@ -67,6 +71,7 @@ func _ready() -> void:
 			zone.body_entered.connect(_on_zone_entered.bind(zone))
 			zone.body_exited.connect(_on_zone_exited.bind(zone))
 	_burrow_entrance.body_entered.connect(_on_burrow_entrance_entered)
+	_burrow_exit.body_entered.connect(_on_burrow_exit_entered)
 	_fade = _make_fade_overlay()
 
 
@@ -144,7 +149,54 @@ func _on_burrow_entrance_entered(body: Node2D) -> void:
 	ThoughtBubble.show_on(_player, BURROW_THOUGHT, 2.5, Vector2(2, -22), true)
 
 
-## Full-screen black used by the burrow entrance transition.
+## Leaving the maze plays the same blackout transition in reverse: the camera
+## zooms in, the deer fades to black in the exit tunnel, then drops back into
+## Level 1 onto the tile right before the trap door while the camera eases out.
+func _on_burrow_exit_entered(body: Node2D) -> void:
+	if body != _player or _burrow_exited:
+		return
+	_burrow_exited = true
+	_player.set_physics_process(false)
+	_player.velocity = Vector2.ZERO
+	var normal_zoom := _camera.zoom
+	var sprite := _player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite != null:
+		sprite.play("idle")
+
+	# 1. Zoom in, then the deer walks on into the dark and fades to black.
+	var setup := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	setup.tween_property(_camera, "zoom", BURROW_ZOOM, 0.7)
+	await setup.finished
+	if sprite != null:
+		sprite.play("walk")
+	var leave := create_tween().set_parallel()
+	leave.tween_property(_player, "global_position:x", _player.global_position.x - 24.0, 0.8)
+	leave.tween_property(_player, "modulate:a", 0.0, 0.4).set_delay(0.4)
+	leave.tween_property(_fade, "color:a", 1.0, 0.5).set_delay(0.35)
+	await leave.finished
+
+	# 2. Behind the black: back to Level 1, above the tile before the trap door.
+	if sprite != null:
+		sprite.play("jump")
+	_player.global_position = BURROW_EXIT_LANDING - Vector2(0, BURROW_DROP_IN_HEIGHT)
+	_player.modulate.a = 1.0
+	_active_zones.clear()
+	_apply_camera_limits()
+	_camera.reset_smoothing()
+	await get_tree().create_timer(0.15).timeout
+
+	# 3. Fade back in while the deer drops onto the ledge.
+	var arrive := create_tween().set_parallel()
+	arrive.tween_property(_fade, "color:a", 0.0, 0.5)
+	arrive.tween_property(_player, "global_position:y", BURROW_EXIT_LANDING.y, 1.3) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await arrive.finished
+	_player.set_physics_process(true)
+	create_tween().tween_property(_camera, "zoom", normal_zoom, 1.0) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Full-screen black used by the burrow entrance and exit transitions.
 func _make_fade_overlay() -> ColorRect:
 	var layer := CanvasLayer.new()
 	layer.layer = 50
