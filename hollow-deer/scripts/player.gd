@@ -254,8 +254,9 @@ func _update_melee(delta: float) -> void:
 		fire1.execute(self)
 	if not _attacking:
 		return
-	if not turned:
-		_melee_hit_box.check_hit(attack_damage)
+	if turned:
+		return
+	_melee_hit_box.check_hit(attack_damage)
 	if _dead or not is_physics_processing():
 		finish_attack()
 		return
