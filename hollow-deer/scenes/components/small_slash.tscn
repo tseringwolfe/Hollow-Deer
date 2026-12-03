@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://1j8s6wtci2io"]
+
+[ext_resource type="Script" uid="uid://bytms8rvdxrxj" path="res://scripts/components/vfx.gd" id="1_8ovt8"]
+[ext_resource type="Texture2D" uid="uid://dqqostbpl016v" path="res://assets/v-slash-small.png" id="1_swgix"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8ovt8"]
+atlas = ExtResource("1_swgix")
+region = Rect2(0, 10, 32, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7lscr"]
+atlas = ExtResource("1_swgix")
+region = Rect2(32, 10, 32, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iuh82"]
+atlas = ExtResource("1_swgix")
+region = Rect2(64, 10, 32, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3y6ht"]
+atlas = ExtResource("1_swgix")
+region = Rect2(96, 10, 32, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mq1tv"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8ovt8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7lscr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iuh82")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3y6ht")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 12.0
+}]
+
+[node name="SmallSlash" type="Node2D" unique_id=1845881900]
+script = ExtResource("1_8ovt8")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=887854627]
+position = Vector2(0, -8)
+sprite_frames = SubResource("SpriteFrames_mq1tv")
