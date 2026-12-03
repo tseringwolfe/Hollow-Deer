@@ -24,7 +24,10 @@ extends Node2D
 ## - BurrowCover holds fake (non-solid) tiles over both openings. It fades out
 ##   the first time the player enters the burrow.
 ## - CameraZones swap the camera limits while inside, so the burrow stays
-##   off-screen from the main level.
+##   off-screen from the main level and the main level stays off-screen from
+##   the burrow until the exit tunnel.
+## - EntranceSeal closes the drop shaft once the deer is in, so the only way
+##   out is through the maze.
 
 const DEBUG_ATTACK_RANGE := 24.0
 const PIT_DAMAGE := 1
@@ -35,6 +38,7 @@ const PIT_DAMAGE := 1
 @onready var _camera: Camera2D = %Player.get_node("Camera2D")
 @onready var _burrow_cover: CanvasItem = %BurrowCover
 @onready var _camera_zones: Node2D = %BurrowCameraZones
+@onready var _entrance_seal: CollisionShape2D = %EntranceSeal.get_node("CollisionShape2D")
 
 var _main_limits: Rect2i
 var _active_zones: Array[CameraZone] = []
@@ -104,4 +108,6 @@ func _reveal_burrow() -> void:
 	if _burrow_revealed:
 		return
 	_burrow_revealed = true
+	# Close the drop behind the deer so it can't climb back to Level 1.
+	_entrance_seal.set_deferred("disabled", false)
 	create_tween().tween_property(_burrow_cover, "modulate:a", 0.0, 0.6)
