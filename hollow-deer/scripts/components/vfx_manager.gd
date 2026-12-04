@@ -3,6 +3,7 @@ extends Node
 const VFX_SCENES = {
 	"dash": preload("res://scenes/components/dash_smoke.tscn"),
 	"air_dash": preload("res://scenes/components/air_dash_smoke.tscn"),
+	"small_slash": preload("res://scenes/components/small_slash.tscn"),
 }
 
 # TODO: create dictionary for clean function declaration
