@@ -9,7 +9,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if not body.has_method("heal"): #only the player has heal()
 		return
 	if heal_amount <= 0: #require heal_amount > 0 before healing or consuming the potion
-        return
+		return
 	if body.health >= body.max_health: #leave the potion for later
 		return
 	body.heal(heal_amount)
