@@ -1,6 +1,6 @@
 extends Area2D
 
-@export var heal_amount: int = 1 #HP the potion gives back
+@export_range(1, 5) var heal_amount: int = 1 #HP the potion gives back, can only be 1 to 5
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered) #something walks into the potion
@@ -8,6 +8,8 @@ func _ready() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if not body.has_method("heal"): #only the player has heal()
 		return
+	if heal_amount <= 0: #require heal_amount > 0 before healing or consuming the potion
+        return
 	if body.health >= body.max_health: #leave the potion for later
 		return
 	body.heal(heal_amount)
