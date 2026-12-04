@@ -170,6 +170,8 @@ signal died
 @export var invincible_time: float = 0.5 #seconds player cant be hurt after a hit
 
 var health: int = 5
+## When true, take_damage() is ignored. Set by the debug menu (F2).
+var god_mode: bool = false
 var _invincible: bool = false
 var _dead: bool = false
 
@@ -181,7 +183,7 @@ func _ready() -> void:
 
 #called by enemies
 func take_damage(amount: int) -> void:
-	if _dead or _invincible:
+	if _dead or _invincible or god_mode:
 		return
 
 	health = maxi(health - amount, 0)
