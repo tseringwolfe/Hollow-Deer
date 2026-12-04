@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bse88gr00b0gd"]
+
+[ext_resource type="Script" uid="uid://duqqh8dmr54ev" path="res://scripts/components/health_potion.gd" id="1_xho1f"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ryigh"]
+size = Vector2(12, 16)
+
+[node name="HealthPotion" type="Area2D" unique_id=1612830329]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_xho1f")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=228826628]
+shape = SubResource("RectangleShape2D_ryigh")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=922431410]
+offset_left = -5.0
+offset_right = 5.0
+offset_bottom = 14.0
+color = Color(0.946495, 0, 0.06272779, 1)
