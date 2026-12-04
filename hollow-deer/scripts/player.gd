@@ -213,6 +213,7 @@ func _update_dash(delta: float) -> void:
 		_is_dashing = false
 		dash_ended.emit()
 
+#TODO: add attack animation
 
 func attack() -> void:
 	if _dead or not is_physics_processing() or _attacking or _attack_cooldown_left > 0.0:
@@ -223,6 +224,10 @@ func attack() -> void:
 	_melee_hit_box.reset_swing()
 	if not attack_uses_animation:
 		begin_attack_window()
+	
+	var facing := 1.0 if animated_sprite.flip_h else -1.0
+	VFXManager.play("small_slash", global_position, facing < 0.0, Vector2(facing * attack_range * 0.5, -8.0))
+	
 	attack_started.emit()
 
 
