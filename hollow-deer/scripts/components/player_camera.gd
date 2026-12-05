@@ -7,6 +7,7 @@ extends Camera2D
 @export var smooth_speed: float = 4.0 #made the camera feel smooth/floaty
 
 var _hold_time: float = 0.0 #how long W/S has been held
+var _last_dir: float = 0.0 #direction from the last frame
 
 
 func _ready() -> void:
@@ -20,9 +21,10 @@ func _process(delta: float) -> void:
 	if _can_look():
 		dir = Input.get_axis("look_up", "look_down")
 
-	if dir == 0.0: #no direction
+	if dir != _last_dir: #track the previous direction and reset _hold_time when the direction changes
 		_hold_time = 0.0
-	else:
+	_last_dir = dir
+	if dir != 0.0: #Keep accumulating time for an uninterrupted hold
 		_hold_time += delta
 	
 	if _hold_time >= look_delay:
