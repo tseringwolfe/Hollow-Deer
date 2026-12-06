@@ -26,13 +26,15 @@ func reset_swing() -> void:
 	_has_hit = false
 
 
-func check_hit(damage: int) -> void:
+# Returns true if it hit something.
+func check_hit(damage: int) -> bool:
 	if not _window_open or _has_hit:
-		return
+		return false
 	# Also catches enemies already inside the area when the window opens.
 	for body: Node2D in get_overlapping_bodies():
 		if body.has_method("take_damage"):
 			_has_hit = true
 			_window_open = false
 			body.call("take_damage", damage)
-			return
+			return true
+	return false
