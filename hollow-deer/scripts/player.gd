@@ -70,6 +70,7 @@ func _physics_process(delta: float) -> void:
 			animated_sprite.play("jump")
 		_update_dash(delta)
 		move_and_slide() #move player using dash velocity
+		_update_floor_state()
 		_update_melee(delta)
 		return
 
@@ -100,15 +101,10 @@ func _physics_process(delta: float) -> void:
 			velocity.x = wall_normal.x * WALL_JUMP_PUSH_X
 			velocity.y = WALL_JUMP_VELOCITY_Y
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
-			VFXManager.play_particle("wall_dust", global_position, animated_sprite.flip_h, Vector2.ZERO)
+			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
 
 	if _wall_jump_lockout > 0.0:
 		_wall_jump_lockout -= delta
-	
-	# Handle landing logic
-	if not was_on_floor and is_on_floor():
-		VFXManager.play_particle("landing_dust", global_position, false, Vector2.ZERO)
-	was_on_floor = is_on_floor()
 
 	# Get the input direction and handle the movement/deceleration.
 	var direction := Input.get_axis("move_left", "move_right")
@@ -140,6 +136,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+	_update_floor_state()
 	_update_melee(delta)
 
 func _start_dash() -> void:
@@ -206,7 +203,7 @@ func take_damage(amount: int) -> void:
 
 
 func _die() -> void:
-	VFXManager.play_particle("death_explosion", global_position, false, Vector2(0,-5), Color.CRIMSON)
+	VFXManager.play_particle("death_explosion", global_position, Vector2(0,-5), Color.CRIMSON)
 	_dead = true
 	finish_attack()
 	velocity = Vector2.ZERO
@@ -277,3 +274,9 @@ func _update_melee(delta: float) -> void:
 		_attack_time_left = maxf(_attack_time_left - delta, 0.0)
 		if _attack_time_left == 0.0:
 			finish_attack()
+
+func _update_floor_state() -> void:
+	var on_floor := is_on_floor()
+	if on_floor and not was_on_floor:
+		VFXManager.play_particle("landing_dust", global_position, Vector2.ZERO)
+	was_on_floor = on_floor

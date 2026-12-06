@@ -16,26 +16,38 @@ func play_animation(effect_name: String, position: Vector2, flip_h: bool, offset
 		push_warning("Unknown VFX: " + effect_name)
 		return
 
-	var effect:Node2D = VFX_SCENES[effect_name].instantiate()
+	var parent := _get_effect_parent()
+	if parent == null:
+		return
 
-	get_tree().current_scene.add_child(effect)
+	var effect:Node2D = VFX_SCENES[effect_name].instantiate()
+	parent.add_child(effect)
 	effect.global_position = position
 	
 	var sprite := effect.get_node("AnimatedSprite2D")
 	sprite.global_position += offset
 	sprite.flip_h = flip_h
 
-func play_particle(effect_name: String, position: Vector2, flip_h: bool, offset: Vector2 = Vector2.ZERO, color: Color = Color.WHITE) -> void:
+func play_particle(effect_name: String, position: Vector2, offset: Vector2 = Vector2.ZERO, color: Color = Color.WHITE) -> void:
 	if not VFX_SCENES.has(effect_name):
 		push_warning("Unknown VFX: " + effect_name)
 		return
+		
+	var parent := _get_effect_parent()
+	if parent == null:
+		return
 
 	var effect: GPUParticles2D = VFX_SCENES[effect_name].instantiate()
-
-	get_tree().current_scene.add_child(effect)
+	parent.add_child(effect)
 	
 	effect.global_position = position + offset
 	effect.modulate = color
 	effect.restart()
 	effect.emitting = true
 	effect.finished.connect(effect.queue_free, CONNECT_ONE_SHOT)
+
+func _get_effect_parent() -> Node:
+	var tree := get_tree()
+	if tree.current_scene != null:
+		return tree.current_scene
+	return tree.root
