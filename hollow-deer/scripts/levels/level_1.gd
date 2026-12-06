@@ -105,6 +105,8 @@ func _on_burrow_entrance_entered(body: Node2D) -> void:
 	if body != _player or _burrow_revealed:
 		return
 	_reveal_burrow()
+	if _player.has_method("cancel_dash"):
+		_player.call("cancel_dash")
 	_player.set_physics_process(false)
 	_player.velocity = Vector2.ZERO
 	var normal_zoom := _camera.zoom
@@ -157,6 +159,8 @@ func _on_burrow_exit_entered(body: Node2D) -> void:
 	if body != _player or _burrow_exited:
 		return
 	_burrow_exited = true
+	if _player.has_method("cancel_dash"):
+		_player.call("cancel_dash")
 	_player.set_physics_process(false)
 	_player.velocity = Vector2.ZERO
 	var normal_zoom := _camera.zoom

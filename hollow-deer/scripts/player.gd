@@ -183,3 +183,12 @@ func _update_dash(delta: float) -> void:
 	if _dash_timer <= 0.0:
 		_is_dashing = false
 		dash_ended.emit()
+
+## Stops a dash in progress. Used when a cutscene takes control of the deer,
+## so a paused dash cannot resume once physics is turned back on.
+func cancel_dash() -> void:
+	if not _is_dashing:
+		return
+	_is_dashing = false
+	_dash_timer = 0.0
+	dash_ended.emit()
