@@ -11,7 +11,7 @@ const VFX_SCENES = {
 
 # TODO: create dictionary for clean function declaration
 
-func play_animation(effect_name: String, position: Vector2, flip_h: bool, offset: Vector2 = Vector2.ZERO) -> void:
+func play_animation(effect_name: String, position: Vector2, flip_h: bool, offset: Vector2 = Vector2.ZERO, angle: float = 0.0) -> void:
 	if not VFX_SCENES.has(effect_name):
 		push_warning("Unknown VFX: " + effect_name)
 		return
@@ -27,6 +27,7 @@ func play_animation(effect_name: String, position: Vector2, flip_h: bool, offset
 	var sprite := effect.get_node("AnimatedSprite2D")
 	sprite.global_position += offset
 	sprite.flip_h = flip_h
+	sprite.rotation = angle
 
 func play_particle(effect_name: String, position: Vector2, offset: Vector2 = Vector2.ZERO, color: Color = Color.WHITE) -> void:
 	if not VFX_SCENES.has(effect_name):
@@ -44,6 +45,15 @@ func play_particle(effect_name: String, position: Vector2, offset: Vector2 = Vec
 	effect.modulate = color
 	effect.restart()
 	effect.finished.connect(effect.queue_free, CONNECT_ONE_SHOT)
+
+# Nearly freezes the game for a moment so hits feel heavy. Lives here rather than
+# on whoever was hit, so it always ends even if they are freed meanwhile.
+func hit_stop(duration: float) -> void:
+	if Engine.time_scale != 1.0:
+		return
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
 
 func _get_effect_parent() -> Node:
 	var tree := get_tree()
