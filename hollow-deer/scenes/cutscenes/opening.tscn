@@ -46,5 +46,5 @@ shot_description = "O6: Medium. At the cave mouth, the deer picks up an old scyt
 
 [node name="Opening" instance=ExtResource("1_player")]
 panels = Array[ExtResource("2_panel")]([SubResource("Panel_O1"), SubResource("Panel_O2"), SubResource("Panel_O3"), SubResource("Panel_O4"), SubResource("Panel_O5"), SubResource("Panel_O6")])
-next_scene = "res://scenes/levels/level_1.tscn"
-next_spawn = &"SpawnFromTutorial"
+next_scene = "res://scenes/levels/tutorial.tscn"
+next_spawn = &"TutorialSpawn"
