@@ -213,6 +213,20 @@ func test_player_jump_and_landing_sounds_play_once_each() -> void:
 	assert_int(landings[0]).is_equal(1)
 
 
+func test_landing_reports_the_speed_of_the_frame_it_landed() -> void:
+	var player := _arena.spawn("res://scenes/player.tscn", Vector2(0.0, -30.0)) as CharacterBody2D
+	var speeds: Array[float] = []
+	player.connect("landed", func(speed: float) -> void: speeds.append(speed))
+	var last_air_speed := 0.0
+	for i in 60:
+		if not player.is_on_floor():
+			last_air_speed = player.velocity.y
+		await get_tree().physics_frame
+	assert_int(speeds.size()).is_equal(1)
+	# One more frame of gravity than the last frame spent fully in the air.
+	assert_float(speeds[0]).is_greater(last_air_speed)
+
+
 func test_tiny_drops_do_not_thud() -> void:
 	var runner := scene_runner("res://scenes/test_level.tscn")
 	var player := runner.scene().get_node("Player") as CharacterBody2D

@@ -75,7 +75,7 @@ var _can_cut_jump := false
 var _recoil_left := 0.0
 var _recoil_direction := 0.0
 var _afterimage_left := 0.0
-var _fall_speed := 0.0 #speed on the last frame in the air; landing zeroes velocity.y
+var _fall_speed := 0.0 #speed going into this frame's move; landing zeroes velocity.y
 
 
 func _physics_process(delta: float) -> void:
@@ -96,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		if not (_attacking and attack_uses_animation):
 			animated_sprite.play("jump")
 		_update_dash(delta)
+		_fall_speed = velocity.y
 		move_and_slide() #move player using dash velocity
 		_update_floor_state()
 		_update_melee(delta)
@@ -175,6 +176,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
+	_fall_speed = velocity.y
 	move_and_slide()
 	_update_floor_state()
 	_update_melee(delta)
@@ -442,5 +444,4 @@ func _update_floor_state() -> void:
 		landed.emit(_fall_speed)
 		if _fall_speed > 100.0:
 			_squash(Vector2(1.3, 0.7))
-	_fall_speed = 0.0 if on_floor else velocity.y
 	was_on_floor = on_floor
