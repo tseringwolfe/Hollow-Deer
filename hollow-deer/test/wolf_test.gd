@@ -184,8 +184,12 @@ func test_magic_bolt_aims_at_the_body_and_hits_a_grounded_player() -> void:
 	var expected := bolt.global_position.direction_to(body_center)
 	assert_float(bolt._direction.angle_to(expected)).is_equal_approx(0.0, 0.001)
 
+	var landed: Array[StringName] = []
+	_wolf.attack_landed.connect(
+		func(_t: Node2D, _d: int, attack: StringName) -> void: landed.append(attack))
 	var hit := await _arena.wait_until(func() -> bool: return not _player.hits.is_empty(), 2.0)
 	assert_bool(hit).is_true()
+	assert_array(landed).is_equal([&"magic_bolt"])
 
 
 func test_phase_three_fires_three_bolts() -> void:
@@ -260,3 +264,65 @@ func test_player_death_resets_the_fight(damage: int, phase: int, test_parameters
 	await _arena.wait(0.1)
 	assert_array(started).has_size(1)
 	assert_int(_wolf._state).is_equal(WolfBoss.State.ROAR)
+
+
+func test_reset_fight_works_when_the_player_is_moved_not_freed() -> void:
+	# A respawn that teleports the player keeps the node alive, so the Wolf's
+	# own "is the player gone?" check never fires. The level calls reset_fight().
+	await _start_fight()
+	_wolf.take_damage(22)
+	await _arena.wait(_wolf.roar_time + 0.05)
+	_summon_spikes()
+	var resets: Array[int] = []
+	_wolf.fight_reset.connect(func() -> void: resets.append(1))
+
+	_player.global_position.x = OUTSIDE_X
+	await _arena.wait(0.2)
+	assert_array(resets).is_empty()
+	assert_int(_wolf._state).is_not_equal(WolfBoss.State.DORMANT)
+
+	_wolf.reset_fight()
+	await get_tree().process_frame
+	assert_array(resets).has_size(1)
+	assert_int(_wolf._state).is_equal(WolfBoss.State.DORMANT)
+	assert_int(_wolf.get_health()).is_equal(_wolf.max_health)
+	assert_int(_wolf.get_phase()).is_equal(1)
+	assert_int(_hazard_count()).is_equal(0)
+
+	# Walking back in starts a fresh fight.
+	var started: Array[int] = []
+	_wolf.fight_started.connect(func() -> void: started.append(1))
+	_player.global_position.x = INSIDE_X
+	await _arena.wait(0.1)
+	assert_array(started).has_size(1)
+
+
+func test_reset_fight_does_nothing_before_the_fight_or_after_death() -> void:
+	var resets: Array[int] = []
+	_wolf.fight_reset.connect(func() -> void: resets.append(1))
+	_wolf.reset_fight()
+	assert_array(resets).is_empty()
+
+	await _start_fight()
+	_wolf.take_damage(_wolf.max_health)
+	_wolf.reset_fight()
+	assert_array(resets).is_empty()
+	assert_int(_wolf._state).is_equal(WolfBoss.State.DEAD)
+	assert_int(_wolf.get_health()).is_equal(0)
+
+
+func test_names_each_attack_when_it_starts_and_lands() -> void:
+	var started: Array[StringName] = []
+	var landed: Array[StringName] = []
+	_wolf.attack_started.connect(func(attack: StringName) -> void: started.append(attack))
+	_wolf.attack_landed.connect(
+		func(_t: Node2D, _d: int, attack: StringName) -> void: landed.append(attack))
+	await _start_fight(-25.0)
+	await _arena.wait_until(func() -> bool: return not landed.is_empty(), 4.0)
+
+	assert_array(started).is_not_empty()
+	assert_array(landed).is_not_empty()
+	for attack in started:
+		assert_array([&"swipe", &"thrust"]).contains([attack])
+	for attack in landed:
+		assert_array(started).contains([attack])
