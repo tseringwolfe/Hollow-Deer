@@ -13,13 +13,24 @@ signal dash_available_changed(available: bool)
 
 const ATTACK_COMMAND := preload("res://scripts/commands/attack_command.gd")
 
-const SPEED = 100.0
-const JUMP_VELOCITY = -200.0
+const SPEED = 120.0
+const JUMP_VELOCITY = -260.0
+#letting go of jump early slows the rise to this, so a tap is a hop and a hold is a full jump
+const JUMP_CUT_VELOCITY = -100.0
+const FALL_GRAVITY_SCALE = 1.25 #falling is faster than rising, so jumps don't feel floaty
+const MAX_FALL_SPEED = 300.0
+const COYOTE_TIME = 0.1 #can still jump this long after leaving a ledge or wall
+const JUMP_BUFFER_TIME = 0.12 #jumping this early before landing still counts
+const POGO_VELOCITY = -240.0 #bounce from hitting an enemy with a down slash
+const RECOIL_SPEED = 80.0 #pushed back by hitting an enemy with a side slash
+const RECOIL_TIME = 0.06
+const SPRITE_Y = -8.0
+const AFTERIMAGE_INTERVAL = 0.03
 const TIME_BEFORE_SLIDING = 0.25
 const WALL_SLIDE_ACCELERATION = 40.0
 const WALL_SLIDE_MAX_SPEED = 220.0
 const WALL_JUMP_PUSH_X = 160.0
-const WALL_JUMP_VELOCITY_Y = -200.0
+const WALL_JUMP_VELOCITY_Y = -240.0
 const WALL_JUMP_LOCKOUT = 0.12
 
 #dash related exports
@@ -41,6 +52,7 @@ var _attack_time_left := 0.0
 var _attack_cooldown_left := 0.0
 var fire1 := ATTACK_COMMAND.new()
 var _attacking := false
+var _attack_direction := Vector2.ZERO #UP or DOWN, or ZERO for a normal side slash
 
 @onready var _melee_hit_box := %MeleeHitBox
 
@@ -55,11 +67,21 @@ var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 var _wall_jump_lockout := 0.0
 var _wall_cling_time := 0.0
+var _coyote_left := 0.0
+var _wall_coyote_left := 0.0
+var _jump_buffer_left := 0.0
+var _last_wall_normal := Vector2.ZERO
+var _can_cut_jump := false
+var _recoil_left := 0.0
+var _recoil_direction := 0.0
+var _afterimage_left := 0.0
 var _fall_speed := 0.0 #speed on the last frame in the air; landing zeroes velocity.y
 
 
 func _physics_process(delta: float) -> void:
 	_attack_cooldown_left = maxf(_attack_cooldown_left - delta, 0.0)
+	_update_jump_timers(delta)
+	_update_sprite_scale(delta)
 	if is_on_floor() and not _can_air_dash:
 		_can_air_dash = true
 		dash_available_changed.emit(true)
@@ -84,7 +106,9 @@ func _physics_process(delta: float) -> void:
 
 	# Gravity only applies when not clinging; clinging takes over the Y velocity.
 	if not is_on_floor() and not clinging:
-		velocity += get_gravity() * delta
+		var gravity_scale := FALL_GRAVITY_SCALE if velocity.y > 0.0 else 1.0
+		velocity += get_gravity() * gravity_scale * delta
+		velocity.y = minf(velocity.y, MAX_FALL_SPEED)
 
 	# Wall cling: hold still briefly, then accelerate into a slide up to a max.
 	if clinging:
@@ -98,17 +122,23 @@ func _physics_process(delta: float) -> void:
 		_wall_cling_time = 0.0
 
 	# Handle jump / wall jump.
-	if Input.is_action_just_pressed("jump"):
-		if is_on_floor():
-			velocity.y = JUMP_VELOCITY
+	if _jump_buffer_left > 0.0:
+		if _coyote_left > 0.0:
+			_begin_jump(JUMP_VELOCITY)
 			jumped.emit()
-		elif on_wall:
-			var wall_normal := get_wall_normal()
-			velocity.x = wall_normal.x * WALL_JUMP_PUSH_X
-			velocity.y = WALL_JUMP_VELOCITY_Y
+		elif _wall_coyote_left > 0.0:
+			velocity.x = _last_wall_normal.x * WALL_JUMP_PUSH_X
+			_begin_jump(WALL_JUMP_VELOCITY_Y)
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
 			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
 			wall_jumped.emit()
+
+	# Released early: cut the jump short.
+	if velocity.y >= 0.0:
+		_can_cut_jump = false
+	elif _can_cut_jump and not Input.is_action_pressed("jump"):
+		velocity.y = maxf(velocity.y, JUMP_CUT_VELOCITY)
+		_can_cut_jump = false
 
 	if _wall_jump_lockout > 0.0:
 		_wall_jump_lockout -= delta
@@ -136,7 +166,10 @@ func _physics_process(delta: float) -> void:
 			animated_sprite.play("jump")
 
 	# During the lockout, preserve the wall-jump push instead of taking input.
-	if _wall_jump_lockout <= 0.0:
+	if _recoil_left > 0.0:
+		_recoil_left -= delta
+		velocity.x = _recoil_direction * RECOIL_SPEED
+	elif _wall_jump_lockout <= 0.0:
 		if direction:
 			velocity.x = direction * SPEED
 		else:
@@ -146,8 +179,63 @@ func _physics_process(delta: float) -> void:
 	_update_floor_state()
 	_update_melee(delta)
 
+func _update_jump_timers(delta: float) -> void:
+	_coyote_left = COYOTE_TIME if is_on_floor() else maxf(_coyote_left - delta, 0.0)
+	_wall_coyote_left = maxf(_wall_coyote_left - delta, 0.0)
+	if is_on_wall_only():
+		_wall_coyote_left = COYOTE_TIME
+		_last_wall_normal = get_wall_normal()
+	_jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
+	if Input.is_action_just_pressed("jump"):
+		_jump_buffer_left = JUMP_BUFFER_TIME
+
+func _begin_jump(jump_velocity: float) -> void:
+	velocity.y = jump_velocity
+	_jump_buffer_left = 0.0
+	_coyote_left = 0.0
+	_wall_coyote_left = 0.0
+	_recoil_left = 0.0
+	_can_cut_jump = true
+	_squash(Vector2(0.75, 1.25))
+
+#stretches the deer, then _update_sprite_scale eases it back to normal
+func _squash(sprite_scale: Vector2) -> void:
+	animated_sprite.scale = sprite_scale
+
+func _update_sprite_scale(delta: float) -> void:
+	animated_sprite.scale = animated_sprite.scale.lerp(Vector2.ONE, minf(12.0 * delta, 1.0))
+	animated_sprite.position.y = SPRITE_Y * animated_sprite.scale.y #keeps the feet on the ground
+
+func _shake_camera(strength: float) -> void:
+	var camera := get_viewport().get_camera_2d()
+	if camera != null and camera.has_method("shake"):
+		camera.call("shake", strength)
+
+#leaves a fading copy of the deer behind during a dash
+func _update_afterimages(delta: float) -> void:
+	_afterimage_left -= delta
+	if _afterimage_left > 0.0:
+		return
+	_afterimage_left = AFTERIMAGE_INTERVAL
+	var ghost := Sprite2D.new()
+	ghost.texture = animated_sprite.sprite_frames.get_frame_texture(animated_sprite.animation, animated_sprite.frame)
+	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ghost.flip_h = animated_sprite.flip_h
+	ghost.modulate = Color(0.6, 0.85, 1.0, 0.6)
+	ghost.z_index = -1
+	ghost.top_level = true #stays where it was left instead of following the deer
+	add_child(ghost)
+	ghost.global_transform = animated_sprite.global_transform
+	var fade := ghost.create_tween()
+	fade.tween_property(ghost, "modulate:a", 0.0, 0.25)
+	fade.tween_callback(ghost.queue_free)
+
 func _start_dash() -> void:
 	_is_dashing = true
+	_can_cut_jump = false
+	_recoil_left = 0.0
+	_afterimage_left = 0.0
+	_squash(Vector2(1.3, 0.7))
 	_dash_timer = dash_time
 	_dash_cooldown_timer = dash_cooldown
 	
@@ -156,6 +244,8 @@ func _start_dash() -> void:
 		dash_available_changed.emit(false)
 
 	var direction := Input.get_axis("move_left", "move_right")
+	if is_on_wall_only(): #dash off the wall instead of into it
+		direction = get_wall_normal().x
 	if direction != 0:
 		animated_sprite.flip_h = direction > 0.0
 		_dash_direction = sign(direction)
@@ -202,6 +292,8 @@ func take_damage(amount: int) -> void:
 
 	health = maxi(health - amount, 0)
 	health_changed.emit(health, max_health)
+	_shake_camera(5.0)
+	VFXManager.hit_stop(0.1)
 
 	if health == 0:
 		_die()
@@ -229,6 +321,7 @@ func _die() -> void:
 	died.emit()
 
 func _update_dash(delta: float) -> void:
+	_update_afterimages(delta)
 	velocity.x = _dash_direction * dash_speed
 	velocity.y = 0.0
 	_dash_timer -= delta
@@ -244,12 +337,18 @@ func attack() -> void:
 	_attacking = true
 	_attack_time_left = attack_active_duration
 	_attack_cooldown_left = attack_cooldown
+	#hold W to slash up, or S in the air to slash down
+	_attack_direction = Vector2.ZERO
+	if Input.is_action_pressed("look_up"):
+		_attack_direction = Vector2.UP
+	elif Input.is_action_pressed("look_down") and not is_on_floor():
+		_attack_direction = Vector2.DOWN
 	_melee_hit_box.reset_swing()
 	if not attack_uses_animation:
 		begin_attack_window()
 	
-	var facing := 1.0 if animated_sprite.flip_h else -1.0
-	VFXManager.play_animation("small_slash", global_position, facing < 0.0, Vector2(facing * attack_range * 0.5, -8.0))
+	var flipped: bool = _attack_direction == Vector2.ZERO and not animated_sprite.flip_h
+	VFXManager.play_animation("small_slash", global_position, flipped, _attack_offset(), _attack_direction.angle())
 	
 	attack_started.emit()
 
@@ -271,20 +370,52 @@ func finish_attack() -> void:
 	_attack_time_left = 0.0
 	if _attacking:
 		_attacking = false
+		_attack_direction = Vector2.ZERO
 		attack_finished.emit()
 
 
+#where the slash goes, relative to the deer
+func _attack_offset() -> Vector2:
+	match _attack_direction:
+		Vector2.UP:
+			return Vector2(0.0, -10.0 - attack_range * 0.5)
+		Vector2.DOWN:
+			return Vector2(0.0, -4.0 + attack_range * 0.5)
+	return Vector2(attack_range * 0.5 if animated_sprite.flip_h else attack_range * -0.5, -8.0)
+
+
+func _on_melee_hit() -> void:
+	VFXManager.hit_stop(0.05)
+	_shake_camera(2.0)
+	if _attack_direction == Vector2.DOWN:
+		#bounce off the enemy, and get the air dash back
+		if _is_dashing:
+			_is_dashing = false
+			dash_ended.emit()
+		velocity.y = POGO_VELOCITY
+		_can_cut_jump = false
+		_squash(Vector2(0.75, 1.25))
+		if not _can_air_dash:
+			_can_air_dash = true
+			dash_available_changed.emit(true)
+	elif _attack_direction == Vector2.ZERO and not _is_dashing:
+		_recoil_direction = -1.0 if animated_sprite.flip_h else 1.0
+		_recoil_left = RECOIL_TIME
+
+
 func _update_melee(delta: float) -> void:
-	var facing := 1.0 if animated_sprite.flip_h else -1.0
-	var turned := signf(_melee_hit_box.position.x) != facing
-	_melee_hit_box.position = Vector2(facing * attack_range * 0.5, -8.0)
 	if Input.is_action_just_pressed("attack"):
 		fire1.execute(self)
+	var offset := _attack_offset()
+	var turned: bool = not _melee_hit_box.position.is_equal_approx(offset)
+	_melee_hit_box.position = offset
+	_melee_hit_box.rotation = _attack_direction.angle()
 	if not _attacking:
 		return
 	if turned:
 		return
-	_melee_hit_box.check_hit(attack_damage)
+	if _melee_hit_box.check_hit(attack_damage):
+		_on_melee_hit()
 	if _dead or not is_physics_processing():
 		finish_attack()
 		return
@@ -298,5 +429,7 @@ func _update_floor_state() -> void:
 	if on_floor and not was_on_floor:
 		VFXManager.play_particle("landing_dust", global_position, Vector2.ZERO)
 		landed.emit(_fall_speed)
+		if _fall_speed > 100.0:
+			_squash(Vector2(1.3, 0.7))
 	_fall_speed = 0.0 if on_floor else velocity.y
 	was_on_floor = on_floor
