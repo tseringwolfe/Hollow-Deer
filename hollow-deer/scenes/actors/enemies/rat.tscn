@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/actors/enemies/rat.gd" id="2_script"]
+
+[node name="Rat" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+lunge_range = 40.0
+lunge_max_height = 16.0
+lunge_speed = 180.0
+lunge_time = 0.2
+max_health = 2
+move_speed = 65.0
+attack_windup = 0.35
+attack_recovery = 0.5
+attack_cooldown = 1.2
