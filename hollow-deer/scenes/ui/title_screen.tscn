@@ -37,6 +37,7 @@ mouse_filter = 2
 color = Color(0.09019608, 0.09803922, 0.12156863, 1)
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1694506065]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
