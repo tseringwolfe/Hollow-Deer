@@ -68,7 +68,17 @@ fi
 
 # A fresh clone has no import cache, so import first or textures can be missing.
 echo "Importing assets ..."
-"$GODOT_BIN" --headless --path "$PROJECT" --import >/dev/null 2>&1
+IMPORT_LOG="$(mktemp)"
+"$GODOT_BIN" --headless --path "$PROJECT" --import >"$IMPORT_LOG" 2>&1
+IMPORT_STATUS=$?
+IMPORT_ERRORS="$(grep -E '^(ERROR|SCRIPT ERROR):' "$IMPORT_LOG" | sort -u)"
+if [ "$IMPORT_STATUS" -ne 0 ] || [ -n "$IMPORT_ERRORS" ]; then
+	echo "$IMPORT_ERRORS"
+	echo "Import failed (status $IMPORT_STATUS). Not exporting."
+	echo "Full log: $IMPORT_LOG"
+	exit 1
+fi
+rm -f "$IMPORT_LOG"
 
 FAILED=0
 
@@ -81,7 +91,6 @@ export_one() {
 	local out="$out_dir/$out_file"
 	local zip_name="${zip_base}${MODE_SUFFIX}.zip"
 	rm -rf "$out_dir"
-	rm -f "$BUILD_DIR/$zip_name"
 	mkdir -p "$out_dir"
 	echo
 	echo "== Exporting $preset ($MODE_LABEL) -> ${out#"$REPO_ROOT"/}"
@@ -98,16 +107,24 @@ export_one() {
 		return
 	fi
 	printf 'commit: %s\nmode: %s\n' "$COMMIT" "$MODE_LABEL" > "$out_dir/BUILD_COMMIT.txt"
-	if command -v zip >/dev/null 2>&1; then
-		if (cd "$out_dir" && zip -qr "$BUILD_DIR/$zip_name" .); then
-			echo "Zipped -> build/$zip_name"
-		else
-			echo "zip failed for $preset"
-			rm -f "$BUILD_DIR/$zip_name"
-			FAILED=1
-			return
-		fi
+	# The handoff path uploads a zip, so a missing zip is a hard failure
+	# instead of a silent skip. Delete the old archive only after a new one
+	# is in hand.
+	if ! command -v zip >/dev/null 2>&1; then
+		echo "zip not installed. Install it or run this on a machine that has it; the release upload needs the archive."
+		FAILED=1
+		return
 	fi
+	local new_zip="$BUILD_DIR/$zip_name.new"
+	rm -f "$new_zip"
+	if ! (cd "$out_dir" && zip -qr "$new_zip" .); then
+		echo "zip failed for $preset"
+		rm -f "$new_zip"
+		FAILED=1
+		return
+	fi
+	mv -f "$new_zip" "$BUILD_DIR/$zip_name"
+	echo "Zipped -> build/$zip_name"
 	echo "$preset OK"
 }
 
@@ -125,7 +142,7 @@ if [ "$FAILED" -ne 0 ]; then
 	echo "EXPORT FAILED"
 	exit 1
 fi
-echo "EXPORT DONE (commit $COMMIT)"
+echo "EXPORT DONE (commit $COMMIT, mode $MODE_LABEL)"
 if [ "$TARGET" != "windows" ]; then
-	echo "To play the web build locally: cd build/web && python -m http.server 8000, then open http://localhost:8000"
+	echo "To play the web build locally: cd build/web${MODE_SUFFIX} && python -m http.server 8000, then open http://localhost:8000"
 fi

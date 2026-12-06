@@ -47,15 +47,22 @@ case "$VERSION" in
 esac
 
 PROJECT="$REPO_ROOT/hollow-deer"
+COMMIT="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 if [ "$FRESH" -eq 1 ]; then
 	TMP="$(mktemp -d)"
 	trap 'rm -rf "$TMP"' EXIT
-	echo "Cloning the last commit into $TMP ..."
+	echo "Cloning commit $COMMIT into $TMP ..."
 	git clone --quiet "$REPO_ROOT" "$TMP/repo" || exit 1
 	if [ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]; then
 		echo "NOTE: you have uncommitted changes. They are NOT part of this check."
 	fi
 	PROJECT="$TMP/repo/hollow-deer"
+	echo "Validating commit: $COMMIT"
+else
+	if [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/null)" ]; then
+		COMMIT="$COMMIT-dirty"
+	fi
+	echo "Validating working copy at commit: $COMMIT"
 fi
 
 FAILED=0
@@ -101,7 +108,7 @@ fi
 
 echo
 if [ "$FAILED" -ne 0 ]; then
-	echo "VALIDATION FAILED"
+	echo "VALIDATION FAILED (commit $COMMIT)"
 	exit 1
 fi
-echo "VALIDATION PASSED"
+echo "VALIDATION PASSED (commit $COMMIT)"

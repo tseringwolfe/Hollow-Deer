@@ -104,7 +104,9 @@ Then open <http://localhost:8000>.
 
 ## Release checklist
 
-1. `tools/validate.sh --fresh --tests` passes.
-2. `tools/export.sh --fresh` succeeds.
+All three tool steps print the commit SHA they ran against. Make sure the same SHA appears in every step and in the tag, so what you ship is what you validated. Do not commit or push to `main` between steps.
+
+1. `tools/validate.sh --fresh --tests` passes. Note the commit SHA in the final line (`VALIDATION PASSED (commit <sha>)`).
+2. `tools/export.sh --fresh` succeeds against the same SHA (`EXPORT DONE (commit <sha>, mode release)`). Check `build/web/BUILD_COMMIT.txt` and `build/windows/BUILD_COMMIT.txt` both read `commit: <sha>` and `mode: release`.
 3. Play the web build from title to ending.
-4. Tag the commit (`git tag v1.0 && git push --tags`) and put the tag and build link in the README under **Graded release**.
+4. Tag the same commit (`git tag v1.0 <sha> && git push --tags`) and put the tag and build link in the README under **Graded release**.
