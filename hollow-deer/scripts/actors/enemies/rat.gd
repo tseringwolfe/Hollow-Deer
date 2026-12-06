@@ -30,18 +30,32 @@ func _update_attack() -> void:
 	var lunge_end := attack_windup + lunge_time
 	if _state_time < attack_windup:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed)
-	elif _state_time < lunge_end and not _has_struck:
-		_sprite.modulate = Color.WHITE
-		var dir := _facing()
-		# Same ledge and wall check as walking, so a dash never leaves the floor.
-		velocity.x = 0.0 if _is_path_blocked(dir, ledge_check_distance) else dir * lunge_speed
-		if _target and _attack_area.overlaps_body(_target):
-			_has_struck = true
-			_strike()
+		return
+
+	_sprite.modulate = Color.WHITE
+	var in_dash := _state_time < lunge_end
+	# Overlaps show where the last step ended, so keep checking while braking or
+	# contact made at the very end of the dash would be missed.
+	if not _has_struck and (in_dash or velocity.x != 0.0) 			and _target and _attack_area.overlaps_body(_target):
+		_has_struck = true
+		_strike()
+
+	if in_dash and not _has_struck:
+		velocity.x = _facing() * lunge_speed
 	else:
 		# Stop after the bite, or at the end of a dash that missed.
-		_sprite.modulate = Color.WHITE
 		velocity.x = move_toward(velocity.x, 0.0, lunge_speed / 4.0)
-		if _state_time >= lunge_end + attack_recovery:
-			_cooldown_left = attack_cooldown
-			_change_state(State.CHASE if _target else State.IDLE)
+	_stop_at_ledge()
+
+	if _state_time >= lunge_end + attack_recovery:
+		_cooldown_left = attack_cooldown
+		_change_state(State.CHASE if _target else State.IDLE)
+
+
+## Same ledge and wall check as walking, but looking at least one full step
+## ahead, so neither the dash nor its braking leaves the floor at any speed.
+func _stop_at_ledge() -> void:
+	# The extra pixel keeps it from stopping balanced on the very corner.
+	var step := absf(velocity.x) * get_physics_process_delta_time() + 1.0
+	if _is_path_blocked(signf(velocity.x), maxf(ledge_check_distance, step)):
+		velocity.x = 0.0

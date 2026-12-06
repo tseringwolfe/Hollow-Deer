@@ -87,3 +87,34 @@ func test_dash_stops_at_a_ledge() -> void:
 	assert_bool(rat.is_on_floor()).is_true()
 	assert_float(rat.global_position.y).is_equal_approx(0.0, 1.0)
 	assert_array(player.hits).is_empty()
+
+
+func test_bites_a_player_reached_at_the_very_end_of_the_dash(
+	player_x: float, test_parameters := [[53.0], [54.0], [55.0]]
+) -> void:
+	_arena.add_floor(-300.0, 300.0)
+	var player := _arena.add_player(Vector2(35.0, 0.0))
+	var rat := _spawn_still_rat(0.0)
+
+	assert_bool(await _arena.wait_until(_is_attacking(rat), 1.0)).is_true()
+	player.global_position.x = player_x
+	await _arena.wait(rat.attack_windup + rat.lunge_time + 0.15)
+	assert_array(player.hits).is_equal([rat.attack_damage])
+
+
+func test_a_very_fast_dash_still_stops_at_a_ledge(
+	floor_end: float, test_parameters := [[60.0], [66.0], [66.5], [67.0], [72.0], [78.0], [84.0]]
+) -> void:
+	_arena.add_floor(-300.0, floor_end)
+	var player := _arena.add_player(Vector2(35.0, 0.0))
+	var rat := _spawn_still_rat(0.0)
+	rat.lunge_speed = 720.0
+	rat.lunge_time = 0.1
+
+	assert_bool(await _arena.wait_until(_is_attacking(rat), 1.0)).is_true()
+	# Out of the way, so a bite doesn't cut the dash short.
+	player.global_position.y = -100.0
+	await _arena.wait(rat.attack_windup + rat.lunge_time + 0.2)
+	assert_float(rat.global_position.x).is_greater(30.0)
+	assert_bool(rat.is_on_floor()).is_true()
+	assert_float(rat.global_position.y).is_equal_approx(0.0, 1.0)
