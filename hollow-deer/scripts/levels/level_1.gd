@@ -12,7 +12,6 @@ extends Node2D
 ##   where those go; the room works empty if the mini boss is cut.
 ## - Falling into the dash-gap pit sends the player to the last checkpoint.
 ##   Once P06 lands, pits also deal 1 damage through the player's take_damage().
-## - Left-click hits nearby enemies until the scythe (P04) exists.
 ##
 ## Secret burrow (optional maze, no enemies):
 ## - Entrance: a fake wall at the bottom-left of Tier 3 (col 0, rows 35-36,
@@ -30,7 +29,6 @@ extends Node2D
 ## - EntranceSeal closes the drop shaft once the deer is in, so the only way
 ##   out is through the maze.
 
-const DEBUG_ATTACK_RANGE := 24.0
 const PIT_DAMAGE := 1
 ## Where the deer lands after falling through the secret entrance.
 const BURROW_LANDING := Vector2(8, 752)
@@ -42,7 +40,6 @@ const BURROW_THOUGHT := "A secret tunnel...?"
 const BURROW_EXIT_LANDING := Vector2(536, 384)
 
 @onready var _player: CharacterBody2D = %Player
-@onready var _enemies: Node2D = %Enemies
 @onready var _hazards: Node2D = %Hazards
 @onready var _camera: Camera2D = %Player.get_node("Camera2D")
 @onready var _burrow_cover: CanvasItem = %BurrowCover
@@ -74,15 +71,6 @@ func _ready() -> void:
 	_burrow_entrance.body_entered.connect(_on_burrow_entrance_entered)
 	_burrow_exit.body_entered.connect(_on_burrow_exit_entered)
 	_fade = _make_fade_overlay()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("attack") or _player.has_method("attack"):
-		return
-	for node: Node in _enemies.find_children("*", "EnemyBase", true, false):
-		var enemy := node as EnemyBase
-		if enemy.global_position.distance_to(_player.global_position) <= DEBUG_ATTACK_RANGE:
-			enemy.take_damage(1)
 
 
 func _on_pit_entered(body: Node2D, pit: Area2D) -> void:

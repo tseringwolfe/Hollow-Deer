@@ -6,6 +6,7 @@ extends CharacterBody2D
 ## will call it once it exists.
 
 var hits: Array[int] = []
+var invincible: bool = false
 
 
 func _init() -> void:
@@ -22,7 +23,13 @@ func _init() -> void:
 	add_child(shape)
 
 
+func can_take_damage() -> bool:
+	return not invincible
+
+
 func take_damage(amount: int) -> void:
+	if not can_take_damage():
+		return
 	hits.append(amount)
 
 

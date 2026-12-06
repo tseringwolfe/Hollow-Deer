@@ -4,6 +4,10 @@ extends Node2D
 ## walk under its left wall and wall-jump up the second shaft to the arena
 ## checkpoint. Walking into the arena closes the gate behind the player;
 ## it opens again once the Wolf and the arena grunts are defeated.
+## If the player dies mid-fight the Wolf resets at once (asleep, full health, no
+## bolts or spikes left), so it stops attacking behind the death screen. The HUD
+## death screen owns what happens next (Restart reloads the level).
+## Each Wolf attempt is logged by PlaytestLogger (the file path prints at startup).
 ## The arena floor is flat because the Wolf's antler spikes assume it. The three
 ## platforms are one-way wooden planks 1 tile up: jump straight up through them
 ## from the floor, and walk underneath them.
@@ -15,16 +19,13 @@ extends Node2D
 ##   the antlers fall from the air, then returns to the player (W05). Picking them
 ##   up emits antlers_recovered and loads ending_scene, the ending cutscene (N02),
 ##   once that is set.
-## - Left-click hits nearby enemies until the scythe (P04) exists.
-##   E (interact) hits the Wolf for 5 from anywhere, to skip through phases.
+## - E (interact) hits the Wolf for 5 from anywhere, to skip through phases.
 
 signal wolf_defeated
 signal antlers_recovered
 
 const ANTLER_SCENE := preload("res://scenes/components/antler_pickup.tscn")
 
-const DEBUG_ATTACK_RANGE := 24.0
-const DEBUG_WOLF_RANGE := 40.0
 const DEBUG_SKIP_DAMAGE := 5
 
 ## Ending cutscene loaded after the antler pickup. Left empty until N02 lands.
@@ -49,25 +50,29 @@ const DEBUG_SKIP_DAMAGE := 5
 @onready var _wolf: WolfBoss = %Wolf
 @onready var _health_bar: BossHealthBar = %BossHealthBar
 @onready var _antler_drop_spot: Marker2D = %AntlerDropSpot
+@onready var _logger: PlaytestLogger = %PlaytestLogger
 
 
 func _ready() -> void:
 	_health_bar.track(_wolf)
+	_logger.track(_wolf)
 	_wolf.died.connect(_on_wolf_died)
+	_player.connect("died", _on_player_died)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _player.has_method("attack") or not _player.is_physics_processing():
+	if not _player.is_physics_processing():
 		return
-	if event.is_action_pressed("attack"):
-		for node: Node in _enemies.find_children("*", "EnemyBase", true, false):
-			var enemy := node as EnemyBase
-			if enemy.global_position.distance_to(_player.global_position) <= DEBUG_ATTACK_RANGE:
-				enemy.take_damage(1)
-		if is_instance_valid(_wolf) and _wolf.global_position.distance_to(_player.global_position) <= DEBUG_WOLF_RANGE:
-			_wolf.take_damage(1)
-	elif event.is_action_pressed("interact") and is_instance_valid(_wolf):
+	if event.is_action_pressed("interact") and is_instance_valid(_wolf):
 		_wolf.take_damage(DEBUG_SKIP_DAMAGE)
+
+
+## The level, not the Wolf, decides that a player death ends the fight: the
+## Wolf's own fallback only fires once the player node is freed by a reload.
+## reset_fight() does nothing if the fight hasn't started or the Wolf is dead.
+func _on_player_died() -> void:
+	if is_instance_valid(_wolf):
+		_wolf.reset_fight()
 
 
 func _on_wolf_died() -> void:

@@ -1,10 +1,12 @@
-[gd_scene format=4 uid="uid://b6r5oibilercg"]
+[gd_scene format=4 uid="uid://bnexcj4bstosa"]
 
 [ext_resource type="Script" uid="uid://b8fa53aidhfix" path="res://scripts/levels/level_1.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://c7hrjd27478qi" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="4_enemy_base"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
+[ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_excbq"]
+[ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="10_qxy0u"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="7_tileset"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="8_bg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
@@ -102,6 +104,7 @@ limit_top = 0
 limit_right = 640
 limit_bottom = 640
 position_smoothing_enabled = true
+script = ExtResource("5_excbq")
 
 [node name="SpawnFromTutorial" type="Marker2D" parent="." unique_id=827989205]
 position = Vector2(40, 128)
@@ -584,3 +587,6 @@ monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SecretBurrow/BurrowExit" unique_id=1405566148]
 shape = SubResource("RectangleShape2D_bahl2")
+
+[node name="HUD" parent="." node_paths=PackedStringArray("player") instance=ExtResource("10_qxy0u")]
+player = NodePath("../Player")
