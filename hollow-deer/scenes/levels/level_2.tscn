@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://c7hrjd27478qi" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="4_enemy_base"]
+[ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_brxtv"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="6_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/actors/bosses/wolf.tscn" id="7_wolf"]
@@ -44,6 +45,7 @@ limit_top = 0
 limit_right = 960
 limit_bottom = 352
 position_smoothing_enabled = true
+script = ExtResource("5_brxtv")
 
 [node name="SpawnFromLevel1" type="Marker2D" parent="." unique_id=1050323270]
 position = Vector2(40, 304)
