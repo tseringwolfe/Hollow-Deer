@@ -80,12 +80,14 @@ tools/export.sh --fresh       # build from a clean clone of the last commit
 
 Output:
 
-| Platform | Folder | Zip |
-| --- | --- | --- |
-| Web | `build/web/index.html` | `build/hollow-deer-web.zip` (upload to itch.io as an HTML game) |
-| Windows | `build/windows/HollowDeer.exe` (single file, game data built in) | `build/hollow-deer-windows.zip` |
+| Mode | Platform | Folder | Zip |
+| --- | --- | --- | --- |
+| Release (default) | Web | `build/web/index.html` | `build/hollow-deer-web.zip` (upload to itch.io as an HTML game) |
+| Release (default) | Windows | `build/windows/HollowDeer.exe` (single file, game data built in) | `build/hollow-deer-windows.zip` |
+| `--debug` | Web | `build/web-debug/index.html` | `build/hollow-deer-web-debug.zip` |
+| `--debug` | Windows | `build/windows-debug/HollowDeer.exe` | `build/hollow-deer-windows-debug.zip` |
 
-Each build folder has a `BUILD_COMMIT.txt` saying which commit it came from. A `-dirty` suffix means it was built with uncommitted changes. `build/` is ignored by Git.
+Debug builds land in a sibling folder so they never overwrite the release artifacts. Each build folder has a `BUILD_COMMIT.txt` with the commit and the build mode (release or debug). A `-dirty` suffix on the commit means the build included uncommitted changes. `build/` is ignored by Git.
 
 **To play the web build locally**, browsers won't run it straight from the file. Serve it instead:
 

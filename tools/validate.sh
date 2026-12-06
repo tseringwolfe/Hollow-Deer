@@ -64,10 +64,14 @@ echo
 echo "== 1/3 Importing assets"
 IMPORT_LOG="$(mktemp)"
 "$GODOT_BIN" --headless --path "$PROJECT" --import >"$IMPORT_LOG" 2>&1
+IMPORT_STATUS=$?
 IMPORT_ERRORS="$(grep -E '^(ERROR|SCRIPT ERROR):' "$IMPORT_LOG" | sort -u)"
 if [ -n "$IMPORT_ERRORS" ]; then
 	echo "$IMPORT_ERRORS"
 	echo "Import reported errors."
+	FAILED=1
+elif [ "$IMPORT_STATUS" -ne 0 ]; then
+	echo "Godot import exited with status $IMPORT_STATUS."
 	FAILED=1
 else
 	echo "Import OK."

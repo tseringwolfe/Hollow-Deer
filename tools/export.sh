@@ -6,6 +6,8 @@
 #   windows   build/windows/HollowDeer.exe (plus a zip to share)
 #   all       both (default)
 #   --debug   debug build: includes the F1 debug menu. Release builds don't.
+#             Lands in build/web-debug / build/windows-debug with a -debug
+#             zip so it never overwrites the release artifacts.
 #   --fresh   build from a clean clone of the last commit, not your working copy.
 #             Use this for the graded release.
 #
@@ -19,11 +21,13 @@ BUILD_DIR="$REPO_ROOT/build"
 
 TARGET="all"
 MODE="--export-release"
+MODE_LABEL="release"
+MODE_SUFFIX=""
 FRESH=0
 for arg in "$@"; do
 	case "$arg" in
 		web|windows|all) TARGET="$arg" ;;
-		--debug) MODE="--export-debug" ;;
+		--debug) MODE="--export-debug"; MODE_LABEL="debug"; MODE_SUFFIX="-debug" ;;
 		--fresh) FRESH=1 ;;
 		-h|--help) sed -n '2,13p' "$0"; exit 0 ;;
 		*) echo "Unknown option: $arg"; exit 2 ;;
@@ -68,41 +72,51 @@ echo "Importing assets ..."
 
 FAILED=0
 
-# export_one <preset name> <output file relative to build/> <zip name>
+# export_one <preset name> <platform dir> <output file inside that dir> <zip base name>
+# Debug builds land in a sibling folder (e.g. build/web-debug) and get a
+# -debug suffix on the zip, so a debug build never overwrites a release.
 export_one() {
-	local preset="$1" out="$BUILD_DIR/$2" zip_name="$3"
-	local out_dir
-	out_dir="$(dirname "$out")"
+	local preset="$1" platform_dir="$2" out_file="$3" zip_base="$4"
+	local out_dir="$BUILD_DIR/${platform_dir}${MODE_SUFFIX}"
+	local out="$out_dir/$out_file"
+	local zip_name="${zip_base}${MODE_SUFFIX}.zip"
 	rm -rf "$out_dir"
+	rm -f "$BUILD_DIR/$zip_name"
 	mkdir -p "$out_dir"
 	echo
-	echo "== Exporting $preset -> ${out#"$REPO_ROOT"/}"
-	local log
+	echo "== Exporting $preset ($MODE_LABEL) -> ${out#"$REPO_ROOT"/}"
+	local log status
 	log="$("$GODOT_BIN" --headless --path "$PROJECT" "$MODE" "$preset" "$out" 2>&1)"
-	if [ ! -f "$out" ] || echo "$log" | grep -qE '^ERROR: (Cannot export|Project export)'; then
+	status=$?
+	if [ "$status" -ne 0 ] || [ ! -f "$out" ] || echo "$log" | grep -qE '^ERROR: (Cannot export|Project export)'; then
 		echo "$log" | grep -E 'ERROR|template' | sort -u
 		if echo "$log" | grep -qi 'template'; then
 			echo "Missing export templates? In Godot: Editor > Manage Export Templates > Download and Install."
 		fi
-		echo "$preset export FAILED"
+		echo "$preset export FAILED (status $status)"
 		FAILED=1
 		return
 	fi
-	echo "$COMMIT" > "$out_dir/BUILD_COMMIT.txt"
+	printf 'commit: %s\nmode: %s\n' "$COMMIT" "$MODE_LABEL" > "$out_dir/BUILD_COMMIT.txt"
 	if command -v zip >/dev/null 2>&1; then
-		(cd "$out_dir" && zip -qr "$BUILD_DIR/$zip_name" .)
-		echo "Zipped -> build/$zip_name"
+		if (cd "$out_dir" && zip -qr "$BUILD_DIR/$zip_name" .); then
+			echo "Zipped -> build/$zip_name"
+		else
+			echo "zip failed for $preset"
+			rm -f "$BUILD_DIR/$zip_name"
+			FAILED=1
+			return
+		fi
 	fi
 	echo "$preset OK"
 }
 
-rm -f "$BUILD_DIR"/hollow-deer-*.zip
 case "$TARGET" in
-	web) export_one "Web" "web/index.html" "hollow-deer-web.zip" ;;
-	windows) export_one "Windows" "windows/HollowDeer.exe" "hollow-deer-windows.zip" ;;
+	web) export_one "Web" "web" "index.html" "hollow-deer-web" ;;
+	windows) export_one "Windows" "windows" "HollowDeer.exe" "hollow-deer-windows" ;;
 	all)
-		export_one "Web" "web/index.html" "hollow-deer-web.zip"
-		export_one "Windows" "windows/HollowDeer.exe" "hollow-deer-windows.zip"
+		export_one "Web" "web" "index.html" "hollow-deer-web"
+		export_one "Windows" "windows" "HollowDeer.exe" "hollow-deer-windows"
 		;;
 esac
 
