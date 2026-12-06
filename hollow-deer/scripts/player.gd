@@ -183,9 +183,13 @@ func _ready() -> void:
 	health = max_health
 	health_changed.emit(health, max_health)#show HP when level starts
 
+#false while dead or briefly invincible after a hit
+func can_take_damage() -> bool:
+	return not _dead and not _invincible
+
 #called by enemies
 func take_damage(amount: int) -> void:
-	if _dead or _invincible:
+	if not can_take_damage():
 		return
 
 	health = maxi(health - amount, 0)

@@ -2,8 +2,7 @@ extends Node2D
 ## Sandbox arena for the Wolf boss. Until real combat exists:
 ##   Left-click: hit the Wolf for 1 if the player is close.
 ##   E (interact): hit the Wolf for 5 from anywhere, to jump through phases.
-##   R: stand-in for the player dying. Sends them back to the start and
-##   resets the fight, the way a level will once player death exists.
+##   R: end the attempt and reload the arena, including after dying or winning.
 ## Wolf hits, phase changes, and health print to the Output panel, and each
 ## attempt is logged by PlaytestLogger (the file path prints at startup).
 
@@ -14,7 +13,6 @@ const DEBUG_SKIP_DAMAGE := 5
 @onready var _wolf: WolfBoss = %Wolf
 @onready var _health_bar: BossHealthBar = %BossHealthBar
 @onready var _logger: PlaytestLogger = %PlaytestLogger
-@onready var _respawn_position: Vector2 = _player.global_position
 
 
 func _ready() -> void:
@@ -34,6 +32,12 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_key_press(event, KEY_R):
+		# Log the attempt as a reset before the reload would log it as a quit.
+		if is_instance_valid(_wolf):
+			_wolf.reset_fight()
+		SceneManager.reload_current_scene()
+		return
 	if not is_instance_valid(_wolf):
 		return
 	if event.is_action_pressed("attack"):
@@ -41,10 +45,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_wolf.take_damage(1)
 	elif event.is_action_pressed("interact"):
 		_wolf.take_damage(DEBUG_SKIP_DAMAGE)
-	elif _is_key_press(event, KEY_R):
-		_player.global_position = _respawn_position
-		_player.velocity = Vector2.ZERO
-		_wolf.reset_fight()
 
 
 func _is_key_press(event: InputEvent, key: Key) -> bool:
