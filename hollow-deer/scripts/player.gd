@@ -1,5 +1,9 @@
 extends CharacterBody2D
 
+signal jumped
+signal wall_jumped
+signal landed(fall_speed: float)
+
 signal attack_started
 signal attack_finished
 
@@ -51,6 +55,7 @@ var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 var _wall_jump_lockout := 0.0
 var _wall_cling_time := 0.0
+var _fall_speed := 0.0 #speed on the last frame in the air; landing zeroes velocity.y
 
 
 func _physics_process(delta: float) -> void:
@@ -96,12 +101,14 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump"):
 		if is_on_floor():
 			velocity.y = JUMP_VELOCITY
+			jumped.emit()
 		elif on_wall:
 			var wall_normal := get_wall_normal()
 			velocity.x = wall_normal.x * WALL_JUMP_PUSH_X
 			velocity.y = WALL_JUMP_VELOCITY_Y
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
 			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
+			wall_jumped.emit()
 
 	if _wall_jump_lockout > 0.0:
 		_wall_jump_lockout -= delta
@@ -180,6 +187,7 @@ var _dead: bool = false
 
 func _ready() -> void:
 	_melee_hit_box.configure(attack_range, attack_height)
+	%PlayerSounds.track(self)
 	health = max_health
 	health_changed.emit(health, max_health)#show HP when level starts
 
@@ -289,4 +297,6 @@ func _update_floor_state() -> void:
 	var on_floor := is_on_floor()
 	if on_floor and not was_on_floor:
 		VFXManager.play_particle("landing_dust", global_position, Vector2.ZERO)
+		landed.emit(_fall_speed)
+	_fall_speed = 0.0 if on_floor else velocity.y
 	was_on_floor = on_floor
