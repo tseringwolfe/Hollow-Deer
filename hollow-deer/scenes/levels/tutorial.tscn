@@ -155,6 +155,7 @@ size = Vector2(112, 128)
 unique_name_in_owner = true
 position = Vector2(1392, 128)
 text = "Over a crystal, hold [color=#ffd75e]S[/color] and [color=#ffd75e]left-click[/color] to bounce"
+done_signal = &"bounced"
 size = Vector2(304, 128)
 
 [node name="ExitZone" parent="Zones" instance=ExtResource("zone")]

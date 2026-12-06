@@ -10,7 +10,7 @@ extends Area2D
 @export var respawn: Marker2D
 @export var damage: int = 0
 
-const SPIKE_WIDTH := 8.0
+const SPIKE_WIDTH := 10.0
 
 @onready var _shape: CollisionShape2D = %CollisionShape2D
 
@@ -29,7 +29,8 @@ func _draw() -> void:
 	for i in count:
 		var left := -size.x / 2.0 + i * size.x / count
 		var right := left + size.x / count
-		var tip := Vector2((left + right) / 2.0, bottom - 14.0)
+		# The tips reach the top of the area, so what hurts is what you can see.
+		var tip := Vector2((left + right) / 2.0, -bottom)
 		draw_colored_polygon(PackedVector2Array([Vector2(left, bottom), tip, Vector2(right, bottom)]),
 				Color(0.72, 0.72, 0.8))
 
