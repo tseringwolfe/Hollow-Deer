@@ -240,6 +240,8 @@ func test_dying_mid_windup_frees_the_turn() -> void:
 	assert_int(second._state).is_not_equal(EnemyBase.State.ATTACK)
 
 	first.take_damage(first.max_health)
+	# Well under the 0.5s death fade, so this can't pass just because the first
+	# enemy was removed.
 	var took_turn := await _arena.wait_until(
-		func() -> bool: return second._state == EnemyBase.State.ATTACK, 0.5)
+		func() -> bool: return second._state == EnemyBase.State.ATTACK, 0.2)
 	assert_bool(took_turn).is_true()
