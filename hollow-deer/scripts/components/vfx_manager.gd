@@ -9,6 +9,9 @@ const VFX_SCENES = {
 	"death_explosion": preload("res://scenes/components/vfx/death_explosion.tscn"),
 }
 
+var _is_hit_stopped := false
+var _hit_stop_end := 0.0
+
 # TODO: create dictionary for clean function declaration
 
 func play_animation(effect_name: String, position: Vector2, flip_h: bool, offset: Vector2 = Vector2.ZERO, angle: float = 0.0) -> void:
@@ -48,12 +51,21 @@ func play_particle(effect_name: String, position: Vector2, offset: Vector2 = Vec
 
 # Nearly freezes the game for a moment so hits feel heavy. Lives here rather than
 # on whoever was hit, so it always ends even if they are freed meanwhile.
+# If one is already running, whichever ends later wins.
 func hit_stop(duration: float) -> void:
-	if Engine.time_scale != 1.0:
-		return
+	_hit_stop_end = maxf(_hit_stop_end, _now() + duration)
+	if _is_hit_stopped:
+		return # The first call below is still waiting, and will wait for this one too.
+	_is_hit_stopped = true
 	Engine.time_scale = 0.05
-	await get_tree().create_timer(duration, true, false, true).timeout
+	while _now() < _hit_stop_end:
+		await get_tree().create_timer(_hit_stop_end - _now(), true, false, true).timeout
 	Engine.time_scale = 1.0
+	_is_hit_stopped = false
+
+# Real seconds, unaffected by time_scale.
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 func _get_effect_parent() -> Node:
 	var tree := get_tree()
