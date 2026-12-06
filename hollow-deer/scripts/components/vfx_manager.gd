@@ -43,7 +43,6 @@ func play_particle(effect_name: String, position: Vector2, offset: Vector2 = Vec
 	effect.global_position = position + offset
 	effect.modulate = color
 	effect.restart()
-	effect.emitting = true
 	effect.finished.connect(effect.queue_free, CONNECT_ONE_SHOT)
 
 func _get_effect_parent() -> Node:
