@@ -32,6 +32,8 @@ var _wall_cling_time := 0.0
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		return #a dead deer stays still even if a cutscene turns physics back on
 	if is_on_floor() and not _can_air_dash:
 		_can_air_dash = true
 		dash_available_changed.emit(true)
