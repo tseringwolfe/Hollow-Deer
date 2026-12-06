@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://c7hrjd27478qi" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="4_enemy_base"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
+[ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_excbq"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="7_tileset"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="8_bg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
@@ -57,6 +58,7 @@ limit_top = 0
 limit_right = 640
 limit_bottom = 640
 position_smoothing_enabled = true
+script = ExtResource("5_excbq")
 
 [node name="SpawnFromTutorial" type="Marker2D" parent="." unique_id=544997275]
 position = Vector2(40, 128)
