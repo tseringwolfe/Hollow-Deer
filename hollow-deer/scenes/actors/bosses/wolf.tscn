@@ -1,9 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cn0qlkkfwfq8c"]
 
-[ext_resource type="Script" path="res://scripts/actors/bosses/wolf.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://iqj5qblou4g2" path="res://scripts/actors/bosses/wolf.gd" id="1_script"]
 
 [sub_resource type="Gradient" id="Gradient_body"]
-offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(0.38, 0.4, 0.5, 1, 0.25, 0.26, 0.34, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_body"]
@@ -18,7 +17,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"cast",
 "speed": 5.0
 }, {
@@ -26,7 +25,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": false,
+"loop": 0,
 "name": &"death",
 "speed": 5.0
 }, {
@@ -34,7 +33,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }, {
@@ -42,7 +41,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"roar",
 "speed": 5.0
 }, {
@@ -50,7 +49,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"summon",
 "speed": 5.0
 }, {
@@ -58,7 +57,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"swipe",
 "speed": 5.0
 }, {
@@ -66,7 +65,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"thrust",
 "speed": 5.0
 }, {
@@ -74,7 +73,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk",
 "speed": 5.0
 }]
@@ -88,36 +87,36 @@ size = Vector2(320, 120)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_melee"]
 size = Vector2(30, 24)
 
-[node name="Wolf" type="CharacterBody2D"]
+[node name="Wolf" type="CharacterBody2D" unique_id=6418325]
 collision_layer = 4
 script = ExtResource("1_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=540939495]
 unique_name_in_owner = true
 position = Vector2(0, -14)
 sprite_frames = SubResource("SpriteFrames_placeholder")
 animation = &"idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1205996887]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=1364041204]
 unique_name_in_owner = true
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1759410764]
 position = Vector2(0, -40)
 shape = SubResource("RectangleShape2D_detection")
 
-[node name="MeleeArea" type="Area2D" parent="."]
+[node name="MeleeArea" type="Area2D" parent="." unique_id=1532802373]
 unique_name_in_owner = true
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeArea" unique_id=1715585387]
 position = Vector2(20, -12)
 shape = SubResource("RectangleShape2D_melee")

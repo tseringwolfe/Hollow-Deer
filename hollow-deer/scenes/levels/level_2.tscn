@@ -3,12 +3,12 @@
 [ext_resource type="Script" uid="uid://citf8ihvbmud6" path="res://scripts/levels/level_2.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://c7hrjd27478qi" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="4_enemy_base"]
 [ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_brxtv"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="6_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/actors/bosses/wolf.tscn" id="7_wolf"]
+[ext_resource type="PackedScene" uid="uid://cn0qlkkfwfq8c" path="res://scenes/actors/bosses/wolf.tscn" id="7_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/ui/boss_health_bar.tscn" id="8_health_bar"]
+[ext_resource type="PackedScene" uid="uid://dlieg1t8w0d56" path="res://scenes/actors/enemies/rat.tscn" id="8_tv7cl"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="9_bg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="10_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/debug/playtest_logger.tscn" id="11_logger"]
@@ -64,21 +64,19 @@ unique_name_in_owner = true
 
 [node name="ApproachSlime" parent="Enemies" unique_id=1283055268 instance=ExtResource("3_slime")]
 position = Vector2(56, 304)
-patrol_distance = 24
 
-[node name="BlockRat" parent="Enemies" unique_id=216076301 instance=ExtResource("4_enemy_base")]
+[node name="BlockRat" parent="Enemies" unique_id=1201015817 instance=ExtResource("8_tv7cl")]
 position = Vector2(152, 208)
-patrol_distance = 8
 
 [node name="Arena" type="Node2D" parent="Enemies" unique_id=453828475]
 
-[node name="Rat1" parent="Enemies/Arena" unique_id=170969463 instance=ExtResource("4_enemy_base")]
+[node name="Rat1" parent="Enemies/Arena" unique_id=1837434643 instance=ExtResource("8_tv7cl")]
 position = Vector2(520, 304)
 
 [node name="Slime1" parent="Enemies/Arena" unique_id=783956020 instance=ExtResource("3_slime")]
 position = Vector2(616, 272)
 
-[node name="Rat2" parent="Enemies/Arena" unique_id=1313555097 instance=ExtResource("4_enemy_base")]
+[node name="Rat2" parent="Enemies/Arena" unique_id=965601479 instance=ExtResource("8_tv7cl")]
 position = Vector2(792, 304)
 
 [node name="Wolf" parent="." unique_id=1778282646 instance=ExtResource("7_wolf")]
@@ -104,7 +102,7 @@ color = Color(0.55, 0.12, 0.18, 0.85)
 [node name="ArenaEncounter" parent="." unique_id=1107560731 node_paths=PackedStringArray("enemies", "barriers") instance=ExtResource("5_encounter")]
 unique_name_in_owner = true
 position = Vector2(360, 256)
-enemies = [NodePath("../Wolf"), NodePath("../Enemies/Arena/Rat1"), NodePath("../Enemies/Arena/Slime1"), NodePath("../Enemies/Arena/Rat2")]
+enemies = [NodePath("../Wolf"), NodePath(""), NodePath("../Enemies/Arena/Slime1"), NodePath("")]
 barriers = [NodePath("../Barriers/ArenaGate")]
 size = Vector2(16, 96)
 
@@ -115,7 +113,7 @@ position = Vector2(648, 304)
 [node name="BossHealthBar" parent="." unique_id=1140572627 instance=ExtResource("8_health_bar")]
 unique_name_in_owner = true
 
-[node name="PlaytestLogger" parent="." instance=ExtResource("11_logger")]
+[node name="PlaytestLogger" parent="." unique_id=339989297 instance=ExtResource("11_logger")]
 unique_name_in_owner = true
 
 [node name="HUD" parent="." unique_id=104746413 node_paths=PackedStringArray("player") instance=ExtResource("11_nt80m")]
