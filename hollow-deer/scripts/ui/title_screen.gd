@@ -3,11 +3,15 @@ extends Control
 const FIRST_LEVEL := "res://scenes/levels/level_1.tscn"
 
 @onready var _start_button: Button = %StartButton
+@onready var _credits_button: Button = %CreditsButton
+@onready var _credits_panel: CreditsPanel = %CreditsPanel
 @onready var _quit_button: Button = %QuitButton
 
 
 func _ready() -> void:
 	_start_button.pressed.connect(_on_start_pressed)
+	_credits_button.pressed.connect(_credits_panel.open)
+	_credits_panel.closed.connect(_credits_button.grab_focus)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_start_button.grab_focus()
 
