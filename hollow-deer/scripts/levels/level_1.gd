@@ -12,13 +12,10 @@ extends Node2D
 ##   where those go; the room works empty if the mini boss is cut.
 ## - Falling into the dash-gap pit sends the player to the last checkpoint.
 ##   Once P06 lands, pits also deal 1 damage through the player's take_damage().
-## - Left-click hits nearby enemies until the scythe (P04) exists.
 
-const DEBUG_ATTACK_RANGE := 24.0
 const PIT_DAMAGE := 1
 
 @onready var _player: CharacterBody2D = %Player
-@onready var _enemies: Node2D = %Enemies
 @onready var _hazards: Node2D = %Hazards
 
 
@@ -27,15 +24,6 @@ func _ready() -> void:
 		var area := pit as Area2D
 		if area != null:
 			area.body_entered.connect(_on_pit_entered.bind(area))
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("attack") or _player.has_method("attack"):
-		return
-	for node: Node in _enemies.find_children("*", "EnemyBase", true, false):
-		var enemy := node as EnemyBase
-		if enemy.global_position.distance_to(_player.global_position) <= DEBUG_ATTACK_RANGE:
-			enemy.take_damage(1)
 
 
 func _on_pit_entered(body: Node2D, pit: Area2D) -> void:

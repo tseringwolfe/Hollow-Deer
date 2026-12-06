@@ -84,6 +84,36 @@ func test_logs_a_won_fight_with_the_hits_taken() -> void:
 	assert_int(melee_used).is_greater_equal(melee_hits)
 
 
+func test_hits_rejected_by_invincibility_are_not_counted() -> void:
+	await _start_fight()
+	_player.invincible = true
+	_wolf._deal_damage(_player, 1, WolfBoss.Attack.SWIPE)
+	_player.invincible = false
+	_wolf._deal_damage(_player, 1, WolfBoss.Attack.SWIPE)
+	_wolf.take_damage(_wolf.max_health)
+
+	var row := _rows()[0]
+	assert_str(row["hits_taken"]).is_equal("1")
+	assert_str(row["swipe_hits"]).is_equal("1")
+
+
+func test_logs_a_killing_blow_from_the_real_player() -> void:
+	var player: Node2D = (load("res://scenes/player.tscn") as PackedScene).instantiate()
+	player.position = Vector2(-250.0, 0.0)
+	_arena.add_child(player)
+	player.connect("died", _wolf.reset_fight)
+	await _start_fight()
+	player.set("health", 1)
+	_wolf._deal_damage(player, 1, WolfBoss.Attack.SWIPE)
+	# Already dead, and the attempt is over.
+	_wolf._deal_damage(player, 1, WolfBoss.Attack.SWIPE)
+
+	var rows := _rows()
+	assert_array(rows).has_size(1)
+	assert_str(rows[0]["result"]).is_equal("reset")
+	assert_str(rows[0]["swipe_hits"]).is_equal("1")
+
+
 func test_logs_time_spent_in_each_phase() -> void:
 	await _start_fight()
 	await _arena.wait(0.5)

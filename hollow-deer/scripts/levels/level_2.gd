@@ -19,16 +19,13 @@ extends Node2D
 ##   the antlers fall from the air, then returns to the player (W05). Picking them
 ##   up emits antlers_recovered and loads ending_scene, the ending cutscene (N02),
 ##   once that is set.
-## - Left-click hits nearby enemies until the scythe (P04) exists.
-##   E (interact) hits the Wolf for 5 from anywhere, to skip through phases.
+## - E (interact) hits the Wolf for 5 from anywhere, to skip through phases.
 
 signal wolf_defeated
 signal antlers_recovered
 
 const ANTLER_SCENE := preload("res://scenes/components/antler_pickup.tscn")
 
-const DEBUG_ATTACK_RANGE := 24.0
-const DEBUG_WOLF_RANGE := 40.0
 const DEBUG_SKIP_DAMAGE := 5
 
 ## Ending cutscene loaded after the antler pickup. Left empty until N02 lands.
@@ -64,16 +61,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _player.has_method("attack") or not _player.is_physics_processing():
+	if not _player.is_physics_processing():
 		return
-	if event.is_action_pressed("attack"):
-		for node: Node in _enemies.find_children("*", "EnemyBase", true, false):
-			var enemy := node as EnemyBase
-			if enemy.global_position.distance_to(_player.global_position) <= DEBUG_ATTACK_RANGE:
-				enemy.take_damage(1)
-		if is_instance_valid(_wolf) and _wolf.global_position.distance_to(_player.global_position) <= DEBUG_WOLF_RANGE:
-			_wolf.take_damage(1)
-	elif event.is_action_pressed("interact") and is_instance_valid(_wolf):
+	if event.is_action_pressed("interact") and is_instance_valid(_wolf):
 		_wolf.take_damage(DEBUG_SKIP_DAMAGE)
 
 

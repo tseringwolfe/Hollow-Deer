@@ -156,6 +156,8 @@ func test_player_death_mid_fight_resets_wolf() -> void:
 	var level := runner.scene()
 	var wolf := level.get_node("Wolf") as WolfBoss
 	var player := level.get_node("Player")
+	# Keep this fake fight out of the real playtest log.
+	(level.get_node("PlaytestLogger") as PlaytestLogger).enabled = false
 	var resets := [0]
 	wolf.fight_reset.connect(func() -> void: resets[0] += 1)
 	await _wait_physics_frames(2)
