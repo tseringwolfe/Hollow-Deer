@@ -205,6 +205,12 @@ func take_damage(amount: int) -> void:
 	animated_sprite.modulate = Color.WHITE #undo tint
 	_invincible = false
 
+#health potions add HP
+func heal(amount: int) -> void:
+	if _dead:
+		return
+	health = mini(health + amount, max_health)
+	health_changed.emit(health, max_health) #HUD updates automatically
 
 func _die() -> void:
 	VFXManager.play_particle("death_explosion", global_position, Vector2(0,-5), Color.CRIMSON)
