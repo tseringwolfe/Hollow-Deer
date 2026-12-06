@@ -78,9 +78,10 @@ func test_fall_speed_is_capped() -> void:
 func test_down_slash_hits_below_bounces_and_restores_air_dash() -> void:
 	var enemy := _enemy(Vector2.ZERO)
 	_player.position.y = -20.0
-	_player._can_air_dash = false
 	Input.action_press("look_down")
 	await _arena.wait(0.05)
+	# After the wait: the frame after leaving the floor would give it straight back.
+	_player._can_air_dash = false
 	_player.call("attack")
 	await _arena.wait(0.1)
 	assert_int(enemy._health).is_equal(enemy.max_health - 1)
@@ -121,6 +122,15 @@ func test_hit_stop_ends_even_if_the_player_is_freed() -> void:
 	assert_float(Engine.time_scale).is_less(1.0)
 	_player.free()
 	await get_tree().create_timer(0.3, true, false, true).timeout
+	assert_float(Engine.time_scale).is_equal(1.0)
+
+
+func test_a_longer_hit_stop_outlasts_a_shorter_one() -> void:
+	VFXManager.hit_stop(0.05)
+	VFXManager.hit_stop(0.3)
+	await get_tree().create_timer(0.15, true, false, true).timeout
+	assert_float(Engine.time_scale).is_less(1.0)
+	await get_tree().create_timer(0.4, true, false, true).timeout
 	assert_float(Engine.time_scale).is_equal(1.0)
 
 
