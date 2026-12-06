@@ -22,6 +22,7 @@ const WALL_JUMP_LOCKOUT = 0.12
 @export var dash_speed: float = 300.0
 @export var dash_time: float = 0.15
 @export var dash_cooldown: float = 0.4
+@export var was_on_floor: bool = false
 
 @export_group("Melee Attack")
 @export_range(1, 100) var attack_damage: int = 1
@@ -69,6 +70,7 @@ func _physics_process(delta: float) -> void:
 			animated_sprite.play("jump")
 		_update_dash(delta)
 		move_and_slide() #move player using dash velocity
+		_update_floor_state()
 		_update_melee(delta)
 		return
 
@@ -99,6 +101,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = wall_normal.x * WALL_JUMP_PUSH_X
 			velocity.y = WALL_JUMP_VELOCITY_Y
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
+			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
 
 	if _wall_jump_lockout > 0.0:
 		_wall_jump_lockout -= delta
@@ -133,6 +136,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+	_update_floor_state()
 	_update_melee(delta)
 
 func _start_dash() -> void:
@@ -157,9 +161,9 @@ func _start_dash() -> void:
 	# TODO: implement offset calculation
 	# TODO: create dictionary for parameters
 	if is_on_floor():
-		VFXManager.play("dash", global_position, _dash_direction < 0)
+		VFXManager.play_animation("dash", global_position, _dash_direction < 0)
 	else:
-		VFXManager.play("air_dash", global_position, _dash_direction < 0)
+		VFXManager.play_animation("air_dash", global_position, _dash_direction < 0)
 		
 	dash_started.emit()
 
@@ -199,6 +203,7 @@ func take_damage(amount: int) -> void:
 
 
 func _die() -> void:
+	VFXManager.play_particle("death_explosion", global_position, Vector2(0,-5), Color.CRIMSON)
 	_dead = true
 	finish_attack()
 	velocity = Vector2.ZERO
@@ -226,7 +231,7 @@ func attack() -> void:
 		begin_attack_window()
 	
 	var facing := 1.0 if animated_sprite.flip_h else -1.0
-	VFXManager.play("small_slash", global_position, facing < 0.0, Vector2(facing * attack_range * 0.5, -8.0))
+	VFXManager.play_animation("small_slash", global_position, facing < 0.0, Vector2(facing * attack_range * 0.5, -8.0))
 	
 	attack_started.emit()
 
@@ -269,3 +274,9 @@ func _update_melee(delta: float) -> void:
 		_attack_time_left = maxf(_attack_time_left - delta, 0.0)
 		if _attack_time_left == 0.0:
 			finish_attack()
+
+func _update_floor_state() -> void:
+	var on_floor := is_on_floor()
+	if on_floor and not was_on_floor:
+		VFXManager.play_particle("landing_dust", global_position, Vector2.ZERO)
+	was_on_floor = on_floor
