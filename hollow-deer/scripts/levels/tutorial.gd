@@ -36,8 +36,6 @@ func _ready() -> void:
 			_player.connect(zone.done_signal, _finish_if_current.bind(zone))
 	_bounce_zone.body_entered.connect(_on_bounce_zone_entered, CONNECT_ONE_SHOT)
 	_door_crystal.struck.connect(_open_door, CONNECT_ONE_SHOT)
-	for crystal: BounceCrystal in %BounceCrystals.get_children():
-		crystal.struck.connect(_finish_if_current.bind(_bounce_zone))
 
 
 func _process(delta: float) -> void:

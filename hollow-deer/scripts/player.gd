@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 signal attack_started
 signal attack_finished
+signal bounced #off something hit with a down slash
 
 signal dash_started
 signal dash_ended
@@ -386,6 +387,7 @@ func _on_melee_hit() -> void:
 			_is_dashing = false
 			dash_ended.emit()
 		velocity.y = POGO_VELOCITY
+		bounced.emit()
 		_can_cut_jump = false
 		_squash(Vector2(0.75, 1.25))
 		if not _can_air_dash:
