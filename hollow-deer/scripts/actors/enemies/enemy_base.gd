@@ -120,6 +120,7 @@ func _change_state(new_state: State) -> void:
 			velocity.x = away * knockback_speed
 		State.DEAD:
 			_play("death")
+			VFXManager.play_particle("death_explosion", global_position, Vector2(0,-3))
 			collision_layer = 0
 			_detection_area.set_deferred("monitoring", false)
 			_attack_area.set_deferred("monitoring", false)

@@ -107,8 +107,12 @@ func _on_attack_started(attack: StringName) -> void:
 		_used[attack] = _used.get(attack, 0) + 1
 
 
-func _on_attack_landed(_target: Node2D, _damage: int, attack: StringName) -> void:
+## The boss emits attack_landed just before dealing the damage, so this can ask
+## the target whether the hit will count, and a killing blow is still logged.
+func _on_attack_landed(target: Node2D, _damage: int, attack: StringName) -> void:
 	if not _in_fight:
+		return
+	if target.has_method("can_take_damage") and not target.call("can_take_damage"):
 		return
 	_hits[attack] = _hits.get(attack, 0) + 1
 	_hits_by_phase[_phase - 1] += 1
