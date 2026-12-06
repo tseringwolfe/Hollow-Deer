@@ -117,10 +117,10 @@ position = Vector2(264, 304)
 position = Vector2(360, 576)
 
 [node name="Rat2" parent="Enemies/Encounter3" unique_id=1952022247 instance=ExtResource("8_dnkej")]
-position = Vector2(408, 576)
+position = Vector2(398, 576)
 
 [node name="Rat1" parent="Enemies/Encounter3" unique_id=1437028748 instance=ExtResource("8_dnkej")]
-position = Vector2(392, 576)
+position = Vector2(375, 576)
 
 [node name="Barriers" type="Node2D" parent="." unique_id=724072986]
 
@@ -201,13 +201,13 @@ barriers = [NodePath("../Barriers/Barrier1Left"), NodePath("../Barriers/Barrier1
 
 [node name="Encounter2" parent="." unique_id=1834206611 node_paths=PackedStringArray("enemies", "barriers") instance=ExtResource("5_encounter")]
 position = Vector2(360, 280)
-enemies = [NodePath(""), NodePath("")]
+enemies = [NodePath("../Enemies/Encounter2/Rat1"), NodePath("../Enemies/Encounter2/Rat2")]
 barriers = [NodePath("../Barriers/Barrier2Left")]
 size = Vector2(16, 112)
 
 [node name="Encounter3" parent="." unique_id=821777518 node_paths=PackedStringArray("enemies", "barriers") instance=ExtResource("5_encounter")]
 position = Vector2(328, 544)
-enemies = [NodePath("../Enemies/Encounter3/Slime1"), NodePath(""), NodePath("")]
+enemies = [NodePath("../Enemies/Encounter3/Slime1"), NodePath("../Enemies/Encounter3/Rat1"), NodePath("../Enemies/Encounter3/Rat2")]
 barriers = [NodePath("../Barriers/Barrier3Left"), NodePath("../Barriers/Barrier3Right")]
 
 [node name="PlagueRatSpawn" type="Marker2D" parent="." unique_id=1190294185]
