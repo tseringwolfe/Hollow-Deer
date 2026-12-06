@@ -22,6 +22,7 @@ const WALL_JUMP_LOCKOUT = 0.12
 @export var dash_speed: float = 300.0
 @export var dash_time: float = 0.15
 @export var dash_cooldown: float = 0.4
+@export var was_on_floor: bool = false
 
 @export_group("Melee Attack")
 @export_range(1, 100) var attack_damage: int = 1
@@ -99,9 +100,15 @@ func _physics_process(delta: float) -> void:
 			velocity.x = wall_normal.x * WALL_JUMP_PUSH_X
 			velocity.y = WALL_JUMP_VELOCITY_Y
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
+			VFXManager.play_particle("wall_dust", global_position, animated_sprite.flip_h, Vector2.ZERO)
 
 	if _wall_jump_lockout > 0.0:
 		_wall_jump_lockout -= delta
+	
+	# Handle landing logic
+	if not was_on_floor and is_on_floor():
+		VFXManager.play_particle("landing_dust", global_position, false, Vector2.ZERO)
+	was_on_floor = is_on_floor()
 
 	# Get the input direction and handle the movement/deceleration.
 	var direction := Input.get_axis("move_left", "move_right")
@@ -157,9 +164,9 @@ func _start_dash() -> void:
 	# TODO: implement offset calculation
 	# TODO: create dictionary for parameters
 	if is_on_floor():
-		VFXManager.play("dash", global_position, _dash_direction < 0)
+		VFXManager.play_animation("dash", global_position, _dash_direction < 0)
 	else:
-		VFXManager.play("air_dash", global_position, _dash_direction < 0)
+		VFXManager.play_animation("air_dash", global_position, _dash_direction < 0)
 		
 	dash_started.emit()
 
@@ -199,6 +206,7 @@ func take_damage(amount: int) -> void:
 
 
 func _die() -> void:
+	VFXManager.play_particle("death_explosion", global_position, false, Vector2(0,-5), Color.CRIMSON)
 	_dead = true
 	finish_attack()
 	velocity = Vector2.ZERO
@@ -226,7 +234,7 @@ func attack() -> void:
 		begin_attack_window()
 	
 	var facing := 1.0 if animated_sprite.flip_h else -1.0
-	VFXManager.play("small_slash", global_position, facing < 0.0, Vector2(facing * attack_range * 0.5, -8.0))
+	VFXManager.play_animation("small_slash", global_position, facing < 0.0, Vector2(facing * attack_range * 0.5, -8.0))
 	
 	attack_started.emit()
 

@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://drfp4y6knglqg"]
+
+[sub_resource type="Gradient" id="Gradient_2qjmg"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_4227o"]
+gradient = SubResource("Gradient_2qjmg")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mq1tv"]
+particle_flag_disable_z = true
+emission_shape_scale = Vector3(5, 0, 0)
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+angle_min = -325.69998
+angle_max = 314.30002
+direction = Vector3(0, 0, 0)
+spread = 90.0
+initial_velocity_max = 44.64
+angular_velocity_min = -1.6093254e-05
+angular_velocity_max = -1.6093254e-05
+gravity = Vector3(0, 100, 0)
+damping_min = 60.000004
+damping_max = 100.00001
+color_ramp = SubResource("GradientTexture1D_4227o")
+
+[node name="GPUParticles2D" type="GPUParticles2D" unique_id=755475763]
+rotation = -1.5707964
+emitting = false
+lifetime = 0.2
+one_shot = true
+explosiveness = 1.0
+collision_base_size = 0.5
+process_material = SubResource("ParticleProcessMaterial_mq1tv")
