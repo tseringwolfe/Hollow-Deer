@@ -196,3 +196,136 @@ func test_wall_jump_pushes_up_and_away() -> void:
 	assert_float(player.velocity.y).is_less(0.0)
 	assert_float(player.position.x).is_less(starting_position.x)
 	assert_float(player.position.y).is_less(starting_position.y)
+
+
+# Use actual enemy collision shapes and damage interfaces, with AI frozen so
+# knockback/attacks do not change the geometry under test.
+func _melee_target(parent: Node, origin: Vector2, wolf: bool = false) -> CharacterBody2D:
+	var path := "res://scenes/actors/bosses/wolf.tscn" if wolf else "res://scenes/actors/enemies/enemy_base.tscn"
+	var target: CharacterBody2D = load(path).instantiate()
+	parent.add_child(target)
+	target.global_position = origin
+	target.set_physics_process(false)
+	return target
+
+
+func test_melee_geometry_single_target_and_cooldown() -> void:
+	var runner := scene_runner("res://scenes/test_level.tscn")
+	var player = runner.scene().get_node("Player")
+	await _wait_physics_frames(3)
+	var front := _melee_target(runner.scene(), player.global_position + Vector2(16, 0))
+	var second := _melee_target(runner.scene(), player.global_position + Vector2(22, 0))
+	var behind := _melee_target(runner.scene(), player.global_position + Vector2(-16, 0))
+	var far := _melee_target(runner.scene(), player.global_position + Vector2(45, 0))
+	var above := _melee_target(runner.scene(), player.global_position + Vector2(16, -40))
+	await _wait_physics_frames(2)
+	runner.simulate_action_press("attack")
+	await _wait_physics_frames(2)
+	runner.simulate_action_release("attack")
+	player.attack() # Cannot restart an active swing.
+	await _wait_physics_frames(10)
+	assert_int(front._health + second._health).is_equal(5)
+	assert_int(behind._health).is_equal(3)
+	assert_int(far._health).is_equal(3)
+	assert_int(above._health).is_equal(3)
+	player.attack() # Active window has ended, cooldown has not.
+	await _wait_physics_frames(2)
+	assert_int(front._health + second._health).is_equal(5)
+	await _wait_physics_frames(20)
+	player.get_node("AnimatedSprite2D").flip_h = false
+	player.attack()
+	await _wait_physics_frames(10)
+	assert_int(behind._health).is_equal(2)
+	assert_int(front._health + second._health).is_equal(5)
+	await _wait_physics_frames(20)
+	player.get_node("AnimatedSprite2D").flip_h = true
+	player.attack()
+	await _wait_physics_frames(10)
+	assert_int(front._health + second._health).is_equal(4)
+
+
+func test_melee_wolf_and_death_cancel() -> void:
+	var runner := scene_runner("res://scenes/test_level.tscn")
+	var player = runner.scene().get_node("Player")
+	await _wait_physics_frames(3)
+	var wolf := _melee_target(runner.scene(), player.global_position + Vector2(24, 0), true) as WolfBoss
+	wolf._target = player
+	wolf._state = WolfBoss.State.RECOVER
+	await _wait_physics_frames(2)
+	player.attack()
+	await _wait_physics_frames(10)
+	assert_int(wolf.get_health()).is_equal(29)
+	await _wait_physics_frames(25)
+	player.attack()
+	player.take_damage(player.max_health)
+	await _wait_physics_frames(3)
+	player.attack()
+	await _wait_physics_frames(3)
+	assert_int(wolf.get_health()).is_equal(29)
+
+
+func test_melee_tracks_turning_and_targets_entering_active_window() -> void:
+	var runner := scene_runner("res://scenes/test_level.tscn")
+	var player = runner.scene().get_node("Player")
+	await _wait_physics_frames(3)
+	var target := _melee_target(runner.scene(), player.global_position + Vector2(-50, 0))
+	await _wait_physics_frames(2)
+	player.attack()
+	await _wait_physics_frames(2)
+	target.global_position = player.global_position + Vector2(-16, 0)
+	runner.simulate_action_press("move_left")
+	await _wait_physics_frames(3)
+	runner.simulate_action_release("move_left")
+	assert_int(target._health).is_equal(2)
+	assert_bool(player.get_node("AnimatedSprite2D").flip_h).is_false()
+
+
+func test_melee_preserves_jump_and_dash() -> void:
+	var runner := scene_runner("res://scenes/test_level.tscn")
+	var previous_scene := get_tree().current_scene
+	get_tree().current_scene = runner.scene() # Dash VFX attach to the current scene.
+	var player = runner.scene().get_node("Player")
+	await _wait_physics_frames(3)
+	player.attack()
+	runner.simulate_action_press("jump")
+	await _wait_physics_frames(2)
+	runner.simulate_action_release("jump")
+	assert_float(player.velocity.y).is_less(0.0)
+	runner.simulate_action_press("move_left")
+	runner.simulate_action_press("dash")
+	await _wait_physics_frames(2)
+	runner.simulate_action_release("dash")
+	runner.simulate_action_release("move_left")
+	assert_float(player.velocity.x).is_less(0.0)
+	assert_float(player.velocity.y).is_equal_approx(0.0, 0.001)
+	assert_bool(player.get_node("AnimatedSprite2D").flip_h).is_false()
+	get_tree().current_scene = previous_scene
+
+
+func test_animation_controls_window_and_recovery() -> void:
+	var runner := scene_runner("res://scenes/test_level.tscn")
+	var player = runner.scene().get_node("Player")
+	await _wait_physics_frames(3)
+	player.attack_uses_animation = true
+	var target := _melee_target(runner.scene(), player.global_position + Vector2(16, 0))
+	await _wait_physics_frames(3)
+	player.fire1.execute(player)
+	await _wait_physics_frames(10)
+	assert_int(target._health).is_equal(3) # Windup has no damage.
+	player.begin_attack_window()
+	await _wait_physics_frames(3)
+	assert_int(target._health).is_equal(2)
+	player.end_attack_window()
+	player.begin_attack_window() # Reopening must not grant a second hit this swing.
+	await _wait_physics_frames(25)
+	assert_int(target._health).is_equal(2)
+	player.fire1.execute(player) # Recovery still blocks another command.
+	player.begin_attack_window()
+	await _wait_physics_frames(3)
+	assert_int(target._health).is_equal(2)
+	player.finish_attack()
+	player.fire1.execute(player)
+	player.begin_attack_window()
+	await _wait_physics_frames(3)
+	assert_int(target._health).is_equal(1)
+	player.finish_attack()
