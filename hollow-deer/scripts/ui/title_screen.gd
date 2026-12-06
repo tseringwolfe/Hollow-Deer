@@ -3,6 +3,7 @@ extends Control
 const FIRST_LEVEL := "res://scenes/levels/level_1.tscn"
 
 @onready var _start_button: Button = %StartButton
+@onready var _menu: Control = %CenterContainer
 @onready var _credits_button: Button = %CreditsButton
 @onready var _credits_panel: CreditsPanel = %CreditsPanel
 @onready var _quit_button: Button = %QuitButton
@@ -10,8 +11,8 @@ const FIRST_LEVEL := "res://scenes/levels/level_1.tscn"
 
 func _ready() -> void:
 	_start_button.pressed.connect(_on_start_pressed)
-	_credits_button.pressed.connect(_credits_panel.open)
-	_credits_panel.closed.connect(_credits_button.grab_focus)
+	_credits_button.pressed.connect(_on_credits_pressed)
+	_credits_panel.closed.connect(_on_credits_closed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_start_button.grab_focus()
 
@@ -23,6 +24,17 @@ func _on_start_pressed() -> void:
 	if result != OK and get_tree().current_scene == self:
 		_start_button.disabled = false
 		_start_button.grab_focus()
+
+
+func _on_credits_pressed() -> void:
+	# Hidden, so Tab can't reach the buttons behind the credits.
+	_menu.hide()
+	_credits_panel.open()
+
+
+func _on_credits_closed() -> void:
+	_menu.show()
+	_credits_button.grab_focus()
 
 
 func _on_quit_pressed() -> void:
