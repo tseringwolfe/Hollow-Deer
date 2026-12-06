@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="10_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/debug/playtest_logger.tscn" id="11_logger"]
 [ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="11_nt80m"]
+[ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(16, 96)
@@ -120,3 +121,6 @@ unique_name_in_owner = true
 
 [node name="HUD" parent="." unique_id=104746413 node_paths=PackedStringArray("player") instance=ExtResource("11_nt80m")]
 player = NodePath("../Player")
+
+[node name="AmmoDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
+enemies = NodePath("../Enemies")
