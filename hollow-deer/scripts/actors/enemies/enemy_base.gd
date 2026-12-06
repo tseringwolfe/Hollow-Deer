@@ -9,6 +9,12 @@ signal died
 
 enum State { IDLE, CHASE, ATTACK, HURT, DEAD }
 
+## At most this many enemies can wind up or swing at the same time. The rest
+## wait in place until one finishes, so a group takes turns instead of hitting
+## all at once. Shared by every enemy.
+static var max_attackers: int = 2
+static var _attackers: Array[EnemyBase] = []
+
 @export var max_health: int = 3
 @export var move_speed: float = 40.0
 @export var attack_damage: int = 1
@@ -86,6 +92,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func _exit_tree() -> void:
+	_release_attack_token()
+
+
 func take_damage(amount: int) -> void:
 	if _state == State.DEAD:
 		return
@@ -98,6 +108,8 @@ func take_damage(amount: int) -> void:
 
 
 func _change_state(new_state: State) -> void:
+	if new_state != State.ATTACK:
+		_release_attack_token()
 	_state = new_state
 	_state_time = 0.0
 	_sprite.modulate = Color.WHITE
@@ -169,7 +181,12 @@ func _update_chase(delta: float) -> void:
 		_change_state(State.IDLE)
 		return
 	if _can_attack():
-		_change_state(State.ATTACK)
+		if _take_attack_token():
+			_change_state(State.ATTACK)
+		else:
+			# In range but it's someone else's turn: hold here, facing the player.
+			_face(_direction_to_target())
+			velocity.x = move_toward(velocity.x, 0.0, move_speed)
 		return
 	_move_in_direction(_direction_to_target(), move_speed, delta)
 
@@ -226,6 +243,21 @@ func _strike() -> void:
 
 func _can_attack() -> bool:
 	return _cooldown_left == 0.0 and _attack_area.overlaps_body(_target)
+
+
+## Claims one of the shared attack slots. Returns false if they are all taken.
+func _take_attack_token() -> bool:
+	if self in _attackers:
+		return true
+	_attackers = _attackers.filter(func(e: EnemyBase) -> bool: return is_instance_valid(e))
+	if _attackers.size() >= max_attackers:
+		return false
+	_attackers.append(self)
+	return true
+
+
+func _release_attack_token() -> void:
+	_attackers.erase(self)
 
 
 ## True if there is a wall just ahead in direction dir, or no floor reach
