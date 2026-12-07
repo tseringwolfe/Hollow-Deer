@@ -21,3 +21,4 @@ Add one row for every outside asset. Plugin licenses stay inside their `addons/`
 | audio/sfx/player_dash.ogg (Simple Whoosh; trimmed, converted to OGG) | DRAGON-STUDIO | https://pixabay.com/sound-effects/simple-whoosh-382724/ | Pixabay Content License | Gabriel Venezia |
 | audio/sfx/wolf_howl.ogg (Halloween Wolf Howling; converted to OGG, volume adjusted) | DRAGON-STUDIO | https://pixabay.com/sound-effects/halloween-wolf-howling-410542/ | Pixabay Content License | Gabriel Venezia |
 | audio/sfx/wolf_hurt_2.ogg (Slap Hurt Pain Sound Effect; trimmed, converted to OGG) | homemade_sfx | https://pixabay.com/sound-effects/slap-hurt-pain-sound-effect-262618/ | Pixabay Content License | Gabriel Venezia |
+| heart_animated_1.png | VampireGirl | https://fliflifly.itch.io/hearts-and-health-bar | Creative Commons Zero v1.0 Universal | Bhavya Paleru |
