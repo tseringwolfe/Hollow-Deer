@@ -11,6 +11,9 @@ extends Area2D
 @export var damage: int = 0
 
 const SPIKE_WIDTH := 10.0
+## Physics layer 3 is "enemies" (project settings).
+const ENEMY_LAYER := 3
+const ENEMY_DAMAGE := 999
 
 @onready var _shape: CollisionShape2D = %CollisionShape2D
 
@@ -36,6 +39,12 @@ func _draw() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
+	# Enemies knocked into the spikes die there, so they can't get stranded
+	# where the player can't reach them and lock an encounter.
+	if body is CollisionObject2D and (body as CollisionObject2D).get_collision_layer_value(ENEMY_LAYER):
+		if body.has_method("take_damage"):
+			body.call("take_damage", ENEMY_DAMAGE)
+		return
 	# Deferred: bodies can't be moved inside a physics callback.
 	_send_back.call_deferred(body)
 

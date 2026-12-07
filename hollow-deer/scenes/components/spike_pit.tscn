@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://oi40st5qutbr"]
 
-[ext_resource type="Script" path="res://scripts/components/spike_pit.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bx7b6wtnm11f7" path="res://scripts/components/spike_pit.gd" id="1_script"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 resource_local_to_scene = true
 size = Vector2(96, 26)
 
-[node name="SpikePit" type="Area2D"]
+[node name="SpikePit" type="Area2D" unique_id=1021147554]
 collision_layer = 0
-collision_mask = 2
+collision_mask = 6
 monitorable = false
 script = ExtResource("1_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1978142440]
 unique_name_in_owner = true
 shape = SubResource("shape")
