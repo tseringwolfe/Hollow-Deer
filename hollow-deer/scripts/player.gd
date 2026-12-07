@@ -277,6 +277,9 @@ var health: int = 5
 var _invincible: bool = false
 var _dead: bool = false
 
+#health carries accross levels
+#start with full health after dying
+static var _carried_health: int = 0
 
 func _ready() -> void:
 	_melee_hit_box.configure(attack_range, attack_height)
@@ -284,8 +287,19 @@ func _ready() -> void:
 	%PlayerSounds.track_gun(%Gun)
 	%Gun.hold(self)
 	died.connect(%Gun.put_away)
-	health = max_health
+	if _carried_health > 0:
+		health = mini(_carried_health, max_health) #keep the HP from the last level
+	else:
+		health = max_health #new game or just died so start full
 	health_changed.emit(health, max_health)#show HP when level starts
+
+#title screen calls so old HP isn't carried in from old game
+static func reset_carried_health() -> void:
+	_carried_health = 0
+
+#runs when the player leaves the scene (level change, restart, main menu)
+func _exit_tree() -> void:
+	_carried_health = health #remember HP for the next level
 
 #false while dead or briefly invincible after a hit
 func can_take_damage() -> bool:
