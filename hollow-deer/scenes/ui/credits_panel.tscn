@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b80hfo8f2s0mp"]
 
-[ext_resource type="Script" path="res://scripts/ui/credits_panel.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dtvq1xcl8uc6p" path="res://scripts/ui/credits_panel.gd" id="1_script"]
 
-[node name="CreditsPanel" type="Control"]
+[node name="CreditsPanel" type="Control" unique_id=1588381093]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,34 +11,38 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=97198912]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.09, 0.098, 0.122, 1)
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=635657893]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/margin_left = 60
 theme_override_constants/margin_top = 32
 theme_override_constants/margin_right = 60
 theme_override_constants/margin_bottom = 32
 
-[node name="Column" type="VBoxContainer" parent="Margin"]
+[node name="Column" type="VBoxContainer" parent="Margin" unique_id=1319810959]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Margin/Column"]
+[node name="Title" type="Label" parent="Margin/Column" unique_id=45711690]
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "Credits"
 horizontal_alignment = 1
 
-[node name="Text" type="RichTextLabel" parent="Margin/Column"]
+[node name="Text" type="RichTextLabel" parent="Margin/Column" unique_id=413203099]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -55,6 +59,8 @@ Glock and bullet by kohrabi: FREE - 2D Pixel Art Guns With Animations Asset Pack
 [b]Music[/b]
 Dark Cavern Ambient by Paul Wortmann
 Epic Boss Battle by Juhani Junkala (SubspaceAudio)
+'Reverie' by Scott Buckley — released under CC-BY 4.0.
+www.scottbuckley.com.au
 
 [b]Sound effects[/b]
 Rat Monster Screams by Iwan 'qubodup' Gabovitch http://opengameart.org/users/qubodup
@@ -67,10 +73,11 @@ DRAGON-STUDIO, homemade_sfx
 [b]Licenses[/b]
 CC BY 3.0: creativecommons.org/licenses/by/3.0
 CC BY-ND 4.0: creativecommons.org/licenses/by-nd/4.0
-CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0"
+CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/"
 horizontal_alignment = 1
 
-[node name="BackButton" type="Button" parent="Margin/Column"]
+[node name="BackButton" type="Button" parent="Margin/Column" unique_id=1943123527]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 40)
 layout_mode = 2

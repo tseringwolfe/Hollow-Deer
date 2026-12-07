@@ -15,6 +15,8 @@ signal finished
 @export var fade_time: float = 0.4
 ## Seconds per character while a caption types out.
 @export var type_speed: float = 0.03
+## go to title screen after last panel
+@export var wait_on_last_panel: bool = false
 
 const ADVANCE_ACTIONS: Array[StringName] = [&"jump", &"attack", &"interact", &"ui_accept"]
 
@@ -48,6 +50,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _done or _finishing or _switching or _index < 0:
 		return
+	if wait_on_last_panel and _index == panels.size() - 1:
+		return
+	
 	_panel_time += delta
 	if _panel_time >= panels[_index].duration:
 		_advance()
@@ -90,6 +95,10 @@ func _show_panel(index: int) -> void:
 	_index = index
 	_panel_time = 0.0
 	var panel := panels[index]
+	
+	var ending_title := get_node_or_null("Placeholder/EndingTitle") as Control
+	if ending_title != null:
+		ending_title.visible = index == panels.size() - 1
 
 	_image.texture = panel.image
 	_image.visible = panel.image != null

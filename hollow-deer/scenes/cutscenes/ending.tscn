@@ -1,48 +1,78 @@
-[gd_scene format=3 uid="uid://da41iueagul4u"]
+[gd_scene format=3 uid="uid://ck2w0v66fa0q2"]
 
 [ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_player.tscn" id="1_player"]
 [ext_resource type="Script" uid="uid://ecfkd4npdb65" path="res://scripts/cutscenes/cutscene_panel.gd" id="2_panel"]
-
-[sub_resource type="Resource" id="Panel_E1"]
-script = ExtResource("2_panel")
-duration = 4.0
-placeholder_color = Color(0.1, 0.07, 0.12, 1)
-shot_description = "E1: Medium. The Wolf collapses in the arena and the antlers fall from his grip."
-
-[sub_resource type="Resource" id="Panel_E2"]
-script = ExtResource("2_panel")
-duration = 4.0
-flash = true
-placeholder_color = Color(0.25, 0.22, 0.12, 1)
-shot_description = "E2: Close-up. The antlers settle back onto the deer's head and flare with light."
 
 [sub_resource type="Resource" id="Panel_E3"]
 script = ExtResource("2_panel")
 caption = "Without his stolen power, the wolf was just a lonesome wolf again."
 duration = 6.0
-placeholder_color = Color(0.1, 0.1, 0.13, 1)
-shot_description = "E3: Medium. The Wolf, shrunk to a scrawny ordinary wolf, slinks off into the dark."
+placeholder_color = Color(0.09019608, 0.09803922, 0.12156863, 1)
 
 [sub_resource type="Resource" id="Panel_E4"]
 script = ExtResource("2_panel")
 caption = "The antlers' light reached every corner of the dungeon."
 duration = 6.0
-placeholder_color = Color(0.22, 0.2, 0.14, 1)
-shot_description = "E4: Wide. Light spreads up through the dungeon and the darkness dissolves."
+placeholder_color = Color(0.09019608, 0.09803922, 0.12156863, 1)
 
 [sub_resource type="Resource" id="Panel_E5"]
 script = ExtResource("2_panel")
 caption = "And the forest bloomed once more."
 duration = 7.0
-placeholder_color = Color(0.14, 0.26, 0.16, 1)
-shot_description = "E5: Wide. The forest clearing is restored and glowing, the deer standing in the center."
+placeholder_color = Color(0.09019608, 0.09803922, 0.12156863, 1)
 
 [sub_resource type="Resource" id="Panel_E6"]
 script = ExtResource("2_panel")
-caption = "Hollow Deer"
 duration = 4.0
-placeholder_color = Color(0.02, 0.02, 0.03, 1)
-shot_description = "E6: Title card. The Hollow Deer logo, then fade into the credits."
+placeholder_color = Color(0.09019608, 0.09803922, 0.12156863, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_up3ky"]
 
 [node name="Ending" unique_id=1271051821 instance=ExtResource("1_player")]
-panels = Array[ExtResource("2_panel")]([SubResource("Panel_E1"), SubResource("Panel_E2"), SubResource("Panel_E3"), SubResource("Panel_E4"), SubResource("Panel_E5"), SubResource("Panel_E6")])
+panels = Array[ExtResource("2_panel")]([SubResource("Panel_E3"), SubResource("Panel_E4"), SubResource("Panel_E5"), SubResource("Panel_E6")])
+next_scene = "uid://bp1onrstm5l8q"
+wait_on_last_panel = true
+
+[node name="Background" parent="." index="0"]
+color = Color(0.09019608, 0.09803922, 0.12156863, 1)
+
+[node name="EndingTitle" type="CenterContainer" parent="Placeholder" index="1" unique_id=1360064329]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabels" type="VBoxContainer" parent="Placeholder/EndingTitle" index="0" unique_id=1428127507]
+layout_mode = 2
+theme_override_constants/separation = -45
+
+[node name="HollowLabel" type="Label" parent="Placeholder/EndingTitle/TitleLabels" index="0" unique_id=362427753]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
+theme_override_font_sizes/font_size = 64
+text = "Hollow"
+horizontal_alignment = 1
+
+[node name="DeerLabel" type="Label" parent="Placeholder/EndingTitle/TitleLabels" index="1" unique_id=1712738421]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7882353, 0.21176471, 0.21176471, 1)
+theme_override_font_sizes/font_size = 72
+text = "DEER"
+horizontal_alignment = 1
+
+[node name="CaptionBox" parent="." index="3"]
+anchors_preset = 15
+anchor_top = 0.0
+offset_left = 100.0
+offset_top = 60.0
+offset_right = -100.0
+offset_bottom = -60.0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_up3ky")
+
+[node name="Caption" parent="CaptionBox/Margin" index="0"]
+theme_override_colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
+theme_override_font_sizes/font_size = 32
