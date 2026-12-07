@@ -215,7 +215,6 @@ func _on_zone_entered(body: Node2D, zone: CameraZone) -> void:
 	_active_zones.erase(zone)
 	_active_zones.append(zone)
 	_apply_camera_limits()
-	_reveal_burrow()
 
 
 func _on_zone_exited(body: Node2D, zone: CameraZone) -> void:

@@ -126,6 +126,10 @@ func _finish() -> void:
 		finished.emit()
 		return
 	finished.emit()
+	# A skip during the fade in from the previous scene would hit a busy
+	# SceneManager (ERR_BUSY) and strand the player here, so wait it out first.
+	while SceneManager.is_transitioning:
+		await get_tree().process_frame
 	SceneManager.change_scene(next_scene, next_spawn)
 
 
