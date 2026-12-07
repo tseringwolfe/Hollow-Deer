@@ -13,6 +13,7 @@ Add one row for every outside asset. Plugin licenses stay inside their `addons/`
 | audio/music/dungeon.ogg (Dark Cavern Ambient, volume adjusted) | Paul Wortmann | https://opengameart.org/content/dark-cavern-ambient | CC0 | Gabriel Venezia |
 | audio/music/wolf_fight.ogg (Epic Boss Battle, converted to OGG, volume adjusted) | Juhani Junkala (SubspaceAudio) | https://opengameart.org/content/boss-battle-music | CC0 | Gabriel Venezia |
 | audio/music/ending_music.mp3 (Reverie) | Scott Buckley | https://www.scottbuckley.com.au/library/reverie/ | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Tsering |
+| audio/music/opening_music.mp3 (Fantasy RPG Exploration V2) | RubyZephyr | https://pixabay.com/music/fantasy-dreamy-childrens-fantasy-rpg-exploration-v2-461303/ | [Pixabay Content License](https://pixabay.com/service/license-summary/) | Tsering |
 | audio/sfx/slime_death.ogg (impactsplat01; trimmed, converted to OGG) | Independent.nu, submitted by qubodup | https://opengameart.org/content/8-wet-squish-slurp-impacts | CC0 | Gabriel Venezia |
 | audio/sfx: player_attack, player_jump (swish-9 and swish-2; converted to OGG) | artisticdude | https://opengameart.org/content/swishes-sound-pack | CC0 | Gabriel Venezia |
 | audio/sfx/player_heartbeat.ogg (trimmed, converted to OGG) | Independent.nu, submitted by qubodup | https://opengameart.org/content/heartbeat-single-sound | CC0 | Gabriel Venezia |
