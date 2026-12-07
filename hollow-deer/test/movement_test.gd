@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## Tests for how the player moves: jump feel, up/down slashes and the bounce.
 
+const MouseAim := preload("res://test/support/mouse_aim.gd")
+
 const PLAYER := "res://scenes/player.tscn"
 const ENEMY := "res://scenes/actors/enemies/enemy_base.tscn"
 
@@ -12,8 +14,10 @@ func before_test() -> void:
 	_arena = auto_free(TestArena.new())
 	add_child(_arena)
 	_arena.add_floor(-200.0, 200.0)
-	_player = _arena.spawn(PLAYER, Vector2.ZERO) as CharacterBody2D
+	_player = MouseAim.prepare(load(PLAYER).instantiate()) as CharacterBody2D
+	_arena.add_child(_player)
 	await _arena.wait(0.1)
+	MouseAim.aim(_player, Vector2.RIGHT)
 
 
 func after_test() -> void:
@@ -77,13 +81,14 @@ func test_fall_speed_is_capped() -> void:
 
 func test_down_slash_hits_below_bounces_and_restores_air_dash() -> void:
 	var enemy := _enemy(Vector2.ZERO)
-	_player.position.y = -20.0
-	Input.action_press("look_down")
+	_player.position.y = -36.0 # Leave room to fall during the attack windup.
+	MouseAim.aim(_player, Vector2.DOWN)
 	await _arena.wait(0.05)
 	# After the wait: the frame after leaving the floor would give it straight back.
 	_player._can_air_dash = false
 	_player.call("attack")
-	await _arena.wait(0.1)
+	assert_bool(await _arena.wait_until(
+			func() -> bool: return enemy._health < enemy.max_health, 0.3)).is_true()
 	assert_int(enemy._health).is_equal(enemy.max_health - 1)
 	assert_float(_player.velocity.y).is_less(0.0)
 	assert_bool(_player._can_air_dash).is_true()
@@ -91,7 +96,7 @@ func test_down_slash_hits_below_bounces_and_restores_air_dash() -> void:
 
 func test_down_slash_that_misses_does_not_bounce() -> void:
 	_player.position = Vector2(300.0, -50.0)
-	Input.action_press("look_down")
+	MouseAim.aim(_player, Vector2.DOWN)
 	await _arena.wait(0.05)
 	_player.call("attack")
 	await _arena.wait(0.1)
@@ -101,7 +106,7 @@ func test_down_slash_that_misses_does_not_bounce() -> void:
 func test_up_slash_hits_above_and_not_in_front() -> void:
 	var above := _enemy(Vector2(0.0, -20.0))
 	var front := _enemy(Vector2(24.0, 0.0))
-	Input.action_press("look_up")
+	MouseAim.aim(_player, Vector2.UP)
 	await _arena.wait(0.05)
 	_player.call("attack")
 	await _arena.wait(0.15)

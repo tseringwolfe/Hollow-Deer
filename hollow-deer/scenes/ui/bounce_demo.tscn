@@ -1,24 +1,24 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ctpuisaqkxlqy"]
 
-[ext_resource type="Script" path="res://scripts/ui/bounce_demo.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/deer.png" id="2_deer"]
+[ext_resource type="Script" uid="uid://5e103jx8s3at" path="res://scripts/ui/bounce_demo.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bprgsoiheecpn" path="res://assets/deer.png" id="2_deer"]
 
 [sub_resource type="AtlasTexture" id="deer"]
 atlas = ExtResource("2_deer")
 region = Rect2(32, 48, 16, 16)
 
-[node name="BounceDemo" type="CanvasLayer"]
+[node name="BounceDemo" type="CanvasLayer" unique_id=354201238]
 process_mode = 3
 layer = 10
 script = ExtResource("1_script")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=513486742]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.94)
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=53338519]
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 70.0
@@ -27,7 +27,8 @@ theme_override_font_sizes/font_size = 40
 text = "Down Slash"
 horizontal_alignment = 1
 
-[node name="Center" type="Control" parent="."]
+[node name="Center" type="Control" parent="." unique_id=1336135301]
+layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -35,23 +36,23 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 mouse_filter = 2
 
-[node name="Stage" type="Node2D" parent="Center"]
+[node name="Stage" type="Node2D" parent="Center" unique_id=1960870981]
 unique_name_in_owner = true
 position = Vector2(0, -50)
 scale = Vector2(5, 5)
 
-[node name="Crystal" type="Polygon2D" parent="Center/Stage"]
+[node name="Crystal" type="Polygon2D" parent="Center/Stage" unique_id=708807074]
 position = Vector2(0, 22)
 color = Color(0.25, 0.75, 0.9, 1)
 polygon = PackedVector2Array(0, -9, 7, 0, 0, 9, -7, 0)
 
-[node name="Deer" type="Sprite2D" parent="Center/Stage"]
+[node name="Deer" type="Sprite2D" parent="Center/Stage" unique_id=493302459]
 unique_name_in_owner = true
 texture_filter = 1
 texture = SubResource("deer")
 flip_h = true
 
-[node name="Text" type="Label" parent="."]
+[node name="Text" type="Label" parent="." unique_id=588861873]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -60,11 +61,11 @@ offset_top = -200.0
 offset_bottom = -120.0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 28
-text = "Jump over the crystal. Then hold S and left-click
-to slash down and bounce off it."
+text = "Jump over the crystal. Then aim the mouse down
+at it and left-click to slash down and bounce."
 horizontal_alignment = 1
 
-[node name="Continue" type="Label" parent="."]
+[node name="Continue" type="Label" parent="." unique_id=1229830776]
 modulate = Color(1, 1, 1, 0.6)
 anchors_preset = 12
 anchor_top = 1.0
