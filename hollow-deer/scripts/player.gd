@@ -280,6 +280,10 @@ func _ready() -> void:
 		health = max_health #new game or just died so start full
 	health_changed.emit(health, max_health)#show HP when level starts
 
+#title screen calls so old HP isn't carried in from old game
+static func reset_carried_health() -> void:
+	_carried_health = 0
+
 #runs when the player leaves the scene (level change, restart, main menu)
 func _exit_tree() -> void:
 	_carried_health = health #remember HP for the next level
