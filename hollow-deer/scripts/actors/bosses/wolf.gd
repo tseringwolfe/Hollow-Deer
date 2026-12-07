@@ -15,6 +15,8 @@ signal phase_changed(phase: int)
 signal health_changed(current: int, maximum: int)
 ## An attack's windup began. attack is "swipe", "thrust", "magic_bolt" or "antler_spikes".
 signal attack_started(attack: StringName)
+## The windup ended and the attack came out. Named as in attack_started.
+signal attack_released(attack: StringName)
 ## An attack hit something. attack names which one, as in attack_started.
 signal attack_landed(target: Node2D, damage: int, attack: StringName)
 signal died
@@ -89,12 +91,14 @@ var _has_hit: bool = false
 @onready var _sprite: AnimatedSprite2D = %AnimatedSprite2D
 @onready var _detection_area: Area2D = %DetectionArea
 @onready var _melee_area: Area2D = %MeleeArea
+@onready var _sounds: WolfSounds = %WolfSounds
 
 
 func _ready() -> void:
 	assert(phase_three_at < phase_two_at, "phase_three_at must be below phase_two_at")
 	_health = max_health
 	_detection_area.body_entered.connect(_on_detection_area_body_entered)
+	_sounds.track(self)
 	_change_state(State.DORMANT)
 
 
@@ -313,6 +317,7 @@ func _begin_active() -> void:
 		Attack.ANTLER_SPIKES:
 			_active_time = 0.1
 			_summon_spikes()
+	attack_released.emit(_attack_name(_attack))
 
 
 func _fire_bolts() -> void:

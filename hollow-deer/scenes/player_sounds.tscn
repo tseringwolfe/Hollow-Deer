@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player_sounds.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player_attack.ogg" id="attack"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player_dash.ogg" id="dash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player_heartbeat.ogg" id="heartbeat"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player_jump.ogg" id="jump"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player_wall_jump.ogg" id="wall_jump"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player_land.ogg" id="land"]
+
+[node name="PlayerSounds" type="Node"]
+script = ExtResource("1_script")
+attack_sound = ExtResource("attack")
+dash_sound = ExtResource("dash")
+jump_sound = ExtResource("jump")
+wall_jump_sound = ExtResource("wall_jump")
+land_sound = ExtResource("land")
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("heartbeat")
+bus = &"SFX"
+
+[node name="HeartbeatTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 1.1
