@@ -123,7 +123,14 @@ export_one() {
 		FAILED=1
 		return
 	fi
-	mv -f "$new_zip" "$BUILD_DIR/$zip_name"
+	# If the replacement fails, keep the previous archive intact and treat
+	# the run as a failure so nothing claims success with a stale zip.
+	if ! mv -f "$new_zip" "$BUILD_DIR/$zip_name"; then
+		echo "Could not replace build/$zip_name with the new archive."
+		rm -f "$new_zip"
+		FAILED=1
+		return
+	fi
 	echo "Zipped -> build/$zip_name"
 	echo "$preset OK"
 }

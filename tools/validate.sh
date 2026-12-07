@@ -47,18 +47,23 @@ case "$VERSION" in
 esac
 
 PROJECT="$REPO_ROOT/hollow-deer"
-COMMIT="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 if [ "$FRESH" -eq 1 ]; then
 	TMP="$(mktemp -d)"
 	trap 'rm -rf "$TMP"' EXIT
-	echo "Cloning commit $COMMIT into $TMP ..."
+	echo "Cloning the last commit into $TMP ..."
 	git clone --quiet "$REPO_ROOT" "$TMP/repo" || exit 1
+	# Both the project and the checker come from the clone so the reported
+	# commit and the code that produced the verdict match, even if HEAD
+	# moves or the checker is edited while the clone is running.
+	PROJECT="$TMP/repo/hollow-deer"
+	CHECKER="$TMP/repo/tools/validate_project.gd"
+	COMMIT="$(git -C "$TMP/repo" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 	if [ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]; then
 		echo "NOTE: you have uncommitted changes. They are NOT part of this check."
 	fi
-	PROJECT="$TMP/repo/hollow-deer"
 	echo "Validating commit: $COMMIT"
 else
+	COMMIT="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 	if [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/null)" ]; then
 		COMMIT="$COMMIT-dirty"
 	fi
