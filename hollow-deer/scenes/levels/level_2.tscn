@@ -3,11 +3,14 @@
 [ext_resource type="Script" uid="uid://citf8ihvbmud6" path="res://scripts/levels/level_2.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://c7hrjd27478qi" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/rat.tscn" id="4_rat"]
+[ext_resource type="Texture2D" uid="uid://q73kpirkivah" path="res://assets/PixelFantasy_Caves_1.0/background2.png" id="3_v8d84"]
+[ext_resource type="Texture2D" uid="uid://c0v0ijlyi1ugg" path="res://assets/PixelFantasy_Caves_1.0/background3.png" id="4_gw1l3"]
+[ext_resource type="PackedScene" uid="uid://dlieg1t8w0d56" path="res://scenes/actors/enemies/rat.tscn" id="4_rat"]
 [ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_brxtv"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
+[ext_resource type="Texture2D" uid="uid://dt5ac5bd60sb5" path="res://assets/PixelFantasy_Caves_1.0/background4a.png" id="5_p4se4"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="6_tileset"]
-[ext_resource type="PackedScene" path="res://scenes/actors/bosses/wolf.tscn" id="7_wolf"]
+[ext_resource type="PackedScene" uid="uid://ba8qwqrjdgike" path="res://scenes/actors/bosses/wolf.tscn" id="7_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/ui/boss_health_bar.tscn" id="8_health_bar"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="9_bg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="10_checkpoint"]
@@ -22,14 +25,39 @@ size = Vector2(16, 96)
 script = ExtResource("1_script")
 ending_scene = "res://scenes/cutscenes/ending.tscn"
 
-[node name="Background" type="Parallax2D" parent="." unique_id=558852614]
-z_index = -10
-scroll_scale = Vector2(0.25, 0.25)
-repeat_size = Vector2(960, 0)
-repeat_times = 3
+[node name="Background" type="Node2D" parent="." unique_id=1652969445]
 
-[node name="Sprite2D" type="Sprite2D" parent="Background" unique_id=107810464]
+[node name="Parallax2D" type="Parallax2D" parent="Background" unique_id=3839968]
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D" unique_id=1603561098]
 texture = ExtResource("9_bg")
+centered = false
+
+[node name="Parallax2D2" type="Parallax2D" parent="Background" unique_id=1460935644]
+scroll_scale = Vector2(0.01, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D2" unique_id=253313828]
+texture = ExtResource("3_v8d84")
+centered = false
+
+[node name="Parallax2D3" type="Parallax2D" parent="Background" unique_id=1178109989]
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D3" unique_id=1143032108]
+texture = ExtResource("4_gw1l3")
+centered = false
+
+[node name="Parallax2D4" type="Parallax2D" parent="Background" unique_id=651640618]
+scroll_scale = Vector2(0.03, 0)
+scroll_offset = Vector2(0, 1)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D4" unique_id=1523395153]
+texture = ExtResource("5_p4se4")
 centered = false
 
 [node name="Tiles" type="TileMapLayer" parent="." unique_id=891869872]
@@ -116,11 +144,11 @@ position = Vector2(648, 304)
 [node name="BossHealthBar" parent="." unique_id=1140572627 instance=ExtResource("8_health_bar")]
 unique_name_in_owner = true
 
-[node name="PlaytestLogger" parent="." instance=ExtResource("11_logger")]
+[node name="PlaytestLogger" parent="." unique_id=610675342 instance=ExtResource("11_logger")]
 unique_name_in_owner = true
 
 [node name="HUD" parent="." unique_id=104746413 node_paths=PackedStringArray("player") instance=ExtResource("11_nt80m")]
 player = NodePath("../Player")
 
-[node name="AmmoDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
+[node name="AmmoDrop" parent="." unique_id=1984922989 node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
 enemies = NodePath("../Enemies")

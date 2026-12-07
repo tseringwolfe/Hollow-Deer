@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" uid="uid://b8fa53aidhfix" path="res://scripts/levels/level_1.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="Texture2D" uid="uid://q73kpirkivah" path="res://assets/PixelFantasy_Caves_1.0/background2.png" id="3_mkypq"]
 [ext_resource type="PackedScene" uid="uid://c7hrjd27478qi" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/rat.tscn" id="4_rat"]
+[ext_resource type="Texture2D" uid="uid://c0v0ijlyi1ugg" path="res://assets/PixelFantasy_Caves_1.0/background3.png" id="4_ndtll"]
+[ext_resource type="PackedScene" uid="uid://dlieg1t8w0d56" path="res://scenes/actors/enemies/rat.tscn" id="4_rat"]
+[ext_resource type="Texture2D" uid="uid://dt5ac5bd60sb5" path="res://assets/PixelFantasy_Caves_1.0/background4a.png" id="5_7h2jl"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
 [ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_excbq"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="7_tileset"]
@@ -11,14 +14,13 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
 [ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="10_qxy0u"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="13_trapdoor"]
+[ext_resource type="PackedScene" path="res://scenes/components/gun_drop.tscn" id="20_gun_drop"]
+[ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
 [ext_resource type="Script" uid="uid://cmdryuelvvmuo" path="res://scripts/components/lore_sign.gd" id="21_sign"]
 [ext_resource type="Script" uid="uid://bfxeatsr442lr" path="res://scripts/components/spike_strip.gd" id="22_spikes"]
 [ext_resource type="Script" uid="uid://rujih8vhw0nu" path="res://scripts/components/camera_zone.gd" id="23_zone"]
 [ext_resource type="Script" uid="uid://r7spkq4e0me8" path="res://scripts/levels/burrow_decor.gd" id="24_decor"]
 [ext_resource type="PackedScene" path="res://scenes/components/spike_pit.tscn" id="25_spike_pit"]
-[ext_resource type="PackedScene" path="res://scenes/components/gun_drop.tscn" id="20_gun_drop"]
-[ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
-
 
 [sub_resource type="RectangleShape2D" id="Burrow_pit_1"]
 size = Vector2(32, 32)
@@ -80,14 +82,39 @@ size = Vector2(16, 32)
 [node name="Level1" type="Node2D" unique_id=123222229]
 script = ExtResource("1_script")
 
-[node name="Background" type="Parallax2D" parent="." unique_id=95374230]
-z_index = -10
-scroll_scale = Vector2(0.25, 0.25)
-repeat_size = Vector2(960, 0)
-repeat_times = 3
+[node name="Background" type="Node2D" parent="." unique_id=1127091322]
 
-[node name="Sprite2D" type="Sprite2D" parent="Background" unique_id=194103899]
+[node name="Parallax2D" type="Parallax2D" parent="Background" unique_id=1767236442]
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D" unique_id=194103899]
 texture = ExtResource("8_bg")
+centered = false
+
+[node name="Parallax2D2" type="Parallax2D" parent="Background" unique_id=2084264229]
+scroll_scale = Vector2(0.01, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D2" unique_id=1501757628]
+texture = ExtResource("3_mkypq")
+centered = false
+
+[node name="Parallax2D3" type="Parallax2D" parent="Background" unique_id=124426288]
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D3" unique_id=2144897880]
+texture = ExtResource("4_ndtll")
+centered = false
+
+[node name="Parallax2D4" type="Parallax2D" parent="Background" unique_id=560899625]
+scroll_scale = Vector2(0.03, 0)
+scroll_offset = Vector2(0, 1)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D4" unique_id=1402520255]
+texture = ExtResource("5_7h2jl")
 centered = false
 
 [node name="Tiles" type="TileMapLayer" parent="." unique_id=1195975039]
@@ -580,8 +607,8 @@ shape = SubResource("RectangleShape2D_bahl2")
 [node name="HUD" parent="." unique_id=678892095 node_paths=PackedStringArray("player") instance=ExtResource("10_qxy0u")]
 player = NodePath("../Player")
 
-[node name="GunDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("20_gun_drop")]
+[node name="GunDrop" parent="." unique_id=1681777758 node_paths=PackedStringArray("enemies") instance=ExtResource("20_gun_drop")]
 enemies = NodePath("../Enemies")
 
-[node name="AmmoDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
+[node name="AmmoDrop" parent="." unique_id=557191466 node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
 enemies = NodePath("../Enemies")
