@@ -14,7 +14,6 @@ extends Node2D
 ##
 ## Placeholders until other tasks land:
 ## - Checkpoints/* are markers where L02 checkpoints go.
-## - Walkers named Rat* stand in for rats until E03.
 ## - When the Wolf dies, a short camera cutscene zooms in on AntlerDropSpot while
 ##   the antlers fall from the air, then returns to the player (W05). Picking them
 ##   up emits antlers_recovered and loads ending_scene, the ending cutscene (N02),
