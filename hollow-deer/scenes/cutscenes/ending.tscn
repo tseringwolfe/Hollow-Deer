@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://da41iueagul4u"]
 
 [ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_player.tscn" id="1_player"]
-[ext_resource type="Script" path="res://scripts/cutscenes/cutscene_panel.gd" id="2_panel"]
+[ext_resource type="Script" uid="uid://ecfkd4npdb65" path="res://scripts/cutscenes/cutscene_panel.gd" id="2_panel"]
 
 [sub_resource type="Resource" id="Panel_E1"]
 script = ExtResource("2_panel")
@@ -44,5 +44,5 @@ duration = 4.0
 placeholder_color = Color(0.02, 0.02, 0.03, 1)
 shot_description = "E6: Title card. The Hollow Deer logo, then fade into the credits."
 
-[node name="Ending" instance=ExtResource("1_player")]
+[node name="Ending" unique_id=1271051821 instance=ExtResource("1_player")]
 panels = Array[ExtResource("2_panel")]([SubResource("Panel_E1"), SubResource("Panel_E2"), SubResource("Panel_E3"), SubResource("Panel_E4"), SubResource("Panel_E5"), SubResource("Panel_E6")])
