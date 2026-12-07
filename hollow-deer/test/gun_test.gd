@@ -229,3 +229,17 @@ func test_both_levels_can_drop_ammo() -> void:
 		var scene := scene_runner("res://scenes/levels/%s.tscn" % level).scene()
 		var drop := scene.get_node("AmmoDrop") as AmmoDrop
 		assert_object(drop.enemies).is_same(scene.get_node("Enemies"))
+
+
+func test_ammo_count_turns_red_when_nearly_out() -> void:
+	var player := _arena.spawn(PLAYER, Vector2.ZERO)
+	player.call("give_gun")
+	var gun := _gun(player)
+	var label := gun.get_node("%AmmoLabel") as Label
+	gun._set_ammo(Gun.LOW_AMMO + 1)
+	assert_str(label.text).is_equal(str(Gun.LOW_AMMO + 1))
+	assert_that(label.modulate).is_equal(Color.WHITE)
+	gun._set_ammo(Gun.LOW_AMMO)
+	assert_that(label.modulate).is_equal(Gun.LOW_AMMO_COLOR)
+	assert_bool(gun.add_ammo(6)).is_true()
+	assert_that(label.modulate).is_equal(Color.WHITE)

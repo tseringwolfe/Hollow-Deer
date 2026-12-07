@@ -191,6 +191,34 @@ func test_heartbeat_plays_only_on_the_last_hit_point() -> void:
 	await _arena.wait(0.6)
 
 
+func test_low_health_glow_pulses_with_the_heartbeat() -> void:
+	var player := _arena.spawn("res://scenes/player.tscn", Vector2.ZERO)
+	var glow := player.get_node("LowHealthGlow") as LowHealthGlow
+	var sounds := player.get_node("PlayerSounds") as PlayerSounds
+	player.emit_signal("health_changed", 2, 5)
+	await _arena.wait(0.2)
+	assert_float(glow.get_alpha()).is_equal(0.0)
+
+	player.emit_signal("health_changed", 1, 5)
+	await _arena.wait(0.15)
+	var on_beat := glow.get_alpha()
+	assert_float(on_beat).is_greater(glow.rest_alpha)
+	await _arena.wait(0.8)
+	assert_float(glow.get_alpha()).is_equal_approx(glow.rest_alpha, 0.01)
+	# The next beat.
+	await sounds.heart_beat
+	await _arena.wait(0.15)
+	assert_float(glow.get_alpha()).is_greater(glow.rest_alpha)
+
+	# Healing and dying both clear it.
+	for health: int in [2, 0]:
+		player.emit_signal("health_changed", 1, 5)
+		await _arena.wait(0.15)
+		player.emit_signal("health_changed", health, 5)
+		await _arena.wait(0.9)
+		assert_float(glow.get_alpha()).is_equal_approx(0.0, 0.01)
+
+
 func test_player_jump_and_landing_sounds_play_once_each() -> void:
 	var runner := scene_runner("res://scenes/test_level.tscn")
 	var player := runner.scene().get_node("Player") as CharacterBody2D

@@ -13,6 +13,9 @@ signal ammo_changed(current: int, maximum: int)
 const BULLET_SCENE := preload("res://scenes/components/bullet.tscn")
 const LAST_SHOOT_FRAME := 8
 const SHOOT_ANIM_TIME := 0.2
+## The ammo count turns red at this many bullets or fewer.
+const LOW_AMMO := 3
+const LOW_AMMO_COLOR := Color(1.0, 0.35, 0.35)
 
 ## Whether the player has found the gun. Static, because each level has its own
 ## copy of the player.
@@ -33,8 +36,7 @@ var _anim: Tween
 
 
 func _ready() -> void:
-	ammo_changed.connect(func(current: int, maximum: int) -> void:
-		_ammo_label.text = "Ammo: %d / %d" % [current, maximum])
+	ammo_changed.connect(_on_ammo_changed)
 	put_away()
 
 
@@ -109,6 +111,11 @@ func shoot() -> void:
 	_anim = create_tween()
 	_anim.tween_property(_sprite, "frame", LAST_SHOOT_FRAME, SHOOT_ANIM_TIME)
 	fired.emit()
+
+
+func _on_ammo_changed(current: int, _maximum: int) -> void:
+	_ammo_label.text = str(current)
+	_ammo_label.modulate = LOW_AMMO_COLOR if current <= LOW_AMMO else Color.WHITE
 
 
 func _set_ammo(amount: int) -> void:

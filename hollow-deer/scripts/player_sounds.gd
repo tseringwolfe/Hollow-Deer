@@ -5,6 +5,11 @@ extends Node
 ## A heartbeat repeats while the player is nearly dead. Unlike the one-shots it
 ## plays from this node, so it stops when the player is freed (e.g. a restart).
 
+## One beat of the low health heartbeat.
+signal heart_beat
+## The heartbeat stopped, from healing or dying.
+signal heart_calmed
+
 @export var attack_sound: AudioStream
 @export var dash_sound: AudioStream
 @export var jump_sound: AudioStream
@@ -25,7 +30,7 @@ extends Node
 
 
 func _ready() -> void:
-	_heartbeat_timer.timeout.connect(_heartbeat.play)
+	_heartbeat_timer.timeout.connect(_beat)
 
 
 ## The player needs attack_started, dash_started, jumped, wall_jumped,
@@ -62,8 +67,14 @@ func _on_health_changed(current: int, _maximum: int) -> void:
 	# At 0 the player is dead, so it stops.
 	var is_low := current > 0 and current <= low_health
 	if is_low and not is_heart_beating():
-		_heartbeat.play()
+		_beat()
 		_heartbeat_timer.start()
-	elif not is_low:
+	elif not is_low and is_heart_beating():
 		_heartbeat_timer.stop()
 		_heartbeat.stop()
+		heart_calmed.emit()
+
+
+func _beat() -> void:
+	_heartbeat.play()
+	heart_beat.emit()
