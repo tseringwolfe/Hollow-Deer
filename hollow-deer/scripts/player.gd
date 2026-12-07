@@ -1,5 +1,9 @@
 extends CharacterBody2D
 
+signal jumped
+signal wall_jumped
+signal landed(fall_speed: float)
+
 signal attack_started
 signal attack_finished
 signal bounced #off something hit with a down slash
@@ -72,7 +76,7 @@ var _can_cut_jump := false
 var _recoil_left := 0.0
 var _recoil_direction := 0.0
 var _afterimage_left := 0.0
-var _fall_speed := 0.0 #speed on the last frame in the air; landing zeroes velocity.y
+var _fall_speed := 0.0 #speed going into this frame's move; landing zeroes velocity.y
 
 
 func _physics_process(delta: float) -> void:
@@ -93,6 +97,7 @@ func _physics_process(delta: float) -> void:
 		if not (_attacking and attack_uses_animation):
 			animated_sprite.play("jump")
 		_update_dash(delta)
+		_fall_speed = velocity.y
 		move_and_slide() #move player using dash velocity
 		_update_floor_state()
 		_update_melee(delta)
@@ -122,11 +127,13 @@ func _physics_process(delta: float) -> void:
 	if _jump_buffer_left > 0.0:
 		if _coyote_left > 0.0:
 			_begin_jump(JUMP_VELOCITY)
+			jumped.emit()
 		elif _wall_coyote_left > 0.0:
 			velocity.x = _last_wall_normal.x * WALL_JUMP_PUSH_X
 			_begin_jump(WALL_JUMP_VELOCITY_Y)
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
 			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
+			wall_jumped.emit()
 
 	# Released early: cut the jump short.
 	if velocity.y >= 0.0:
@@ -170,6 +177,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
+	_fall_speed = velocity.y
 	move_and_slide()
 	_update_floor_state()
 	_update_melee(delta)
@@ -272,6 +280,7 @@ var _dead: bool = false
 
 func _ready() -> void:
 	_melee_hit_box.configure(attack_range, attack_height)
+	%PlayerSounds.track(self)
 	health = max_health
 	health_changed.emit(health, max_health)#show HP when level starts
 
@@ -423,7 +432,7 @@ func _update_floor_state() -> void:
 	var on_floor := is_on_floor()
 	if on_floor and not was_on_floor:
 		VFXManager.play_particle("landing_dust", global_position, Vector2.ZERO)
+		landed.emit(_fall_speed)
 		if _fall_speed > 100.0:
 			_squash(Vector2(1.3, 0.7))
-	_fall_speed = 0.0 if on_floor else velocity.y
 	was_on_floor = on_floor
