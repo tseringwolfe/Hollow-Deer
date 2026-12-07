@@ -75,7 +75,7 @@ func _cross_bounce_pit(slashes: bool, dashes: bool) -> bool:
 
 func test_start_and_opening_lead_here_and_exit_leads_to_level_1() -> void:
 	var title := load("res://scripts/ui/title_screen.gd") as GDScript
-	assert_str(title.get_script_constant_map()["FIRST_LEVEL"]).is_equal(TUTORIAL)
+	assert_str(title.get_script_constant_map()["OPENING_SCENE"]).is_equal("res://scenes/cutscenes/opening.tscn")
 	var opening := (load("res://scenes/cutscenes/opening.tscn") as PackedScene).instantiate() as CutscenePlayer
 	assert_str(opening.next_scene).is_equal(TUTORIAL)
 	assert_object(_level.find_child(String(opening.next_spawn))).is_not_null()
