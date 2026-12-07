@@ -1,7 +1,12 @@
 extends CharacterBody2D
 
+signal jumped
+signal wall_jumped
+signal landed(fall_speed: float)
+
 signal attack_started
 signal attack_finished
+signal bounced #off something hit with a down slash
 
 signal dash_started
 signal dash_ended
@@ -71,7 +76,7 @@ var _can_cut_jump := false
 var _recoil_left := 0.0
 var _recoil_direction := 0.0
 var _afterimage_left := 0.0
-var _fall_speed := 0.0 #speed on the last frame in the air; landing zeroes velocity.y
+var _fall_speed := 0.0 #speed going into this frame's move; landing zeroes velocity.y
 
 
 func _physics_process(delta: float) -> void:
@@ -92,6 +97,7 @@ func _physics_process(delta: float) -> void:
 		if not (_attacking and attack_uses_animation):
 			animated_sprite.play("jump")
 		_update_dash(delta)
+		_fall_speed = velocity.y
 		move_and_slide() #move player using dash velocity
 		_update_floor_state()
 		_update_melee(delta)
@@ -121,11 +127,13 @@ func _physics_process(delta: float) -> void:
 	if _jump_buffer_left > 0.0:
 		if _coyote_left > 0.0:
 			_begin_jump(JUMP_VELOCITY)
+			jumped.emit()
 		elif _wall_coyote_left > 0.0:
 			velocity.x = _last_wall_normal.x * WALL_JUMP_PUSH_X
 			_begin_jump(WALL_JUMP_VELOCITY_Y)
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
 			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
+			wall_jumped.emit()
 
 	# Released early: cut the jump short.
 	if velocity.y >= 0.0:
@@ -169,6 +177,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
+	_fall_speed = velocity.y
 	move_and_slide()
 	_update_floor_state()
 	_update_melee(delta)
@@ -268,11 +277,29 @@ var health: int = 5
 var _invincible: bool = false
 var _dead: bool = false
 
+#health carries accross levels
+#start with full health after dying
+static var _carried_health: int = 0
 
 func _ready() -> void:
 	_melee_hit_box.configure(attack_range, attack_height)
-	health = max_health
+	%PlayerSounds.track(self)
+	%PlayerSounds.track_gun(%Gun)
+	%Gun.hold(self)
+	died.connect(%Gun.put_away)
+	if _carried_health > 0:
+		health = mini(_carried_health, max_health) #keep the HP from the last level
+	else:
+		health = max_health #new game or just died so start full
 	health_changed.emit(health, max_health)#show HP when level starts
+
+#title screen calls so old HP isn't carried in from old game
+static func reset_carried_health() -> void:
+	_carried_health = 0
+
+#runs when the player leaves the scene (level change, restart, main menu)
+func _exit_tree() -> void:
+	_carried_health = health #remember HP for the next level
 
 #false while dead or briefly invincible after a hit
 func can_take_damage() -> bool:
@@ -297,6 +324,14 @@ func take_damage(amount: int) -> void:
 	await get_tree().create_timer(invincible_time).timeout #creates timer for invincible_time
 	animated_sprite.modulate = Color.WHITE #undo tint
 	_invincible = false
+
+#called by the gun pickup
+func give_gun() -> void:
+	%Gun.unlock()
+
+#called by ammo pickups, returns false if the gun is full (or not found yet)
+func give_ammo(amount: int) -> bool:
+	return %Gun.add_ammo(amount)
 
 #health potions add HP
 func heal(amount: int) -> void:
@@ -386,6 +421,7 @@ func _on_melee_hit() -> void:
 			_is_dashing = false
 			dash_ended.emit()
 		velocity.y = POGO_VELOCITY
+		bounced.emit()
 		_can_cut_jump = false
 		_squash(Vector2(0.75, 1.25))
 		if not _can_air_dash:
@@ -421,7 +457,7 @@ func _update_floor_state() -> void:
 	var on_floor := is_on_floor()
 	if on_floor and not was_on_floor:
 		VFXManager.play_particle("landing_dust", global_position, Vector2.ZERO)
+		landed.emit(_fall_speed)
 		if _fall_speed > 100.0:
 			_squash(Vector2(1.3, 0.7))
-	_fall_speed = 0.0 if on_floor else velocity.y
 	was_on_floor = on_floor

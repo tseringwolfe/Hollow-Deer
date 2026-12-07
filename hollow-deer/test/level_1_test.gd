@@ -109,3 +109,35 @@ func test_falling_in_pit_respawns_player() -> void:
 	await _wait_physics_frames(4)
 
 	assert_float(player.global_position.distance_to(respawn.global_position)).is_less(16.0)
+
+
+## Runs right from before the dash gap and jumps at the edge. Returns whether it got across.
+func _cross_dash_gap(player: CharacterBody2D, dashes: bool) -> bool:
+	var crossed := false
+	player.global_position = Vector2(150.0, 592.0)
+	player.velocity = Vector2.ZERO
+	await _wait_physics_frames(3)
+	Input.action_press("move_right")
+	for i in 90:
+		await get_tree().physics_frame
+		if player.position.x > 188.0:
+			Input.action_press("jump")
+		if dashes and player.velocity.y > -20.0 and not player.is_on_floor():
+			Input.action_press("dash")
+		if player.position.x > 290.0:
+			crossed = true
+			break
+	for action: String in ["move_right", "jump", "dash"]:
+		Input.action_release(action)
+	await _wait_physics_frames(3)
+	return crossed
+
+
+func test_dash_gap_needs_the_dash_and_missing_it_costs_one_health() -> void:
+	var runner := scene_runner(LEVEL_1)
+	var player := runner.scene().get_node("Player") as CharacterBody2D
+	var health: int = player.get("max_health")
+	player.set("health", health) # It carries over from the last test.
+	assert_bool(await _cross_dash_gap(player, false)).is_false()
+	assert_int(player.get("health")).is_equal(health - 1)
+	assert_bool(await _cross_dash_gap(player, true)).is_true()

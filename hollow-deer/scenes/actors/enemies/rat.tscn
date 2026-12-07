@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://kl0tqkx1res5" path="res://scripts/actors/enemies/rat.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://cb187c8rittiv" path="res://assets/rat-sheet.png" id="3_r8bsv"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/rat_attack.ogg" id="9_attack"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/rat_hurt.ogg" id="9_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/rat_death.ogg" id="9_death"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l1mrh"]
 atlas = ExtResource("3_r8bsv")
@@ -145,3 +148,8 @@ frame_progress = 0.7654478
 
 [node name="CollisionShape2D" parent="AttackArea" index="0"]
 position = Vector2(8, -5)
+
+[node name="EnemySounds" parent="." index="4"]
+attack_sound = ExtResource("9_attack")
+hurt_sound = ExtResource("9_hurt")
+death_sound = ExtResource("9_death")

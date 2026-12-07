@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/gun.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/guns/glock_shoot.png" id="2_tex"]
+
+[node name="Gun" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_tex")
+offset = Vector2(14, 1)
+hframes = 9
+
+[node name="AmmoUI" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+layer = 4
+
+[node name="AmmoLabel" type="Label" parent="AmmoUI"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 48.0
+offset_right = 160.0
+offset_bottom = 82.0
+theme_override_font_sizes/font_size = 24

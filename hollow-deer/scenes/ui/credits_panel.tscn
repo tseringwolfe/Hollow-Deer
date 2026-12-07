@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/credits_panel.gd" id="1_script"]
+
+[node name="CreditsPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.09, 0.098, 0.122, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 32
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Credits"
+horizontal_alignment = 1
+
+[node name="Text" type="RichTextLabel" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 15
+theme_override_font_sizes/bold_font_size = 17
+bbcode_enabled = true
+text = "[b]Art[/b]
+Pixel Fantasy Caves by Szadi art.
+Smoke N Dust 03 by pimen
+Attack VFX by Leonardo Zavala Cuevas, CC BY-SA 4.0 (sangoro.itch.io/attack-vfx)
+Pistol ammo by fightswithbears
+Glock and bullet by kohrabi: FREE - 2D Pixel Art Guns With Animations Asset Pack / Template, © 2025, CC BY-ND 4.0 (kohrabi.itch.io/2d-gun-animation)
+
+[b]Music[/b]
+Dark Cavern Ambient by Paul Wortmann
+Epic Boss Battle by Juhani Junkala (SubspaceAudio)
+
+[b]Sound effects[/b]
+Rat Monster Screams by Iwan 'qubodup' Gabovitch http://opengameart.org/users/qubodup
+(opengameart.org/content/rat-monster-screams), CC BY 3.0, volume adjusted
+Gunshot: Sounds (c) by Michel Baradari apollo-music.de
+(opengameart.org/content/chaingun-pistol-rifle-shotgun-shots), CC BY 3.0, converted to OGG
+rubberduck, trazzz123, Independent.nu, qubodup, artisticdude, Fantozzi,
+DRAGON-STUDIO, homemade_sfx
+
+[b]Licenses[/b]
+CC BY 3.0: creativecommons.org/licenses/by/3.0
+CC BY-ND 4.0: creativecommons.org/licenses/by-nd/4.0
+CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Margin/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "Back"
