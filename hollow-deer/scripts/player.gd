@@ -284,6 +284,7 @@ static var _carried_health: int = 0
 func _ready() -> void:
 	_melee_hit_box.configure(attack_range, attack_height)
 	%PlayerSounds.track(self)
+	%LowHealthGlow.track(%PlayerSounds)
 	%PlayerSounds.track_gun(%Gun)
 	%Gun.hold(self)
 	died.connect(%Gun.put_away)

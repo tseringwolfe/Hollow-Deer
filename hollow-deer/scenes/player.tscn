@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/melee_hit_box.tscn" id="3_melee"]
 [ext_resource type="PackedScene" path="res://scenes/player_sounds.tscn" id="4_sounds"]
 [ext_resource type="PackedScene" path="res://scenes/components/gun.tscn" id="5_gun"]
+[ext_resource type="PackedScene" path="res://scenes/ui/low_health_glow.tscn" id="6_glow"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3v2ag"]
 atlas = ExtResource("1_3vyb7")
@@ -159,6 +160,9 @@ unique_name_in_owner = true
 position = Vector2(12, -8)
 
 [node name="PlayerSounds" parent="." instance=ExtResource("4_sounds")]
+unique_name_in_owner = true
+
+[node name="LowHealthGlow" parent="." instance=ExtResource("6_glow")]
 unique_name_in_owner = true
 
 [node name="Gun" parent="." instance=ExtResource("5_gun")]
