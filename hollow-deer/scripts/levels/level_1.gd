@@ -8,15 +8,15 @@ extends Node2D
 ##
 ## Placeholders until other tasks land:
 ## - Checkpoints/* are markers where L02 checkpoints go.
-## - PlagueRatSpawn (R03, only if R01 is GO) and HealthPotionSpot (L08) mark
-##   where those go; the room works empty if the mini boss is cut.
+## - PlagueRatSpawn (R03, only if R01 is GO) marks where the mini boss goes;
+##   the room works empty if it is cut.
+## - HealthPotions: one by Checkpoint2 after encounter 2, one after encounter 3.
 ##
 ## Secret burrow (optional maze, no enemies):
 ## - Entrance: a fake wall at the bottom-left of Tier 3 (col 0, rows 35-36,
 ##   marked by a hairline crack). Walking into it drops the deer under the level.
 ## - The maze runs right under the level, climbs a shaft on the right side, and
-##   reaches a lore room with a shrine. The shrine is empty for now: the health
-##   potion and ammo rewards get added once Bhavya's potion and ammo code lands.
+##   reaches a lore room with a shrine holding a health potion (ShrinePotion).
 ## - Exit: a tunnel that comes out of the wall above the trap door ledge, so the
 ##   deer lands on the tile right before the Level 2 trap door.
 ## - BurrowCover holds fake (non-solid) tiles over both openings. It fades out
