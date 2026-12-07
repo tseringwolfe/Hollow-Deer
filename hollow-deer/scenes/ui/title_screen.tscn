@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bp1onrstm5l8q"]
 
 [ext_resource type="Script" uid="uid://sgoyrfdwnah2" path="res://scripts/ui/title_screen.gd" id="1_eb34j"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits_panel.tscn" id="2_credits"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aue8r"]
 bg_color = Color(0.19255564, 0.1925557, 0.19255558, 1)
@@ -36,6 +37,7 @@ mouse_filter = 2
 color = Color(0.09019608, 0.09803922, 0.12156863, 1)
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1694506065]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -82,6 +84,14 @@ theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_aue8r")
 text = "Start Game"
 
+[node name="CreditsButton" type="Button" parent="CenterContainer/VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_olr6o")
+text = "Credits"
+
 [node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=1032908516]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 40)
@@ -89,3 +99,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_olr6o")
 text = "Quit"
+
+[node name="CreditsPanel" parent="." instance=ExtResource("2_credits")]
+unique_name_in_owner = true
+layout_mode = 1
