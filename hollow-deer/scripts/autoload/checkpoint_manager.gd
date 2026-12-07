@@ -1,13 +1,9 @@
 extends Node
-## Stores the last checkpoint the player touched, and respawns there on death.
-## Autoload singleton. Listens for SceneManager.scene_changed and hooks the
-## player's died signal in the new scene so death triggers a respawn.
+## Stores the last checkpoint the player touched, so the HUD's death menu can
+## send them back to it. Autoload singleton. Respawn is triggered by the player
+## pressing the button, not by this script.
 
 signal checkpoint_set(scene_path: String, checkpoint_name: StringName)
-
-## How long to wait after death before the screen fades and the player respawns.
-## Gives a death animation time to play.
-@export var respawn_delay: float = 0.6
 
 var active_scene_path: String = ""
 var active_checkpoint: StringName = &""
@@ -15,31 +11,16 @@ var active_checkpoint: StringName = &""
 
 func _ready() -> void:
 	SceneManager.scene_changed.connect(_on_scene_changed)
-	# The first scene is loaded before this autoload connects, so hook its player manually.
-	call_deferred("_hook_current_player")
 
 
+## Saved checkpoints don't carry across levels: each level starts fresh so the
+## Respawn button on the death menu falls back to a plain level restart until
+## the player touches a checkpoint in the new level.
 func _on_scene_changed(new_scene: Node) -> void:
-	_hook_player_in(new_scene)
-
-
-func _hook_current_player() -> void:
-	var scene := get_tree().current_scene
-	if scene != null:
-		_hook_player_in(scene)
-
-
-func _hook_player_in(scene: Node) -> void:
-	var player := scene.find_child(SceneManager.PLAYER_NODE_NAME, true, false)
-	if player == null or not player.has_signal("died"):
+	if new_scene == null:
 		return
-	if not player.died.is_connected(_on_player_died):
-		player.died.connect(_on_player_died)
-
-
-func _on_player_died() -> void:
-	await get_tree().create_timer(respawn_delay).timeout
-	respawn()
+	if active_scene_path != "" and new_scene.scene_file_path != active_scene_path:
+		clear()
 
 
 func has_checkpoint() -> bool:
