@@ -179,3 +179,21 @@ func test_grounded_downward_hit_does_not_bounce() -> void:
 	await _frames(2)
 	assert_int(target.hits).is_equal(1)
 	assert_int(bounces[0]).is_equal(0)
+
+
+func test_prepare_preserves_serialized_player_properties() -> void:
+	var player := auto_free(PLAYER.instantiate()) as CharacterBody2D
+	assert_bool(player.attack_uses_animation).is_true() # The shipped scene setting.
+	player.attack_damage = 7
+	player.attack_distance = 21.0
+	player.dash_speed = 375.0
+	player.max_health = 9
+	MouseAim.prepare(player)
+	assert_bool(player.attack_uses_animation).is_true()
+	assert_int(player.attack_damage).is_equal(7)
+	assert_float(player.attack_distance).is_equal(21.0)
+	assert_float(player.dash_speed).is_equal(375.0)
+	assert_int(player.max_health).is_equal(9)
+	# An intentional override belongs after prepare(), not before replacement.
+	player.attack_uses_animation = false
+	assert_bool(player.attack_uses_animation).is_false()

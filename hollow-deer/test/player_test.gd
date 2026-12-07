@@ -280,7 +280,7 @@ func test_melee_tracks_turning_and_targets_entering_active_window() -> void:
 	target.global_position = player.global_position + Vector2(-16, 0)
 	MouseAim.aim(player, Vector2.LEFT)
 	runner.simulate_action_press("move_left")
-	await _wait_physics_frames(3)
+	await _wait_physics_frames(8) # Allow the shipped attack animation windup.
 	runner.simulate_action_release("move_left")
 	assert_int(target._health).is_equal(2)
 	assert_bool(player.get_node("AnimatedSprite2D").flip_h).is_false()

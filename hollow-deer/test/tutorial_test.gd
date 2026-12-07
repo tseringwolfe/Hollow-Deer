@@ -201,7 +201,7 @@ func test_bounce_prompt_needs_a_down_slash() -> void:
 		crystal.struck.connect(func() -> void: hits[0] += 1)
 		MouseAim.aim(_player, Vector2.DOWN if down else Vector2.RIGHT)
 		_player.call("attack")
-		await _frames(5)
+		await _frames(9) # Wait past the animation windup and a damage physics tick.
 		assert_int(hits[0]).is_equal(1)
 		assert_bool(zone.is_done).is_equal(down)
 		await _frames(40)

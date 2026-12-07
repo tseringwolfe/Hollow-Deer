@@ -81,13 +81,14 @@ func test_fall_speed_is_capped() -> void:
 
 func test_down_slash_hits_below_bounces_and_restores_air_dash() -> void:
 	var enemy := _enemy(Vector2.ZERO)
-	_player.position.y = -20.0
+	_player.position.y = -36.0 # Leave room to fall during the attack windup.
 	MouseAim.aim(_player, Vector2.DOWN)
 	await _arena.wait(0.05)
 	# After the wait: the frame after leaving the floor would give it straight back.
 	_player._can_air_dash = false
 	_player.call("attack")
-	await _arena.wait(0.1)
+	assert_bool(await _arena.wait_until(
+			func() -> bool: return enemy._health < enemy.max_health, 0.3)).is_true()
 	assert_int(enemy._health).is_equal(enemy.max_health - 1)
 	assert_float(_player.velocity.y).is_less(0.0)
 	assert_bool(_player._can_air_dash).is_true()
