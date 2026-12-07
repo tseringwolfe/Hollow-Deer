@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="bg"]
 [ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="camera"]
 [ext_resource type="PackedScene" path="res://scenes/components/bounce_crystal.tscn" id="crystal"]
-[ext_resource type="PackedScene" path="res://scenes/ui/bounce_demo.tscn" id="demo"]
+[ext_resource type="PackedScene" uid="uid://ctpuisaqkxlqy" path="res://scenes/ui/bounce_demo.tscn" id="demo"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="encounter"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="exit"]
 [ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="hud"]

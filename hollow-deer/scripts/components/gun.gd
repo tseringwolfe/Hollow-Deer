@@ -33,7 +33,7 @@ var _anim: Tween
 @onready var _sprite: Sprite2D = %Sprite2D
 @onready var _ammo_ui: CanvasLayer = %AmmoUI
 @onready var _ammo_label: Label = %AmmoLabel
-
+@onready var _gun_prompt: TutorialPrompt = $GunPrompt
 
 func _ready() -> void:
 	ammo_changed.connect(_on_ammo_changed)
@@ -58,15 +58,21 @@ func hold(holder: Node2D) -> void:
 
 
 func unlock() -> void:
+	var first_pickup := not is_owned
 	is_owned = true
 	show()
 	_ammo_ui.show()
 	_set_ammo(max_ammo)
+	
+	if first_pickup:
+		_gun_prompt.show_text("Aim with mouse and right click to shoot")
+		fired.connect(_gun_prompt.complete, CONNECT_ONE_SHOT)
 
 
 func put_away() -> void:
 	hide()
 	_ammo_ui.hide()
+	_gun_prompt.hide_text()
 
 
 ## Forgets the gun, for starting a new game.
