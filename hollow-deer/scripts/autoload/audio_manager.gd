@@ -13,9 +13,12 @@ const SILENT_DB := -60.0
 const DUNGEON_MUSIC := "res://assets/audio/music/dungeon.ogg"
 ## music for ending cutscene
 const ENDING_MUSIC := "res://assets/audio/music/ending_music.mp3"
-## Music for each scene. A scene that isn't listed (like a cutscene) has none.
+## music for opening cutscene
+const OPENING_MUSIC := "res://assets/audio/music/opening_music.mp3"
+## Music for each scene. A scene that isn't listed has none.
 const SCENE_MUSIC: Dictionary[String, String] = {
 	"res://scenes/ui/title_screen.tscn": DUNGEON_MUSIC,
+	"res://scenes/cutscenes/opening.tscn": OPENING_MUSIC,
 	"res://scenes/levels/tutorial.tscn": DUNGEON_MUSIC,
 	"res://scenes/levels/level_1.tscn": DUNGEON_MUSIC,
 	"res://scenes/levels/level_2.tscn": DUNGEON_MUSIC,
