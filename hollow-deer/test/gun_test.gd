@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Tests for the gun: finding it, firing it, running out, and keeping it.
+## Tests for the gun: finding it, its hidden sprite and pickup hint, firing,
+## running out, and keeping it.
 
 const ENEMY := "res://scenes/actors/enemies/enemy_base.tscn"
 const PLAYER := "res://scenes/player.tscn"
@@ -16,6 +17,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Input.action_release("shoot")
 	Gun.forget()
 	for node in get_tree().root.find_children("*", "Bullet", true, false):
 		node.free()
@@ -23,6 +25,17 @@ func after_test() -> void:
 
 func _gun(player: Node) -> Gun:
 	return player.get_node("Gun") as Gun
+
+
+func _prompt_panel(gun: Gun) -> Control:
+	return gun.get_node("GunPrompt/Panel") as Control
+
+
+func _assert_equipped_without_artwork(gun: Gun) -> void:
+	# The parent stays visible because gameplay uses it as the equipped flag.
+	assert_bool(gun.visible).is_true()
+	assert_bool((gun.get_node("Sprite2D") as Sprite2D).is_visible_in_tree()).is_false()
+	assert_bool((gun.get_node("AmmoUI") as CanvasLayer).visible).is_true()
 
 
 func _bullets() -> int:
@@ -63,6 +76,62 @@ func test_cannot_shoot_before_finding_it() -> void:
 	gun.shoot()
 	assert_bool(gun.visible).is_false()
 	assert_int(_bullets()).is_equal(0)
+
+
+func test_hint_and_ammo_ui_are_hidden_before_pickup() -> void:
+	var gun := _gun(_arena.spawn(PLAYER, Vector2.ZERO))
+	await _arena.wait(0.4)
+	assert_float(_prompt_panel(gun).modulate.a).is_equal_approx(0.0, 0.01)
+	assert_bool((gun.get_node("AmmoUI") as CanvasLayer).visible).is_false()
+
+
+func test_shoot_input_turns_hint_green_then_hides_it_only_once() -> void:
+	var player := _arena.spawn(PLAYER, Vector2.ZERO)
+	player.call("give_gun")
+	var gun := _gun(player)
+	var panel := _prompt_panel(gun)
+	var shots := [0]
+	gun.fired.connect(func() -> void: shots[0] += 1)
+	await _arena.wait(0.4)
+	assert_float(panel.modulate.a).is_equal_approx(1.0, 0.01)
+	assert_that(panel.modulate).is_equal(Color.WHITE)
+
+	# Verify the right mouse button is mapped to the action used below.
+	var right_click_shoots := false
+	for event: InputEvent in InputMap.action_get_events("shoot"):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+			right_click_shoots = true
+	assert_bool(right_click_shoots).is_true()
+	Input.action_press("shoot")
+	await _arena.wait(0.05)
+	Input.action_release("shoot")
+	assert_int(shots[0]).is_equal(1)
+	assert_int(gun.get_ammo()).is_equal(gun.max_ammo - 1)
+	assert_that(panel.modulate).is_equal(TutorialPrompt.DONE_COLOR)
+	_assert_equipped_without_artwork(gun)
+	await _arena.wait(0.4)
+	assert_float(panel.modulate.a).is_equal_approx(1.0, 0.01)
+	await _arena.wait(0.9)
+	assert_float(panel.modulate.a).is_equal_approx(0.0, 0.01)
+
+	# A later shot must not restart the green flash or bring the hint back.
+	gun.shoot()
+	assert_int(gun.get_ammo()).is_equal(gun.max_ammo - 2)
+	await _arena.wait(0.05)
+	assert_float(panel.modulate.a).is_equal_approx(0.0, 0.01)
+
+
+func test_empty_click_does_not_complete_the_hint() -> void:
+	var player := _arena.spawn(PLAYER, Vector2.ZERO)
+	player.call("give_gun")
+	var gun := _gun(player)
+	await _arena.wait(0.4)
+	gun._set_ammo(0)
+	gun.shoot()
+	assert_int(_bullets()).is_equal(0)
+	assert_that(_prompt_panel(gun).modulate).is_equal(Color.WHITE)
+	await _arena.wait(1.2)
+	assert_float(_prompt_panel(gun).modulate.a).is_equal_approx(1.0, 0.01)
 
 
 func test_bullet_hurts_an_enemy_once_and_disappears() -> void:
@@ -120,10 +189,15 @@ func test_cooldown_and_running_out_of_ammo() -> void:
 func test_dying_puts_it_away() -> void:
 	var player := _arena.spawn(PLAYER, Vector2.ZERO)
 	player.call("give_gun")
+	await _arena.wait(0.4)
+	assert_float(_prompt_panel(_gun(player)).modulate.a).is_equal_approx(1.0, 0.01)
 	player.call("take_damage", 99)
 	_gun(player).shoot()
 	assert_bool(_gun(player).visible).is_false()
+	assert_bool((_gun(player).get_node("AmmoUI") as CanvasLayer).visible).is_false()
 	assert_int(_bullets()).is_equal(0)
+	await _arena.wait(0.4)
+	assert_float(_prompt_panel(_gun(player)).modulate.a).is_equal_approx(0.0, 0.01)
 
 
 func test_kept_and_refilled_in_the_next_level_but_not_a_new_game() -> void:
@@ -132,11 +206,31 @@ func test_kept_and_refilled_in_the_next_level_but_not_a_new_game() -> void:
 	_gun(first).shoot()
 	first.free()
 	var second := _arena.spawn(PLAYER, Vector2.ZERO)
-	assert_bool(_gun(second).visible).is_true()
+	_assert_equipped_without_artwork(_gun(second))
 	assert_int(_gun(second).get_ammo()).is_equal(_gun(second).max_ammo)
+	await _arena.wait(0.4)
+	assert_float(_prompt_panel(_gun(second)).modulate.a).is_equal_approx(0.0, 0.01)
 	second.free()
 	Gun.forget()
 	assert_bool(_gun(_arena.spawn(PLAYER, Vector2.ZERO)).visible).is_false()
+
+
+func test_unfinished_hint_does_not_repeat_on_respawn_but_returns_in_a_new_game() -> void:
+	var first := _arena.spawn(PLAYER, Vector2.ZERO)
+	first.call("give_gun")
+	first.free() # Leave before firing: ownership still suppresses the next hint.
+	var second := _arena.spawn(PLAYER, Vector2.ZERO)
+	await _arena.wait(0.4)
+	_assert_equipped_without_artwork(_gun(second))
+	assert_float(_prompt_panel(_gun(second)).modulate.a).is_equal_approx(0.0, 0.01)
+	second.free()
+	Gun.forget()
+	var new_player := _arena.spawn(PLAYER, Vector2.ZERO)
+	new_player.call("give_gun")
+	await _arena.wait(0.4)
+	var label := _gun(new_player).get_node("GunPrompt/Panel/Label") as RichTextLabel
+	assert_str(label.text).is_equal("Aim with mouse and right click to shoot")
+	assert_that(_prompt_panel(_gun(new_player)).modulate).is_equal(Color.WHITE)
 
 
 func test_enemy_drops_it_once_and_touching_it_gives_the_gun() -> void:
@@ -145,10 +239,15 @@ func test_enemy_drops_it_once_and_touching_it_gives_the_gun() -> void:
 		enemy.take_damage(enemy.max_health)
 	await _arena.wait(0.1)
 	assert_int(_pickups().size()).is_equal(1)
+	var pickup_sprite := _pickups()[0].get_node("Sprite2D") as Sprite2D
+	assert_bool(pickup_sprite.is_visible_in_tree()).is_true()
 	var player := _arena.spawn(PLAYER, (_pickups()[0] as Node2D).global_position)
-	await _arena.wait(0.2)
-	assert_bool(_gun(player).visible).is_true()
+	await _arena.wait(0.5)
+	_assert_equipped_without_artwork(_gun(player))
 	assert_int(_pickups().size()).is_equal(0)
+	var label := _gun(player).get_node("GunPrompt/Panel/Label") as RichTextLabel
+	assert_str(label.text).is_equal("Aim with mouse and right click to shoot")
+	assert_that(_prompt_panel(_gun(player)).modulate).is_equal(Color.WHITE)
 
 
 func test_last_enemy_always_drops_it() -> void:
