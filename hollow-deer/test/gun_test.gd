@@ -91,11 +91,12 @@ func test_walls_stop_bullets() -> void:
 
 func test_bullets_do_not_hurt_the_player() -> void:
 	var player := _arena.spawn(PLAYER, Vector2.ZERO)
+	var health: int = player.get("health")
 	player.call("give_gun")
 	_gun(player).aim_at(Vector2(0.0, -100.0))
 	_gun(player).shoot()
 	await _arena.wait(0.2)
-	assert_int(player.get("health")).is_equal(player.get("max_health"))
+	assert_int(player.get("health")).is_equal(health)
 
 
 func test_cooldown_and_running_out_of_ammo() -> void:
