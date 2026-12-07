@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bp1onrstm5l8q"]
 
 [ext_resource type="Script" uid="uid://sgoyrfdwnah2" path="res://scripts/ui/title_screen.gd" id="1_eb34j"]
-[ext_resource type="PackedScene" path="res://scenes/ui/credits_panel.tscn" id="2_credits"]
+[ext_resource type="PackedScene" uid="uid://b80hfo8f2s0mp" path="res://scenes/ui/credits_panel.tscn" id="2_credits"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aue8r"]
 bg_color = Color(0.19255564, 0.1925557, 0.19255558, 1)
