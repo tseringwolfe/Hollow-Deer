@@ -123,10 +123,11 @@ func test_wall_shaft_can_be_climbed() -> void:
 
 
 func test_spikes_send_the_player_back_unhurt() -> void:
+	var health: int = _player.get("health")
 	await _place(Vector2(528.0, 300.0))
 	await _frames(20)
 	assert_float(_player.position.x).is_less(480.0)
-	assert_int(_player.get("health")).is_equal(_player.get("max_health"))
+	assert_int(_player.get("health")).is_equal(health)
 
 
 func test_slime_gate_opens_when_the_slime_dies() -> void:

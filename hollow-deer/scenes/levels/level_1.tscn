@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://b8fa53aidhfix" path="res://scripts/levels/level_1.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://c7hrjd27478qi" path="res://scenes/actors/enemies/slime.tscn" id="3_slime"]
-[ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="4_enemy_base"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/rat.tscn" id="4_rat"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
 [ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_excbq"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="7_tileset"]
@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
 [ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="10_qxy0u"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="13_trapdoor"]
+[ext_resource type="PackedScene" path="res://scenes/components/gun_drop.tscn" id="20_gun_drop"]
+[ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
 [ext_resource type="PackedScene" path="res://scenes/components/spike_pit.tscn" id="22_spikes"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
@@ -101,10 +103,10 @@ position = Vector2(296, 128)
 
 [node name="Encounter2" type="Node2D" parent="Enemies" unique_id=262403192]
 
-[node name="Rat1" parent="Enemies/Encounter2" unique_id=1932604106 instance=ExtResource("4_enemy_base")]
+[node name="Rat1" parent="Enemies/Encounter2" unique_id=1932604106 instance=ExtResource("4_rat")]
 position = Vector2(120, 272)
 
-[node name="Rat2" parent="Enemies/Encounter2" unique_id=1282212206 instance=ExtResource("4_enemy_base")]
+[node name="Rat2" parent="Enemies/Encounter2" unique_id=1282212206 instance=ExtResource("4_rat")]
 position = Vector2(264, 304)
 
 [node name="Encounter3" type="Node2D" parent="Enemies" unique_id=1350636018]
@@ -112,10 +114,10 @@ position = Vector2(264, 304)
 [node name="Slime1" parent="Enemies/Encounter3" unique_id=1168929652 instance=ExtResource("3_slime")]
 position = Vector2(360, 576)
 
-[node name="Rat1" parent="Enemies/Encounter3" unique_id=1653449118 instance=ExtResource("4_enemy_base")]
+[node name="Rat1" parent="Enemies/Encounter3" unique_id=1653449118 instance=ExtResource("4_rat")]
 position = Vector2(392, 576)
 
-[node name="Rat2" parent="Enemies/Encounter3" unique_id=208092892 instance=ExtResource("4_enemy_base")]
+[node name="Rat2" parent="Enemies/Encounter3" unique_id=208092892 instance=ExtResource("4_rat")]
 position = Vector2(408, 576)
 
 [node name="Barriers" type="Node2D" parent="." unique_id=724072986]
@@ -219,3 +221,9 @@ target_spawn = &"SpawnFromLevel1"
 
 [node name="HUD" parent="." unique_id=104746413 node_paths=PackedStringArray("player") instance=ExtResource("10_qxy0u")]
 player = NodePath("../Player")
+
+[node name="GunDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("20_gun_drop")]
+enemies = NodePath("../Enemies")
+
+[node name="AmmoDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
+enemies = NodePath("../Enemies")
