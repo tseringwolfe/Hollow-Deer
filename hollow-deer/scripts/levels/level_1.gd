@@ -1,10 +1,14 @@
 extends Node2D
 ## Level 1: the dungeon under the forest, built top to bottom.
 ## Tier 1 runs right (dip slime, encounter 1) and drops down the right side.
-## Tier 2 climbs stairs to the left (encounter 2) and drops through the hole.
-## Tier 3 runs right over a dash gap (encounter 3), past the Plague Rat room,
-## then the player wall-jumps up the shaft to the exit ledge.
-## Falling on the dash gap's spikes costs 1 health and puts the player back beside it.
+## Tier 2: the drop lands on a plank over a spike trench (StairsPit). Jump to the
+##   middle plank, then climb the stairs to the left (encounter 2) and drop
+##   through the hole.
+## Tier 3: hop two small planks over a spike trench (SpikeBed), then dash from
+##   the higher plank across the dash gap (encounter 3), past the Plague Rat
+##   room, then the player wall-jumps up the shaft to the exit ledge.
+## Every spike pit costs 1 health and puts the player back on the last plank
+## (or the landing spot for SpikeBed).
 ##
 ## Placeholders until other tasks land:
 ## - Checkpoints/* are markers where L02 checkpoints go.
