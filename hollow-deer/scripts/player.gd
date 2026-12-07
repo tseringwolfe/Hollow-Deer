@@ -25,6 +25,9 @@ const JUMP_BUFFER_TIME = 0.12 #jumping this early before landing still counts
 const POGO_VELOCITY = -240.0 #bounce from hitting an enemy with a down slash
 const RECOIL_SPEED = 80.0 #pushed back by hitting an enemy with a side slash
 const RECOIL_TIME = 0.06
+const KNOCKBACK_SPEED = 160.0 #how hard an enemy hit pushes the deer away
+const KNOCKBACK_UP = -120.0 #small hop so the hit is easy to see
+const KNOCKBACK_TIME = 0.2 #seconds you can't steer after a hit (shorter than the 0.5 s i-frames)
 const SPRITE_Y = -8.0
 const AFTERIMAGE_INTERVAL = 0.03
 const TIME_BEFORE_SLIDING = 0.25
@@ -75,6 +78,9 @@ var _last_wall_normal := Vector2.ZERO
 var _can_cut_jump := false
 var _recoil_left := 0.0
 var _recoil_direction := 0.0
+var _knockback_left := 0.0 #time left being pushed after a hit
+var _knockback_direction := 0.0 #-1 = pushed left, 1 = pushed right
+var _hit_stun_left := 0.0 #time left with no steering/dashing after a hit (a wall jump can't end this early)
 var _afterimage_left := 0.0
 var _fall_speed := 0.0 #speed going into this frame's move; landing zeroes velocity.y
 
@@ -90,7 +96,8 @@ func _physics_process(delta: float) -> void:
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer -= delta #reduce timer
 
-	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and (is_on_floor() or _can_air_dash):
+	#no dashing right after a hit, so a hit can't be dashed out of
+	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and _hit_stun_left <= 0.0 and (is_on_floor() or _can_air_dash):
 		_start_dash()
 
 	if _is_dashing:
@@ -132,6 +139,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = _last_wall_normal.x * WALL_JUMP_PUSH_X
 			_begin_jump(WALL_JUMP_VELOCITY_Y)
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
+			_knockback_left = 0.0 #wall jump replaces the knockback push (steering stays locked by _hit_stun_left)
 			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
 			wall_jumped.emit()
 
@@ -168,7 +176,14 @@ func _physics_process(delta: float) -> void:
 			animated_sprite.play("jump")
 
 	# During the lockout, preserve the wall-jump push instead of taking input.
-	if _recoil_left > 0.0:
+	if _hit_stun_left > 0.0: #just got hit: can't steer, and attack recoil can't move us
+		_hit_stun_left -= delta
+		_recoil_left = 0.0
+		if _knockback_left > 0.0: #still being pushed away from the enemy
+			_knockback_left -= delta
+			velocity.x = _knockback_direction * KNOCKBACK_SPEED
+		#otherwise we wall-jumped out of the hit, so keep that wall-jump push
+	elif _recoil_left > 0.0:
 		_recoil_left -= delta
 		velocity.x = _recoil_direction * RECOIL_SPEED
 	elif _wall_jump_lockout <= 0.0:
@@ -325,6 +340,20 @@ func take_damage(amount: int) -> void:
 	await get_tree().create_timer(invincible_time).timeout #creates timer for invincible_time
 	animated_sprite.modulate = Color.WHITE #undo tint
 	_invincible = false
+
+#called by enemies after their hit lands, pushes the deer away from the enemy
+func knockback_from(source_position: Vector2) -> void:
+	if _dead:
+		return
+	_knockback_direction = signf(global_position.x - source_position.x) #away from the enemy
+	if _knockback_direction == 0.0: #enemy exactly on top of us, push backwards
+		_knockback_direction = -1.0 if animated_sprite.flip_h else 1.0
+	_knockback_left = KNOCKBACK_TIME
+	_hit_stun_left = KNOCKBACK_TIME
+	velocity.y = KNOCKBACK_UP
+	if _is_dashing: #a hit stops the dash
+		_is_dashing = false
+		dash_ended.emit()
 
 #called by the gun pickup
 func give_gun() -> void:
