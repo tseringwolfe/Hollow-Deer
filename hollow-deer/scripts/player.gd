@@ -80,6 +80,7 @@ var _recoil_left := 0.0
 var _recoil_direction := 0.0
 var _knockback_left := 0.0 #time left being pushed after a hit
 var _knockback_direction := 0.0 #-1 = pushed left, 1 = pushed right
+var _hit_stun_left := 0.0 #time left with no steering/dashing after a hit (a wall jump can't end this early)
 var _afterimage_left := 0.0
 var _fall_speed := 0.0 #speed going into this frame's move; landing zeroes velocity.y
 
@@ -95,8 +96,8 @@ func _physics_process(delta: float) -> void:
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer -= delta #reduce timer
 
-	#no dashing while being knocked back, so a hit can't be dashed out of
-	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and _knockback_left <= 0.0 and (is_on_floor() or _can_air_dash):
+	#no dashing right after a hit, so a hit can't be dashed out of
+	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and _hit_stun_left <= 0.0 and (is_on_floor() or _can_air_dash):
 		_start_dash()
 
 	if _is_dashing:
@@ -137,9 +138,8 @@ func _physics_process(delta: float) -> void:
 		elif _wall_coyote_left > 0.0:
 			velocity.x = _last_wall_normal.x * WALL_JUMP_PUSH_X
 			_begin_jump(WALL_JUMP_VELOCITY_Y)
-			#if knocked back, keep this wall-jump push instead, but still no steering until the knockback time is up
-			_wall_jump_lockout = maxf(WALL_JUMP_LOCKOUT, _knockback_left)
-			_knockback_left = 0.0
+			_wall_jump_lockout = WALL_JUMP_LOCKOUT
+			_knockback_left = 0.0 #wall jump replaces the knockback push (steering stays locked by _hit_stun_left)
 			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
 			wall_jumped.emit()
 
@@ -176,9 +176,13 @@ func _physics_process(delta: float) -> void:
 			animated_sprite.play("jump")
 
 	# During the lockout, preserve the wall-jump push instead of taking input.
-	if _knockback_left > 0.0: #just got hit, pushed away and can't steer
-		_knockback_left -= delta
-		velocity.x = _knockback_direction * KNOCKBACK_SPEED
+	if _hit_stun_left > 0.0: #just got hit: can't steer, and attack recoil can't move us
+		_hit_stun_left -= delta
+		_recoil_left = 0.0
+		if _knockback_left > 0.0: #still being pushed away from the enemy
+			_knockback_left -= delta
+			velocity.x = _knockback_direction * KNOCKBACK_SPEED
+		#otherwise we wall-jumped out of the hit, so keep that wall-jump push
 	elif _recoil_left > 0.0:
 		_recoil_left -= delta
 		velocity.x = _recoil_direction * RECOIL_SPEED
@@ -345,6 +349,7 @@ func knockback_from(source_position: Vector2) -> void:
 	if _knockback_direction == 0.0: #enemy exactly on top of us, push backwards
 		_knockback_direction = -1.0 if animated_sprite.flip_h else 1.0
 	_knockback_left = KNOCKBACK_TIME
+	_hit_stun_left = KNOCKBACK_TIME
 	velocity.y = KNOCKBACK_UP
 	if _is_dashing: #a hit stops the dash
 		_is_dashing = false
