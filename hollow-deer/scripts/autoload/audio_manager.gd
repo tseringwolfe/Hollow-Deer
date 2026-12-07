@@ -14,6 +14,7 @@ const DUNGEON_MUSIC := "res://assets/audio/music/dungeon.ogg"
 ## Music for each scene. A scene that isn't listed (like a cutscene) has none.
 const SCENE_MUSIC: Dictionary[String, String] = {
 	"res://scenes/ui/title_screen.tscn": DUNGEON_MUSIC,
+	"res://scenes/levels/tutorial.tscn": DUNGEON_MUSIC,
 	"res://scenes/levels/level_1.tscn": DUNGEON_MUSIC,
 	"res://scenes/levels/level_2.tscn": DUNGEON_MUSIC,
 }
