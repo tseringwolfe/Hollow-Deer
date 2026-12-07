@@ -114,7 +114,7 @@ func test_falling_in_pit_respawns_player() -> void:
 ## Runs right from before the dash gap and jumps at the edge. Returns whether it got across.
 func _cross_dash_gap(player: CharacterBody2D, dashes: bool) -> bool:
 	var crossed := false
-	player.global_position = Vector2(150.0, 592.0)
+	player.global_position = Vector2(170.0, 560.0)
 	player.velocity = Vector2.ZERO
 	await _wait_physics_frames(3)
 	Input.action_press("move_right")
