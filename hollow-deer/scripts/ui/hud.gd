@@ -4,8 +4,11 @@ extends CanvasLayer
 const TITLE_SCREEN := "res://scenes/ui/title_screen.tscn" #where "Main Menu" sends you
 
 @export var player: Node
+@export var full_heart: Texture2D #red heart picture
+@export var empty_heart: Texture2D #gray heart picture
+@export var heart_size: float = 32.0 #how big each heart is on screen
 
-@onready var _health_label: Label = %HealthLabel
+@onready var _hearts: HBoxContainer = %Hearts #row that holds the heart pictures
 @onready var _death_screen: Control = %DeathScreen #dark overlay, hidden until the player dies
 @onready var _restart_button: Button = %RestartButton
 @onready var _main_menu_button: Button = %MainMenuButton
@@ -20,9 +23,23 @@ func _ready() -> void:
 	_death_screen.hide() #start hidden even if it was left visible in the editor
 	_on_health_changed(player.health, player.max_health) #show starting HP right away
 
-
+#redraws the hearts every time health goes up or down
 func _on_health_changed(current: int, maximum: int) -> void:
-	_health_label.text = "HP: %d / %d" % [current, maximum] #"HP: 4/5"
+	#make sure there is one heart picture per max HP (5 hearts for 5 HP)
+	while _hearts.get_child_count() < maximum:
+		var new_heart := TextureRect.new()
+		new_heart.custom_minimum_size = Vector2(heart_size, heart_size)
+		new_heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE #let us pick the size
+		new_heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED #don't squish it
+		_hearts.add_child(new_heart)
+
+	#first "current" hearts are red, the rest are gray (4 HP = 4 red + 1 gray)
+	for i in _hearts.get_child_count():
+		var heart := _hearts.get_child(i) as TextureRect
+		if i < current:
+			heart.texture = full_heart
+		else:
+			heart.texture = empty_heart
 
 #called on the player's died signal
 func _on_player_died() -> void:

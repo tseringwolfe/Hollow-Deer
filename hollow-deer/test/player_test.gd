@@ -307,6 +307,8 @@ func test_animation_controls_window_and_recovery() -> void:
 	var player = runner.scene().get_node("Player")
 	await _wait_physics_frames(3)
 	player.attack_uses_animation = true
+	# Freeze the sprite so only the manual window calls drive the swing.
+	player.get_node("AnimatedSprite2D").speed_scale = 0.0
 	var target := _melee_target(runner.scene(), player.global_position + Vector2(16, 0))
 	await _wait_physics_frames(3)
 	player.fire1.execute(player)

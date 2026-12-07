@@ -8,7 +8,6 @@ extends Node2D
 ##
 ## Placeholders until other tasks land:
 ## - Checkpoints/* are markers where L02 checkpoints go.
-## - Walkers named Rat* stand in for rats until E03.
 ## - PlagueRatSpawn (R03, only if R01 is GO) and HealthPotionSpot (L08) mark
 ##   where those go; the room works empty if the mini boss is cut.
 

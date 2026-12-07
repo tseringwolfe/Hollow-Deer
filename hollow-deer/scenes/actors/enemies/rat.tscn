@@ -1,12 +1,134 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dlieg1t8w0d56"]
 
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="Script" path="res://scripts/actors/enemies/rat.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://kl0tqkx1res5" path="res://scripts/actors/enemies/rat.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://cb187c8rittiv" path="res://assets/rat-sheet.png" id="3_r8bsv"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/rat_attack.ogg" id="9_attack"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/rat_hurt.ogg" id="9_hurt"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/rat_death.ogg" id="9_death"]
 
-[node name="Rat" instance=ExtResource("1_base")]
+[sub_resource type="AtlasTexture" id="AtlasTexture_l1mrh"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7dmry"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qqqqe"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(32, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_keeh5"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(0, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nqd80"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(16, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f6v73"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(32, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aqwjr"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(0, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wyact"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(16, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_408pj"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(32, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l22pq"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ffij4"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nv21p"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rig6t"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2evrq"]
+atlas = ExtResource("3_r8bsv")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_dd2jx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l1mrh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7dmry")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qqqqe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_keeh5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nqd80")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f6v73")
+}],
+"loop": 1,
+"name": &"attack",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aqwjr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wyact")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_408pj")
+}],
+"loop": 1,
+"name": &"death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l22pq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ffij4")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nv21p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rig6t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2evrq")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
+}]
+
+[node name="Rat" unique_id=1602590797 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 lunge_range = 40.0
 lunge_max_height = 16.0
@@ -17,6 +139,15 @@ move_speed = 65.0
 attack_windup = 0.35
 attack_recovery = 0.5
 attack_cooldown = 1.2
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+position = Vector2(0, -8)
+sprite_frames = SubResource("SpriteFrames_dd2jx")
+animation = &"attack"
+frame_progress = 0.7654478
+
+[node name="CollisionShape2D" parent="AttackArea" index="0"]
+position = Vector2(8, -5)
 
 [node name="EnemySounds" parent="." index="4"]
 attack_sound = ExtResource("9_attack")
