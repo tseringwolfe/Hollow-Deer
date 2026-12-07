@@ -39,9 +39,10 @@ func _ready() -> void:
 	_update_shape()
 	if Engine.is_editor_hint():
 		return
-	_amount = 0.0
-	visible = false
-	_shape.disabled = true
+	# Apply whatever set_raised() asked for before the wall entered the tree.
+	_amount = 1.0 if raised else 0.0
+	visible = raised
+	_shape.disabled = not raised
 
 
 ## Raise (close) or lower (open) the wall.
@@ -54,7 +55,8 @@ func set_raised(value: bool) -> void:
 	if not is_inside_tree():
 		_amount = 1.0 if value else 0.0
 		visible = value
-		_shape.disabled = not value
+		if _shape != null:  # before _ready(), _ready() applies `raised` instead
+			_shape.disabled = not value
 		return
 	# Solid as soon as it starts rising, passable as soon as it starts sinking.
 	_shape.set_deferred("disabled", not value)
