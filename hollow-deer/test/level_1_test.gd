@@ -136,6 +136,8 @@ func _cross_dash_gap(player: CharacterBody2D, dashes: bool) -> bool:
 func test_dash_gap_needs_the_dash_and_missing_it_costs_one_health() -> void:
 	var runner := scene_runner(LEVEL_1)
 	var player := runner.scene().get_node("Player") as CharacterBody2D
+	var health: int = player.get("max_health")
+	player.set("health", health) # It carries over from the last test.
 	assert_bool(await _cross_dash_gap(player, false)).is_false()
-	assert_int(player.get("health")).is_equal(player.get("max_health") - 1)
+	assert_int(player.get("health")).is_equal(health - 1)
 	assert_bool(await _cross_dash_gap(player, true)).is_true()

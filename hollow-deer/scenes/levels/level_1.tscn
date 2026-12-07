@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
 [ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="10_qxy0u"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="13_trapdoor"]
+[ext_resource type="PackedScene" path="res://scenes/components/gun_drop.tscn" id="20_gun_drop"]
+[ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
 [ext_resource type="PackedScene" path="res://scenes/components/spike_pit.tscn" id="22_spikes"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
@@ -219,3 +221,9 @@ target_spawn = &"SpawnFromLevel1"
 
 [node name="HUD" parent="." unique_id=104746413 node_paths=PackedStringArray("player") instance=ExtResource("10_qxy0u")]
 player = NodePath("../Player")
+
+[node name="GunDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("20_gun_drop")]
+enemies = NodePath("../Enemies")
+
+[node name="AmmoDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
+enemies = NodePath("../Enemies")

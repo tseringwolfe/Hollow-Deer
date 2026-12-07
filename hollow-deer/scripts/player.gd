@@ -284,6 +284,9 @@ static var _carried_health: int = 0
 func _ready() -> void:
 	_melee_hit_box.configure(attack_range, attack_height)
 	%PlayerSounds.track(self)
+	%PlayerSounds.track_gun(%Gun)
+	%Gun.hold(self)
+	died.connect(%Gun.put_away)
 	if _carried_health > 0:
 		health = mini(_carried_health, max_health) #keep the HP from the last level
 	else:
@@ -321,6 +324,14 @@ func take_damage(amount: int) -> void:
 	await get_tree().create_timer(invincible_time).timeout #creates timer for invincible_time
 	animated_sprite.modulate = Color.WHITE #undo tint
 	_invincible = false
+
+#called by the gun pickup
+func give_gun() -> void:
+	%Gun.unlock()
+
+#called by ammo pickups, returns false if the gun is full (or not found yet)
+func give_ammo(amount: int) -> bool:
+	return %Gun.add_ammo(amount)
 
 #health potions add HP
 func heal(amount: int) -> void:

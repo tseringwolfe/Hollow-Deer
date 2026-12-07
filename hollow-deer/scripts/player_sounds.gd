@@ -10,6 +10,8 @@ extends Node
 @export var jump_sound: AudioStream
 @export var wall_jump_sound: AudioStream
 @export var land_sound: AudioStream
+@export var gun_sound: AudioStream
+@export var gun_empty_sound: AudioStream
 ## Jumps and landings happen constantly, so they sit under the combat sounds.
 @export var movement_volume_db: float = -10.0
 ## Landing slower than this is silent, so stepping down a tiny ledge or
@@ -35,6 +37,12 @@ func track(player: Node2D) -> void:
 	player.connect("wall_jumped", _play.bind(player, &"wall_jump_sound", movement_volume_db))
 	player.connect("landed", _on_landed.bind(player))
 	player.connect("health_changed", _on_health_changed)
+
+
+## The gun needs fired and clicked_empty.
+func track_gun(gun: Node2D) -> void:
+	gun.connect("fired", _play.bind(gun, &"gun_sound"))
+	gun.connect("clicked_empty", _play.bind(gun, &"gun_empty_sound"))
 
 
 func is_heart_beating() -> bool:

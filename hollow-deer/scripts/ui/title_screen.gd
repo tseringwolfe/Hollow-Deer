@@ -20,6 +20,7 @@ func _ready() -> void:
 
 func _on_start_pressed() -> void:
 	_start_button.disabled = true
+	Gun.forget()
 	PLAYER_SCRIPT.reset_carried_health() #new game so start with full hearts
 	var result := await SceneManager.change_scene(FIRST_LEVEL)
 	if result != OK and get_tree().current_scene == self:
