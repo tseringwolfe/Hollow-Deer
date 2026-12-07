@@ -1,16 +1,26 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://da41iueagul4u"]
 
 [ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_player.tscn" id="1_player"]
-[ext_resource type="Script" path="res://scripts/cutscenes/cutscene_panel.gd" id="2_panel"]
+[ext_resource type="Script" uid="uid://ecfkd4npdb65" path="res://scripts/cutscenes/cutscene_panel.gd" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://lvrwifj13mni" path="res://assets/cutscenes/s1.png" id="3_jv24v"]
+[ext_resource type="Texture2D" uid="uid://c0jfedv587gb0" path="res://assets/cutscenes/s2.png" id="4_i5d2a"]
+[ext_resource type="Texture2D" uid="uid://c2uh21pb7d0l8" path="res://assets/cutscenes/s3.png" id="5_10303"]
+[ext_resource type="Texture2D" uid="uid://cae2wpv2joute" path="res://assets/cutscenes/s4.png" id="6_jt040"]
+[ext_resource type="Texture2D" uid="uid://ctif1t2s78npj" path="res://assets/cutscenes/s5.png" id="7_fsv26"]
+[ext_resource type="Texture2D" uid="uid://c3iybr8x585qo" path="res://assets/cutscenes/s6.png" id="8_ax4gs"]
+[ext_resource type="Texture2D" uid="uid://b26a7xw8gtasl" path="res://assets/cutscenes/s7.png" id="9_tlad1"]
 
 [sub_resource type="Resource" id="Panel_E1"]
 script = ExtResource("2_panel")
+image = ExtResource("3_jv24v")
+caption = "A"
 duration = 4.0
 placeholder_color = Color(0.1, 0.07, 0.12, 1)
 shot_description = "E1: Medium. The Wolf collapses in the arena and the antlers fall from his grip."
 
 [sub_resource type="Resource" id="Panel_E2"]
 script = ExtResource("2_panel")
+image = ExtResource("4_i5d2a")
 duration = 4.0
 flash = true
 placeholder_color = Color(0.25, 0.22, 0.12, 1)
@@ -18,6 +28,7 @@ shot_description = "E2: Close-up. The antlers settle back onto the deer's head a
 
 [sub_resource type="Resource" id="Panel_E3"]
 script = ExtResource("2_panel")
+image = ExtResource("5_10303")
 caption = "Without his stolen power, the wolf was just a lonesome wolf again."
 duration = 6.0
 placeholder_color = Color(0.1, 0.1, 0.13, 1)
@@ -25,6 +36,7 @@ shot_description = "E3: Medium. The Wolf, shrunk to a scrawny ordinary wolf, sli
 
 [sub_resource type="Resource" id="Panel_E4"]
 script = ExtResource("2_panel")
+image = ExtResource("6_jt040")
 caption = "The antlers' light reached every corner of the dungeon."
 duration = 6.0
 placeholder_color = Color(0.22, 0.2, 0.14, 1)
@@ -32,6 +44,7 @@ shot_description = "E4: Wide. Light spreads up through the dungeon and the darkn
 
 [sub_resource type="Resource" id="Panel_E5"]
 script = ExtResource("2_panel")
+image = ExtResource("7_fsv26")
 caption = "And the forest bloomed once more."
 duration = 7.0
 placeholder_color = Color(0.14, 0.26, 0.16, 1)
@@ -39,10 +52,16 @@ shot_description = "E5: Wide. The forest clearing is restored and glowing, the d
 
 [sub_resource type="Resource" id="Panel_E6"]
 script = ExtResource("2_panel")
+image = ExtResource("8_ax4gs")
 caption = "Hollow Deer"
 duration = 4.0
 placeholder_color = Color(0.02, 0.02, 0.03, 1)
 shot_description = "E6: Title card. The Hollow Deer logo, then fade into the credits."
 
-[node name="Ending" instance=ExtResource("1_player")]
-panels = Array[ExtResource("2_panel")]([SubResource("Panel_E1"), SubResource("Panel_E2"), SubResource("Panel_E3"), SubResource("Panel_E4"), SubResource("Panel_E5"), SubResource("Panel_E6")])
+[sub_resource type="Resource" id="Resource_5aakb"]
+script = ExtResource("2_panel")
+image = ExtResource("9_tlad1")
+metadata/_custom_type_script = "uid://ecfkd4npdb65"
+
+[node name="Ending" unique_id=1271051821 instance=ExtResource("1_player")]
+panels = Array[ExtResource("2_panel")]([SubResource("Panel_E1"), SubResource("Panel_E2"), SubResource("Panel_E3"), SubResource("Panel_E4"), SubResource("Panel_E5"), SubResource("Panel_E6"), SubResource("Resource_5aakb")])
