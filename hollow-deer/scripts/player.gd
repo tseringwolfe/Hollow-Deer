@@ -38,6 +38,7 @@ const WALL_JUMP_VELOCITY_Y = -240.0
 const WALL_JUMP_LOCKOUT = 0.12
 const ATTACK_HIT_START_FRAME := 1
 const ATTACK_HIT_END_FRAME := 4
+const ATTACK_ORIGIN  := Vector2(0,-8) #add fixed aim origin
 
 #dash related exports
 @export var dash_speed: float = 300.0
@@ -51,6 +52,7 @@ const ATTACK_HIT_END_FRAME := 4
 @export_range(1.0, 100.0) var attack_height: float = 16.0
 @export_range(0.01, 2.0) var attack_active_duration: float = 0.12
 @export_range(0.01, 5.0) var attack_cooldown: float = 0.35
+@export_range(1.0, 100.0) var attack_distance: float = 12.0
 @export var attack_uses_animation: bool = false
 @export_group("")
 
@@ -58,7 +60,7 @@ var _attack_time_left := 0.0
 var _attack_cooldown_left := 0.0
 var fire1 := ATTACK_COMMAND.new()
 var _attacking := false
-var _attack_direction := Vector2.ZERO #UP or DOWN, or ZERO for a normal side slash
+var _attack_direction := Vector2.RIGHT # for mouse aimed attack
 
 @onready var _melee_hit_box := %MeleeHitBox
 
@@ -401,12 +403,6 @@ func attack() -> void:
 	_attacking = true
 	_attack_time_left = attack_active_duration
 	_attack_cooldown_left = attack_cooldown
-	#hold W to slash up, or S in the air to slash down
-	_attack_direction = Vector2.ZERO
-	if Input.is_action_pressed("look_up"):
-		_attack_direction = Vector2.UP
-	elif Input.is_action_pressed("look_down") and not is_on_floor():
-		_attack_direction = Vector2.DOWN
 	_melee_hit_box.reset_swing()
 	if attack_uses_animation:
 		animated_sprite.play("attack")
@@ -436,18 +432,12 @@ func finish_attack() -> void:
 	_attack_time_left = 0.0
 	if _attacking:
 		_attacking = false
-		_attack_direction = Vector2.ZERO
 		attack_finished.emit()
 
 
-#where the slash goes, relative to the deer
+#updated for mouse aim attacks
 func _attack_offset() -> Vector2:
-	match _attack_direction:
-		Vector2.UP:
-			return Vector2(0.0, -10.0 - attack_range * 0.5)
-		Vector2.DOWN:
-			return Vector2(0.0, -4.0 + attack_range * 0.5)
-	return Vector2(attack_range * 0.5 if animated_sprite.flip_h else attack_range * -0.5, -8.0)
+	return ATTACK_ORIGIN + (_attack_direction * attack_distance)
 
 
 func _on_melee_hit() -> void:
@@ -471,15 +461,14 @@ func _on_melee_hit() -> void:
 
 
 func _update_melee(delta: float) -> void:
+	_update_attack_aim()
+	
+	_melee_hit_box.position = _attack_offset()
+	_melee_hit_box.rotation = _attack_direction.angle()
+	
 	if Input.is_action_just_pressed("attack"):
 		fire1.execute(self)
-	var offset := _attack_offset()
-	var turned: bool = not _melee_hit_box.position.is_equal_approx(offset)
-	_melee_hit_box.position = offset
-	_melee_hit_box.rotation = _attack_direction.angle()
 	if not _attacking:
-		return
-	if turned:
 		return
 	if _melee_hit_box.check_hit(attack_damage):
 		_on_melee_hit()
@@ -511,3 +500,10 @@ func _on_sprite_frame_changed() -> void:
 func _on_sprite_animation_finished() -> void:
 	if animated_sprite.animation == &"attack":
 		finish_attack()
+
+func _update_attack_aim() -> void:
+	var mouse_local := to_local(get_global_mouse_position()) 
+	var toward_mouse := mouse_local - ATTACK_ORIGIN
+	
+	if toward_mouse.length_squared() > 1.0:
+		_attack_direction = toward_mouse.normalized()
