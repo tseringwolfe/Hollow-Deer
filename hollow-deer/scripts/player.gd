@@ -91,6 +91,8 @@ var _fall_speed := 0.0 #speed going into this frame's move; landing zeroes veloc
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		return #a dead deer stays still even if a cutscene turns physics back on
 	_attack_cooldown_left = maxf(_attack_cooldown_left - delta, 0.0)
 	_update_jump_timers(delta)
 	_update_sprite_scale(delta)
@@ -395,6 +397,16 @@ func _update_dash(delta: float) -> void:
 	if _dash_timer <= 0.0:
 		_is_dashing = false
 		dash_ended.emit()
+
+## Stops a dash in progress. Used when a cutscene takes control of the deer,
+## so a paused dash cannot resume once physics is turned back on.
+func cancel_dash() -> void:
+	if not _is_dashing:
+		return
+	_is_dashing = false
+	_dash_timer = 0.0
+	dash_ended.emit()
+
 
 #TODO: add attack animation
 
