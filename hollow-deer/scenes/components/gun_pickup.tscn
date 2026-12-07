@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/components/gun_pickup.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/guns/revolver.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/guns/glock_shoot.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(16, 16)
@@ -16,8 +16,10 @@ script = ExtResource("1_script")
 unique_name_in_owner = true
 texture_filter = 1
 position = Vector2(0, -8)
+scale = Vector2(0.6, 0.6)
 texture = ExtResource("2_tex")
-hframes = 6
+offset = Vector2(4, 3)
+hframes = 9
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -8)

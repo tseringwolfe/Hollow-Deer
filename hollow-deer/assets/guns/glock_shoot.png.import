@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cua0o3k0nlg0m"
-path="res://.godot/imported/revolver.png-9839b4037aebfff9577b9d15dfaefee7.ctex"
+uid="uid://daak3ue0jn502"
+path="res://.godot/imported/glock_shoot.png-ede67b4e35fe0c6456a071e23d777629.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/guns/revolver.png"
-dest_files=["res://.godot/imported/revolver.png-9839b4037aebfff9577b9d15dfaefee7.ctex"]
+source_file="res://assets/guns/glock_shoot.png"
+dest_files=["res://.godot/imported/glock_shoot.png-ede67b4e35fe0c6456a071e23d777629.ctex"]
 
 [params]
 

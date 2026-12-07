@@ -1,6 +1,6 @@
 class_name Gun
 extends Node2D
-## The player's revolver. Hidden and unusable until unlock(). Aims at the mouse and
+## The player's Glock. Hidden and unusable until unlock(). Aims at the mouse and
 ## fires on "shoot" (right-click) until it runs out of ammo. Enemies drop more.
 ## Once found it is kept between levels and restarts, refilled each time a
 ## level loads, until a new game starts.
@@ -11,7 +11,7 @@ signal clicked_empty
 signal ammo_changed(current: int, maximum: int)
 
 const BULLET_SCENE := preload("res://scenes/components/bullet.tscn")
-const LAST_SHOOT_FRAME := 5
+const LAST_SHOOT_FRAME := 8
 const SHOOT_ANIM_TIME := 0.2
 
 ## Whether the player has found the gun. Static, because each level has its own

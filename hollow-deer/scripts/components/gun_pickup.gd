@@ -1,6 +1,6 @@
 class_name GunPickup
 extends Area2D
-## The revolver lying in the level. Gives the player the gun when touched.
+## The Glock lying in the level. Gives the player the gun when touched.
 
 @onready var _sprite: Sprite2D = %Sprite2D
 
