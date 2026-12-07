@@ -1,6 +1,6 @@
 extends Control
 
-const FIRST_LEVEL := "res://scenes/levels/level_1.tscn"
+const FIRST_LEVEL := "res://scenes/levels/tutorial.tscn"
 
 @onready var _start_button: Button = %StartButton
 @onready var _menu: Control = %CenterContainer
