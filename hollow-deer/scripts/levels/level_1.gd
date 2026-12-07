@@ -99,6 +99,10 @@ func _on_burrow_entrance_entered(body: Node2D) -> void:
 	_reveal_burrow()
 	if _player.has_method("cancel_dash"):
 		_player.call("cancel_dash")
+	# Ends a swing in progress, or the idle/walk animations below would cut
+	# it off and leave the deer stuck mid-attack.
+	if _player.has_method("finish_attack"):
+		_player.call("finish_attack")
 	_player.set_physics_process(false)
 	_player.velocity = Vector2.ZERO
 	var normal_zoom := _camera.zoom
@@ -149,11 +153,16 @@ func _on_burrow_entrance_entered(body: Node2D) -> void:
 ## zooms in, the deer fades to black in the exit tunnel, then drops back into
 ## Level 1 onto the tile right before the trap door while the camera eases out.
 func _on_burrow_exit_entered(body: Node2D) -> void:
-	if body != _player or _burrow_exited:
+	# Only a real burrow visit can exit; the area also touches the trap-door floor.
+	if body != _player or _burrow_exited or not _in_burrow:
 		return
 	_burrow_exited = true
 	if _player.has_method("cancel_dash"):
 		_player.call("cancel_dash")
+	# Ends a swing in progress, or the idle/walk animations below would cut
+	# it off and leave the deer stuck mid-attack.
+	if _player.has_method("finish_attack"):
+		_player.call("finish_attack")
 	_player.set_physics_process(false)
 	_player.velocity = Vector2.ZERO
 	var normal_zoom := _camera.zoom
