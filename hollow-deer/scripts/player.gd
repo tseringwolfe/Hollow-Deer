@@ -95,7 +95,8 @@ func _physics_process(delta: float) -> void:
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer -= delta #reduce timer
 
-	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and (is_on_floor() or _can_air_dash):
+	#no dashing while being knocked back, so a hit can't be dashed out of
+	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and _knockback_left <= 0.0 and (is_on_floor() or _can_air_dash):
 		_start_dash()
 
 	if _is_dashing:
