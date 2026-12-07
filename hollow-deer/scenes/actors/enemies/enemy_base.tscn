@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/enemies/enemy_base.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_sounds.tscn" id="9_sounds"]
 
 [sub_resource type="Gradient" id="Gradient_body"]
 offsets = PackedFloat32Array(0, 1)
@@ -88,3 +89,6 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
 position = Vector2(10, -5)
 shape = SubResource("RectangleShape2D_attack")
+
+[node name="EnemySounds" parent="." instance=ExtResource("9_sounds")]
+unique_name_in_owner = true
