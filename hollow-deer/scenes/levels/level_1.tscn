@@ -6,10 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_base.tscn" id="4_enemy_base"]
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="5_encounter"]
 [ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_excbq"]
-[ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="10_qxy0u"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="7_tileset"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="8_bg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="10_qxy0u"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="13_trapdoor"]
 [ext_resource type="Script" uid="uid://cmdryuelvvmuo" path="res://scripts/components/lore_sign.gd" id="21_sign"]
 [ext_resource type="Script" uid="uid://bfxeatsr442lr" path="res://scripts/components/spike_strip.gd" id="22_spikes"]
@@ -432,13 +432,11 @@ collision_enabled = false
 position = Vector2(12, 576)
 script = ExtResource("24_decor")
 kind = 4
-twinkle_time = null
 
 [node name="EntranceSparkle" type="Node2D" parent="SecretBurrow/BurrowCover" unique_id=1346864031]
 position = Vector2(12, 576)
 script = ExtResource("24_decor")
 kind = 5
-twinkle_time = null
 
 [node name="BurrowCameraZones" type="Node2D" parent="SecretBurrow" unique_id=687185384]
 unique_name_in_owner = true
@@ -473,7 +471,6 @@ shape = SubResource("Burrow_zone_RightSide")
 position = Vector2(1016, 512)
 script = ExtResource("24_decor")
 kind = 3
-twinkle_time = null
 
 [node name="Signs" type="Node2D" parent="SecretBurrow" unique_id=1760711351]
 
@@ -531,34 +528,28 @@ shape = SubResource("Burrow_sign")
 position = Vector2(40, 752)
 script = ExtResource("24_decor")
 kind = 1
-twinkle_time = null
 
 [node name="Bones1" type="Node2D" parent="SecretBurrow/Decor" unique_id=800261133]
 position = Vector2(440, 752)
 script = ExtResource("24_decor")
-twinkle_time = null
 
 [node name="Bones2" type="Node2D" parent="SecretBurrow/Decor" unique_id=1801400573]
 position = Vector2(968, 512)
 script = ExtResource("24_decor")
-twinkle_time = null
 
 [node name="Skull" type="Node2D" parent="SecretBurrow/Decor" unique_id=894922132]
 position = Vector2(1064, 512)
 script = ExtResource("24_decor")
 kind = 2
-twinkle_time = null
 
 [node name="Bones3" type="Node2D" parent="SecretBurrow/Decor" unique_id=1889874929]
 position = Vector2(1040, 512)
 script = ExtResource("24_decor")
-twinkle_time = null
 
 [node name="AntlerShard2" type="Node2D" parent="SecretBurrow/Decor" unique_id=90676221]
 position = Vector2(600, 832)
 script = ExtResource("24_decor")
 kind = 1
-twinkle_time = null
 
 [node name="EntranceSeal" type="StaticBody2D" parent="SecretBurrow" unique_id=1323893811]
 unique_name_in_owner = true
@@ -588,5 +579,5 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SecretBurrow/BurrowExit" unique_id=1405566148]
 shape = SubResource("RectangleShape2D_bahl2")
 
-[node name="HUD" parent="." node_paths=PackedStringArray("player") instance=ExtResource("10_qxy0u")]
+[node name="HUD" parent="." unique_id=678892095 node_paths=PackedStringArray("player") instance=ExtResource("10_qxy0u")]
 player = NodePath("../Player")

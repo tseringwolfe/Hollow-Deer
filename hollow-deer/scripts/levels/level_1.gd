@@ -51,6 +51,11 @@ const BURROW_EXIT_LANDING := Vector2(536, 384)
 
 var _main_limits: Rect2i
 var _active_zones: Array[CameraZone] = []
+## True from the burrow entrance until the exit transition. While set, the
+## camera keeps the last burrow limits even in gaps no zone covers (like the
+## shaft under the entrance seal), so the main level never shows from inside.
+var _in_burrow := false
+var _burrow_limits: Rect2i
 var _burrow_revealed: bool = false
 var _fade: ColorRect
 var _burrow_exited: bool = false
@@ -122,6 +127,7 @@ func _on_burrow_entrance_entered(body: Node2D) -> void:
 	# 3. Behind the black: move into the maze and switch the camera over.
 	_player.global_position = BURROW_LANDING - Vector2(0, BURROW_DROP_IN_HEIGHT)
 	_player.modulate.a = 1.0
+	_in_burrow = true
 	_active_zones.erase(_under_level_zone)
 	_active_zones.append(_under_level_zone)
 	_apply_camera_limits()
@@ -173,6 +179,7 @@ func _on_burrow_exit_entered(body: Node2D) -> void:
 		sprite.play("jump")
 	_player.global_position = BURROW_EXIT_LANDING - Vector2(0, BURROW_DROP_IN_HEIGHT)
 	_player.modulate.a = 1.0
+	_in_burrow = false
 	_active_zones.clear()
 	_apply_camera_limits()
 	_camera.reset_smoothing()
@@ -205,6 +212,7 @@ func _make_fade_overlay() -> ColorRect:
 func _on_zone_entered(body: Node2D, zone: CameraZone) -> void:
 	if body != _player:
 		return
+	_in_burrow = true
 	_active_zones.erase(zone)
 	_active_zones.append(zone)
 	_apply_camera_limits()
@@ -219,7 +227,12 @@ func _on_zone_exited(body: Node2D, zone: CameraZone) -> void:
 
 
 func _apply_camera_limits() -> void:
-	var rect: Rect2i = _main_limits if _active_zones.is_empty() else _active_zones.back().limits
+	var rect: Rect2i = _main_limits
+	if not _active_zones.is_empty():
+		rect = _active_zones.back().limits
+		_burrow_limits = rect
+	elif _in_burrow:
+		rect = _burrow_limits
 	_camera.limit_left = rect.position.x
 	_camera.limit_top = rect.position.y
 	_camera.limit_right = rect.end.x
