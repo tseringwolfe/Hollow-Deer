@@ -3,7 +3,7 @@ extends Camera2D
 
 @export var look_distance: float = 80.0 #pixels the camera peeks up/down
 @export var look_delay: float = 0.4 #seconds to hold W/S before it peeks
-@export var start_zoom: float = 3.0 #made it 3x zoom so there's more to look up/down at
+@export var start_zoom: float = 4 #made it 4x zoom so there's more to look up/down at
 @export var smooth_speed: float = 4.0 #made the camera feel smooth/floaty
 
 var _hold_time: float = 0.0 #how long W/S has been held
