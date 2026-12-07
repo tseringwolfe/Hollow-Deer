@@ -81,6 +81,9 @@ func _set_barriers_active(active: bool) -> void:
 	for barrier: Node2D in barriers:
 		if not is_instance_valid(barrier):
 			continue
+		if barrier.has_method("set_raised"): # DirtWall animates itself
+			barrier.call("set_raised", active)
+			continue
 		barrier.visible = active
 		for shape: CollisionShape2D in barrier.find_children("*", "CollisionShape2D", true, false):
 			shape.set_deferred("disabled", not active)

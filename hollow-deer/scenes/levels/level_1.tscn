@@ -11,13 +11,14 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
 [ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="10_qxy0u"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="13_trapdoor"]
+[ext_resource type="PackedScene" path="res://scenes/components/gun_drop.tscn" id="20_gun_drop"]
+[ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
 [ext_resource type="Script" uid="uid://cmdryuelvvmuo" path="res://scripts/components/lore_sign.gd" id="21_sign"]
 [ext_resource type="Script" uid="uid://bfxeatsr442lr" path="res://scripts/components/spike_strip.gd" id="22_spikes"]
 [ext_resource type="Script" uid="uid://rujih8vhw0nu" path="res://scripts/components/camera_zone.gd" id="23_zone"]
 [ext_resource type="Script" uid="uid://r7spkq4e0me8" path="res://scripts/levels/burrow_decor.gd" id="24_decor"]
 [ext_resource type="PackedScene" path="res://scenes/components/spike_pit.tscn" id="25_spike_pit"]
-[ext_resource type="PackedScene" path="res://scenes/components/gun_drop.tscn" id="20_gun_drop"]
-[ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
+[ext_resource type="Script" uid="uid://cndwfqse82um2" path="res://scripts/components/dirt_wall.gd" id="90_dirt_wall"]
 [ext_resource type="PackedScene" uid="uid://bse88gr00b0gd" path="res://scenes/components/health_potion.tscn" id="26_potion"]
 
 
@@ -45,19 +46,19 @@ size = Vector2(48, 32)
 [sub_resource type="RectangleShape2D" id="Burrow_pit_8"]
 size = Vector2(32, 32)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_v6ha0"]
 size = Vector2(16, 64)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_3"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gmpev"]
 size = Vector2(16, 64)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mkypq"]
 size = Vector2(16, 64)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ndtll"]
 size = Vector2(16, 64)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_6"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7h2jl"]
 size = Vector2(16, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iwr0g"]
@@ -322,73 +323,43 @@ position = Vector2(408, 576)
 
 [node name="Barrier1Left" type="StaticBody2D" parent="Barriers" unique_id=1400654976]
 position = Vector2(168, 96)
+script = ExtResource("90_dirt_wall")
+move_time = 0.3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Barriers/Barrier1Left" unique_id=1334995880]
-shape = SubResource("RectangleShape2D_2")
-
-[node name="ColorRect" type="ColorRect" parent="Barriers/Barrier1Left" unique_id=183321845]
-offset_left = -8.0
-offset_top = -32.0
-offset_right = 8.0
-offset_bottom = 32.0
-mouse_filter = 2
-color = Color(0.55, 0.12, 0.18, 0.85)
+shape = SubResource("RectangleShape2D_v6ha0")
 
 [node name="Barrier1Right" type="StaticBody2D" parent="Barriers" unique_id=615288347]
-position = Vector2(408, 96)
+position = Vector2(392, 96)
+script = ExtResource("90_dirt_wall")
+move_time = 0.3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Barriers/Barrier1Right" unique_id=1514687024]
-shape = SubResource("RectangleShape2D_3")
-
-[node name="ColorRect" type="ColorRect" parent="Barriers/Barrier1Right" unique_id=1894512513]
-offset_left = -8.0
-offset_top = -32.0
-offset_right = 8.0
-offset_bottom = 32.0
-mouse_filter = 2
-color = Color(0.55, 0.12, 0.18, 0.85)
+shape = SubResource("RectangleShape2D_gmpev")
 
 [node name="Barrier2Left" type="StaticBody2D" parent="Barriers" unique_id=897132768]
-position = Vector2(56, 240)
+position = Vector2(72, 240)
+script = ExtResource("90_dirt_wall")
+move_time = 0.3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Barriers/Barrier2Left" unique_id=191762660]
-shape = SubResource("RectangleShape2D_4")
-
-[node name="ColorRect" type="ColorRect" parent="Barriers/Barrier2Left" unique_id=1839680096]
-offset_left = -8.0
-offset_top = -32.0
-offset_right = 8.0
-offset_bottom = 32.0
-mouse_filter = 2
-color = Color(0.55, 0.12, 0.18, 0.85)
+shape = SubResource("RectangleShape2D_mkypq")
 
 [node name="Barrier3Left" type="StaticBody2D" parent="Barriers" unique_id=2000491257]
 position = Vector2(296, 544)
+script = ExtResource("90_dirt_wall")
+move_time = 0.3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Barriers/Barrier3Left" unique_id=198720518]
-shape = SubResource("RectangleShape2D_5")
-
-[node name="ColorRect" type="ColorRect" parent="Barriers/Barrier3Left" unique_id=660815218]
-offset_left = -8.0
-offset_top = -32.0
-offset_right = 8.0
-offset_bottom = 32.0
-mouse_filter = 2
-color = Color(0.55, 0.12, 0.18, 0.85)
+shape = SubResource("RectangleShape2D_ndtll")
 
 [node name="Barrier3Right" type="StaticBody2D" parent="Barriers" unique_id=1028761229]
 position = Vector2(424, 544)
+script = ExtResource("90_dirt_wall")
+move_time = 0.3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Barriers/Barrier3Right" unique_id=1092004686]
-shape = SubResource("RectangleShape2D_6")
-
-[node name="ColorRect" type="ColorRect" parent="Barriers/Barrier3Right" unique_id=1136018472]
-offset_left = -8.0
-offset_top = -32.0
-offset_right = 8.0
-offset_bottom = 32.0
-mouse_filter = 2
-color = Color(0.55, 0.12, 0.18, 0.85)
+shape = SubResource("RectangleShape2D_7h2jl")
 
 [node name="Encounter1" parent="." unique_id=1608339725 node_paths=PackedStringArray("enemies", "barriers") instance=ExtResource("5_encounter")]
 position = Vector2(184, 96)
@@ -589,8 +560,8 @@ shape = SubResource("RectangleShape2D_bahl2")
 [node name="HUD" parent="." unique_id=678892095 node_paths=PackedStringArray("player") instance=ExtResource("10_qxy0u")]
 player = NodePath("../Player")
 
-[node name="GunDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("20_gun_drop")]
+[node name="GunDrop" parent="." unique_id=1631527958 node_paths=PackedStringArray("enemies") instance=ExtResource("20_gun_drop")]
 enemies = NodePath("../Enemies")
 
-[node name="AmmoDrop" parent="." node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
+[node name="AmmoDrop" parent="." unique_id=490171450 node_paths=PackedStringArray("enemies") instance=ExtResource("21_ammo_drop")]
 enemies = NodePath("../Enemies")
