@@ -13,6 +13,7 @@ signal dash_ended
 signal dash_available_changed(available: bool)
 
 const ATTACK_COMMAND := preload("res://scripts/commands/attack_command.gd")
+const SLASH_SCENE := preload("res://scenes/components/vfx/small_slash.tscn")
 
 const SPEED = 120.0
 const JUMP_VELOCITY = -260.0
@@ -408,10 +409,13 @@ func attack() -> void:
 		animated_sprite.play("attack")
 	else:
 		begin_attack_window()
-	
-	var flipped: bool = _attack_direction == Vector2.ZERO and not animated_sprite.flip_h
-	VFXManager.play_animation("small_slash", global_position, flipped, _attack_offset(), _attack_direction.angle())
-	
+
+	#make slash effect child of melee hit box
+	var slash := SLASH_SCENE.instantiate()
+	_melee_hit_box.add_child(slash)
+	slash.position = Vector2.ZERO
+	slash.rotation = 0.0
+
 	attack_started.emit()
 
 
@@ -443,7 +447,7 @@ func _attack_offset() -> Vector2:
 func _on_melee_hit() -> void:
 	VFXManager.hit_stop(0.05)
 	_shake_camera(2.0)
-	if _attack_direction == Vector2.DOWN:
+	if not is_on_floor() and _attack_direction.y > 0.7: #update for mouse aimed attack to be direction of cone downward
 		#bounce off the enemy, and get the air dash back
 		if _is_dashing:
 			_is_dashing = false
@@ -455,17 +459,17 @@ func _on_melee_hit() -> void:
 		if not _can_air_dash:
 			_can_air_dash = true
 			dash_available_changed.emit(true)
-	elif _attack_direction == Vector2.ZERO and not _is_dashing:
-		_recoil_direction = -1.0 if animated_sprite.flip_h else 1.0
+	elif absf(_attack_direction.x) > 0.7 and not _is_dashing:
+		_recoil_direction = -signf(_attack_direction.x)
 		_recoil_left = RECOIL_TIME
 
 
 func _update_melee(delta: float) -> void:
 	_update_attack_aim()
-	
+
 	_melee_hit_box.position = _attack_offset()
 	_melee_hit_box.rotation = _attack_direction.angle()
-	
+
 	if Input.is_action_just_pressed("attack"):
 		fire1.execute(self)
 	if not _attacking:
@@ -502,8 +506,13 @@ func _on_sprite_animation_finished() -> void:
 		finish_attack()
 
 func _update_attack_aim() -> void:
-	var mouse_local := to_local(get_global_mouse_position()) 
+	var mouse_local := to_local(_attack_mouse_position())
 	var toward_mouse := mouse_local - ATTACK_ORIGIN
-	
+
 	if toward_mouse.length_squared() > 1.0:
 		_attack_direction = toward_mouse.normalized()
+
+
+# Kept separate so headless tests can supply a cursor without an OS window.
+func _attack_mouse_position() -> Vector2:
+	return get_global_mouse_position()

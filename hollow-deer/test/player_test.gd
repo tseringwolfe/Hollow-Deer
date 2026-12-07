@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const MouseAim := preload("res://test/support/mouse_aim.gd")
+
 func test_player_scene_loads() -> void:
 	var runner := scene_runner("res://scenes/player.tscn")
 	assert_object(runner.scene()).is_not_null()
@@ -12,7 +14,7 @@ func _wait_physics_frames(count: int) -> void:
 
 
 func test_move_right() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := runner.scene().get_node("Player") as CharacterBody2D
 	await _wait_physics_frames(3)
 
@@ -26,7 +28,7 @@ func test_move_right() -> void:
 
 
 func test_move_left() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := runner.scene().get_node("Player") as CharacterBody2D
 	await _wait_physics_frames(3)
 
@@ -40,7 +42,7 @@ func test_move_left() -> void:
 
 
 func test_releasing_movement_stops_player() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := runner.scene().get_node("Player") as CharacterBody2D
 	await _wait_physics_frames(3)
 
@@ -57,7 +59,7 @@ func test_releasing_movement_stops_player() -> void:
 
 
 func test_jump_from_floor() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := runner.scene().get_node("Player") as CharacterBody2D
 	await _wait_physics_frames(3)
 
@@ -74,7 +76,7 @@ func test_jump_from_floor() -> void:
 
 
 func test_cannot_jump_again_in_midair() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := runner.scene().get_node("Player") as CharacterBody2D
 	await _wait_physics_frames(3)
 
@@ -98,7 +100,7 @@ func test_cannot_jump_again_in_midair() -> void:
 
 
 func test_player_lands_after_jumping() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := runner.scene().get_node("Player") as CharacterBody2D
 	await _wait_physics_frames(3)
 
@@ -126,7 +128,7 @@ func _place_player_against_wall(runner: GdUnitSceneRunner) -> CharacterBody2D:
 
 
 func test_wall_cling_briefly_stops_falling() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := await _place_player_against_wall(runner)
 
 	assert_bool(player.is_on_wall_only()).is_true()
@@ -139,7 +141,7 @@ func test_wall_cling_briefly_stops_falling() -> void:
 
 
 func test_wall_cling_transitions_to_slide() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := await _place_player_against_wall(runner)
 
 	assert_bool(player.is_on_wall_only()).is_true()
@@ -178,7 +180,7 @@ func test_wall_cling_transitions_to_slide() -> void:
 
 
 func test_wall_jump_pushes_up_and_away() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player := await _place_player_against_wall(runner)
 
 	assert_bool(player.is_on_wall_only()).is_true()
@@ -210,9 +212,10 @@ func _melee_target(parent: Node, origin: Vector2, wolf: bool = false) -> Charact
 
 
 func test_melee_geometry_single_target_and_cooldown() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player = runner.scene().get_node("Player")
 	await _wait_physics_frames(3)
+	MouseAim.aim(player, Vector2.RIGHT)
 	var front := _melee_target(runner.scene(), player.global_position + Vector2(16, 0))
 	var second := _melee_target(runner.scene(), player.global_position + Vector2(22, 0))
 	var behind := _melee_target(runner.scene(), player.global_position + Vector2(-16, 0))
@@ -232,22 +235,23 @@ func test_melee_geometry_single_target_and_cooldown() -> void:
 	await _wait_physics_frames(2)
 	assert_int(front._health + second._health).is_equal(5)
 	await _wait_physics_frames(20)
-	player.get_node("AnimatedSprite2D").flip_h = false
+	MouseAim.aim(player, Vector2.LEFT)
 	player.attack()
 	await _wait_physics_frames(10)
 	assert_int(behind._health).is_equal(2)
 	assert_int(front._health + second._health).is_equal(5)
 	await _wait_physics_frames(20)
-	player.get_node("AnimatedSprite2D").flip_h = true
+	MouseAim.aim(player, Vector2.RIGHT)
 	player.attack()
 	await _wait_physics_frames(10)
 	assert_int(front._health + second._health).is_equal(4)
 
 
 func test_melee_wolf_and_death_cancel() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player = runner.scene().get_node("Player")
 	await _wait_physics_frames(3)
+	MouseAim.aim(player, Vector2.RIGHT)
 	var wolf := _melee_target(runner.scene(), player.global_position + Vector2(24, 0), true) as WolfBoss
 	wolf._target = player
 	wolf._state = WolfBoss.State.RECOVER
@@ -265,14 +269,16 @@ func test_melee_wolf_and_death_cancel() -> void:
 
 
 func test_melee_tracks_turning_and_targets_entering_active_window() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player = runner.scene().get_node("Player")
 	await _wait_physics_frames(3)
 	var target := _melee_target(runner.scene(), player.global_position + Vector2(-50, 0))
 	await _wait_physics_frames(2)
+	MouseAim.aim(player, Vector2.RIGHT)
 	player.attack()
 	await _wait_physics_frames(2)
 	target.global_position = player.global_position + Vector2(-16, 0)
+	MouseAim.aim(player, Vector2.LEFT)
 	runner.simulate_action_press("move_left")
 	await _wait_physics_frames(3)
 	runner.simulate_action_release("move_left")
@@ -281,7 +287,7 @@ func test_melee_tracks_turning_and_targets_entering_active_window() -> void:
 
 
 func test_melee_preserves_jump_and_dash() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var previous_scene := get_tree().current_scene
 	get_tree().current_scene = runner.scene() # Dash VFX attach to the current scene.
 	var player = runner.scene().get_node("Player")
@@ -303,9 +309,10 @@ func test_melee_preserves_jump_and_dash() -> void:
 
 
 func test_animation_controls_window_and_recovery() -> void:
-	var runner := scene_runner("res://scenes/test_level.tscn")
+	var runner := scene_runner(auto_free(MouseAim.prepare(load("res://scenes/test_level.tscn").instantiate())))
 	var player = runner.scene().get_node("Player")
 	await _wait_physics_frames(3)
+	MouseAim.aim(player, Vector2.RIGHT)
 	player.attack_uses_animation = true
 	# Freeze the sprite so only the manual window calls drive the swing.
 	player.get_node("AnimatedSprite2D").speed_scale = 0.0
