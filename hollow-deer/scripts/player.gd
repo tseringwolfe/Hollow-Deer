@@ -33,6 +33,8 @@ const WALL_SLIDE_MAX_SPEED = 220.0
 const WALL_JUMP_PUSH_X = 160.0
 const WALL_JUMP_VELOCITY_Y = -240.0
 const WALL_JUMP_LOCKOUT = 0.12
+const ATTACK_HIT_START_FRAME := 1
+const ATTACK_HIT_END_FRAME := 4
 
 #dash related exports
 @export var dash_speed: float = 300.0
@@ -157,14 +159,15 @@ func _physics_process(delta: float) -> void:
 	# An animation-controlled attack owns the sprite until finish_attack().
 	if not (_attacking and attack_uses_animation):
 		# play animations
-		if is_on_floor():
+		if clinging and velocity.y >= 0.0:
+			animated_sprite.play("cling")
+			animated_sprite.flip_h = get_wall_normal().x < 0.0
+		elif is_on_floor():
 			if direction == 0:
 				animated_sprite.play("idle")
 			else:
 				animated_sprite.play("walk")
 		else:
-			# TODO: add dash animation
-			# TODO: swap to a wall_slide animation when it exists.
 			animated_sprite.play("jump")
 
 	# During the lockout, preserve the wall-jump push instead of taking input.
@@ -293,6 +296,9 @@ func _ready() -> void:
 	else:
 		health = max_health #new game or just died so start full
 	health_changed.emit(health, max_health)#show HP when level starts
+	
+	animated_sprite.frame_changed.connect(_on_sprite_frame_changed)
+	animated_sprite.animation_finished.connect(_on_sprite_animation_finished)
 
 #title screen calls so old HP isn't carried in from old game
 static func reset_carried_health() -> void:
@@ -373,7 +379,9 @@ func attack() -> void:
 	elif Input.is_action_pressed("look_down") and not is_on_floor():
 		_attack_direction = Vector2.DOWN
 	_melee_hit_box.reset_swing()
-	if not attack_uses_animation:
+	if attack_uses_animation:
+		animated_sprite.play("attack")
+	else:
 		begin_attack_window()
 	
 	var flipped: bool = _attack_direction == Vector2.ZERO and not animated_sprite.flip_h
@@ -462,3 +470,15 @@ func _update_floor_state() -> void:
 		if _fall_speed > 100.0:
 			_squash(Vector2(1.3, 0.7))
 	was_on_floor = on_floor
+
+func _on_sprite_frame_changed() -> void:
+	if not _attacking or animated_sprite.animation != &"attack":
+		return
+	if animated_sprite.frame == ATTACK_HIT_START_FRAME:
+		begin_attack_window()
+	elif animated_sprite.frame == ATTACK_HIT_END_FRAME:
+		end_attack_window()
+
+func _on_sprite_animation_finished() -> void:
+	if animated_sprite.animation == &"attack":
+		finish_attack()
