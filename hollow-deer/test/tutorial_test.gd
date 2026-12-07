@@ -191,13 +191,13 @@ func test_move_jump_and_climb_prompts_finish_only_once_done() -> void:
 
 func test_bounce_prompt_needs_a_down_slash() -> void:
 	var zone := _level.get_node("Zones/BounceZone") as TutorialZone
+	var crystal := _level.get_node("BounceCrystals/Crystal2") as BounceCrystal
 	for down: bool in [false, true]:
-		# Beside the first crystal, then above it.
-		await _place(Vector2(1384.0, 160.0) if down else Vector2(1366.0, 182.0))
+		# Beside the middle crystal, then above it.
+		await _place(crystal.global_position + (Vector2(0.0, -22.0) if down else Vector2(-18.0, 0.0)))
 		get_tree().paused = false # The demo opens on the way in.
 		_level.set("_zone", zone)
 		var hits := [0]
-		var crystal := _level.get_node("BounceCrystals/Crystal1") as BounceCrystal
 		crystal.struck.connect(func() -> void: hits[0] += 1)
 		MouseAim.aim(_player, Vector2.DOWN if down else Vector2.RIGHT)
 		_player.call("attack")
