@@ -1,5 +1,8 @@
 [gd_scene format=4 uid="uid://c5b1oty6gkf21"]
 
+[ext_resource type="Texture2D" uid="uid://q73kpirkivah" path="res://assets/PixelFantasy_Caves_1.0/background2.png" id="3_l8ohl"]
+[ext_resource type="Texture2D" uid="uid://c0v0ijlyi1ugg" path="res://assets/PixelFantasy_Caves_1.0/background3.png" id="4_wr5d5"]
+[ext_resource type="Texture2D" uid="uid://bv5b38p1ykahm" path="res://assets/PixelFantasy_Caves_1.0/background4b.png" id="5_q462l"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="bg"]
 [ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="camera"]
 [ext_resource type="PackedScene" path="res://scenes/components/bounce_crystal.tscn" id="crystal"]
@@ -7,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/encounter_trigger.tscn" id="encounter"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="exit"]
 [ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="hud"]
-[ext_resource type="PackedScene" path="res://scenes/components/spike_pit.tscn" id="pit"]
+[ext_resource type="PackedScene" uid="uid://oi40st5qutbr" path="res://scenes/components/spike_pit.tscn" id="pit"]
 [ext_resource type="PackedScene" uid="uid://c4jbvfckfkh7a" path="res://scenes/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/tutorial_prompt.tscn" id="prompt"]
 [ext_resource type="Script" uid="uid://chbqylxom0whk" path="res://scripts/levels/tutorial.gd" id="script"]
@@ -21,14 +24,39 @@ size = Vector2(16, 128)
 [node name="Tutorial" type="Node2D" unique_id=695392729]
 script = ExtResource("script")
 
-[node name="Background" type="Parallax2D" parent="." unique_id=1640379281]
+[node name="Background" type="Node2D" parent="." unique_id=918634488]
 z_index = -10
-scroll_scale = Vector2(0.25, 0.25)
-repeat_size = Vector2(960, 0)
-repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Background" unique_id=670017752]
+[node name="Parallax2D" type="Parallax2D" parent="Background" unique_id=1060077768]
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D" unique_id=1030780537]
 texture = ExtResource("bg")
+centered = false
+
+[node name="Parallax2D2" type="Parallax2D" parent="Background" unique_id=1718150655]
+scroll_scale = Vector2(0.01, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D2" unique_id=449138199]
+texture = ExtResource("3_l8ohl")
+centered = false
+
+[node name="Parallax2D3" type="Parallax2D" parent="Background" unique_id=351177249]
+scroll_scale = Vector2(0.02, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D3" unique_id=742318775]
+texture = ExtResource("4_wr5d5")
+centered = false
+
+[node name="Parallax2D4" type="Parallax2D" parent="Background" unique_id=1808494094]
+scroll_scale = Vector2(0.03, 0)
+repeat_size = Vector2(960, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Parallax2D4" unique_id=389499738]
+texture = ExtResource("5_q462l")
 centered = false
 
 [node name="Tiles" type="TileMapLayer" parent="." unique_id=1183040917]
