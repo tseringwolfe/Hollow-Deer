@@ -4,7 +4,11 @@ extends CharacterBody2D
 ## and Dead from any state.
 ## Subclasses change how the enemy moves by overriding _move_in_direction().
 
+## An attack's windup began.
+signal attack_started
 signal attack_landed(target: Node2D, damage: int)
+## Took a hit and survived it.
+signal hurt
 signal died
 
 enum State { IDLE, CHASE, ATTACK, HURT, DEAD }
@@ -60,6 +64,7 @@ var _lost_time: float = -1.0
 @onready var _sprite: AnimatedSprite2D = %AnimatedSprite2D
 @onready var _detection_area: Area2D = %DetectionArea
 @onready var _attack_area: Area2D = %AttackArea
+@onready var _sounds: EnemySounds = %EnemySounds
 
 
 func _ready() -> void:
@@ -67,6 +72,7 @@ func _ready() -> void:
 	_spawn_x = global_position.x
 	_detection_area.body_entered.connect(_on_detection_area_body_entered)
 	_detection_area.body_exited.connect(_on_detection_area_body_exited)
+	_sounds.track(self)
 	_change_state(State.IDLE)
 
 
@@ -123,6 +129,7 @@ func _change_state(new_state: State) -> void:
 			_has_struck = false
 			_play("attack")
 			_sprite.modulate = windup_tint
+			attack_started.emit()
 		State.HURT:
 			_play("hurt")
 			# Knocked away from the player, or backwards if there is no player.
@@ -130,6 +137,7 @@ func _change_state(new_state: State) -> void:
 			if away == 0.0:
 				away = -_facing()
 			velocity.x = away * knockback_speed
+			hurt.emit()
 		State.DEAD:
 			_play("death")
 			VFXManager.play_particle("death_explosion", global_position, Vector2(0,-3))

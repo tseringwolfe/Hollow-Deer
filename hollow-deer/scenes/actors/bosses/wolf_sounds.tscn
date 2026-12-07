@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/bosses/wolf_sounds.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/wolf_fight.ogg" id="music"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_roar.ogg" id="roar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_hurt.ogg" id="hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_hurt_2.ogg" id="hurt_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_howl.ogg" id="howl"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_death.ogg" id="death"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_swipe_windup.ogg" id="swipe_w"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_swipe.ogg" id="swipe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_thrust_windup.ogg" id="thrust_w"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_thrust.ogg" id="thrust"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_magic_bolt_windup.ogg" id="magic_bolt_w"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_magic_bolt.ogg" id="magic_bolt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_antler_spikes_windup.ogg" id="antler_spikes_w"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wolf_antler_spikes.ogg" id="antler_spikes"]
+
+[sub_resource type="AudioStreamRandomizer" id="hurt_random"]
+playback_mode = 1
+streams_count = 2
+stream_0/stream = ExtResource("hurt")
+stream_1/stream = ExtResource("hurt_2")
+
+[node name="WolfSounds" type="Node"]
+script = ExtResource("1_script")
+fight_music = ExtResource("music")
+howl_sound = ExtResource("howl")
+roar_sound = ExtResource("roar")
+hurt_sound = SubResource("hurt_random")
+death_sound = ExtResource("death")
+windup_sounds = Dictionary[StringName, AudioStream]({
+&"swipe": ExtResource("swipe_w"),
+&"thrust": ExtResource("thrust_w"),
+&"magic_bolt": ExtResource("magic_bolt_w"),
+&"antler_spikes": ExtResource("antler_spikes_w")
+})
+attack_sounds = Dictionary[StringName, AudioStream]({
+&"swipe": ExtResource("swipe"),
+&"thrust": ExtResource("thrust"),
+&"magic_bolt": ExtResource("magic_bolt"),
+&"antler_spikes": ExtResource("antler_spikes")
+})

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/bosses/wolf.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/actors/bosses/wolf_sounds.tscn" id="9_sounds"]
 
 [sub_resource type="Gradient" id="Gradient_body"]
 offsets = PackedFloat32Array(0, 1)
@@ -121,3 +122,6 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeArea"]
 position = Vector2(20, -12)
 shape = SubResource("RectangleShape2D_melee")
+
+[node name="WolfSounds" parent="." instance=ExtResource("9_sounds")]
+unique_name_in_owner = true
