@@ -152,7 +152,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_mmdxh")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"death",
 "speed": 8.0
 }, {
@@ -303,7 +303,7 @@ script = ExtResource("1_script")
 unique_name_in_owner = true
 position = Vector2(0, -18)
 sprite_frames = SubResource("SpriteFrames_t0vbs")
-animation = &"cast"
+animation = &"death"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=347915064]
 position = Vector2(0, -15.5)
