@@ -137,7 +137,9 @@ func _physics_process(delta: float) -> void:
 		elif _wall_coyote_left > 0.0:
 			velocity.x = _last_wall_normal.x * WALL_JUMP_PUSH_X
 			_begin_jump(WALL_JUMP_VELOCITY_Y)
-			_wall_jump_lockout = WALL_JUMP_LOCKOUT
+			#if knocked back, keep this wall-jump push instead, but still no steering until the knockback time is up
+			_wall_jump_lockout = maxf(WALL_JUMP_LOCKOUT, _knockback_left)
+			_knockback_left = 0.0
 			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
 			wall_jumped.emit()
 
