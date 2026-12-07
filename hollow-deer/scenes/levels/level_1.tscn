@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/spike_pit.tscn" id="25_spike_pit"]
 [ext_resource type="PackedScene" path="res://scenes/components/gun_drop.tscn" id="20_gun_drop"]
 [ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
+[ext_resource type="PackedScene" uid="uid://bse88gr00b0gd" path="res://scenes/components/health_potion.tscn" id="26_potion"]
 
 
 [sub_resource type="RectangleShape2D" id="Burrow_pit_1"]
@@ -408,8 +409,13 @@ barriers = [NodePath("../Barriers/Barrier3Left"), NodePath("../Barriers/Barrier3
 [node name="PlagueRatSpawn" type="Marker2D" parent="." unique_id=284807394]
 position = Vector2(504, 592)
 
-[node name="HealthPotionSpot" type="Marker2D" parent="." unique_id=932069863]
-position = Vector2(456, 592)
+[node name="HealthPotions" type="Node2D" parent="."]
+
+[node name="AfterEncounter2" parent="HealthPotions" instance=ExtResource("26_potion")]
+position = Vector2(392, 322)
+
+[node name="AfterEncounter3" parent="HealthPotions" instance=ExtResource("26_potion")]
+position = Vector2(456, 578)
 
 [node name="ExitToLevel2" parent="." unique_id=1265832857 instance=ExtResource("13_trapdoor")]
 position = Vector2(512, 368)
@@ -469,6 +475,9 @@ shape = SubResource("Burrow_zone_RightSide")
 position = Vector2(1016, 512)
 script = ExtResource("24_decor")
 kind = 3
+
+[node name="ShrinePotion" parent="SecretBurrow/Rewards" instance=ExtResource("26_potion")]
+position = Vector2(1016, 498)
 
 [node name="Signs" type="Node2D" parent="SecretBurrow" unique_id=1760711351]
 
