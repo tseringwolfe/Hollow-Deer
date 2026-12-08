@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/cutscenes/cutscene_player.tscn" id="1_player"]
 [ext_resource type="Script" uid="uid://ecfkd4npdb65" path="res://scripts/cutscenes/cutscene_panel.gd" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://dlhkx82bxkcr4" path="res://assets/hollow_deer_logo.png" id="3_logo"]
 
 [sub_resource type="Resource" id="Panel_E3"]
 script = ExtResource("2_panel")
@@ -26,6 +27,10 @@ script = ExtResource("2_panel")
 duration = 4.0
 placeholder_color = Color(0.09019608, 0.09803922, 0.12156863, 1)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_logo"]
+atlas = ExtResource("3_logo")
+region = Rect2(175, 255, 820, 288)
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_up3ky"]
 
 [node name="Ending" unique_id=1271051821 instance=ExtResource("1_player")]
@@ -45,23 +50,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TitleLabels" type="VBoxContainer" parent="Placeholder/EndingTitle" index="0" unique_id=1428127507]
+[node name="TitleLogo" type="TextureRect" parent="Placeholder/EndingTitle" index="0" unique_id=421626690]
+texture_filter = 1
+custom_minimum_size = Vector2(560, 198)
 layout_mode = 2
-theme_override_constants/separation = -45
-
-[node name="HollowLabel" type="Label" parent="Placeholder/EndingTitle/TitleLabels" index="0" unique_id=362427753]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-theme_override_font_sizes/font_size = 64
-text = "Hollow"
-horizontal_alignment = 1
-
-[node name="DeerLabel" type="Label" parent="Placeholder/EndingTitle/TitleLabels" index="1" unique_id=1712738421]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7882353, 0.21176471, 0.21176471, 1)
-theme_override_font_sizes/font_size = 72
-text = "DEER"
-horizontal_alignment = 1
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("AtlasTexture_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="CaptionBox" parent="." index="3"]
 anchors_preset = 15
