@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" uid="uid://sgoyrfdwnah2" path="res://scripts/ui/title_screen.gd" id="1_eb34j"]
 [ext_resource type="PackedScene" uid="uid://b80hfo8f2s0mp" path="res://scenes/ui/credits_panel.tscn" id="2_credits"]
+[ext_resource type="Texture2D" path="res://assets/hollow_deer_logo.png" id="3_logo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_logo"]
+atlas = ExtResource("3_logo")
+region = Rect2(175, 255, 820, 288)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aue8r"]
 bg_color = Color(0.19255564, 0.1925557, 0.19255558, 1)
@@ -49,23 +54,15 @@ grow_vertical = 2
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="TitleLabels" type="VBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=782507807]
+[node name="TitleLogo" type="TextureRect" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(560, 198)
+texture_filter = 1
 layout_mode = 2
-theme_override_constants/separation = -45
-
-[node name="HollowLabel" type="Label" parent="CenterContainer/VBoxContainer/TitleLabels" unique_id=1521156558]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-theme_override_font_sizes/font_size = 64
-text = "Hollow"
-horizontal_alignment = 1
-
-[node name="DeerLabel" type="Label" parent="CenterContainer/VBoxContainer/TitleLabels" unique_id=1540612079]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7882353, 0.21176471, 0.21176471, 1)
-theme_override_font_sizes/font_size = 72
-text = "DEER"
-horizontal_alignment = 1
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("AtlasTexture_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Spacer" type="Control" parent="CenterContainer/VBoxContainer" unique_id=1272440642]
 custom_minimum_size = Vector2(0, 15)
