@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://sgoyrfdwnah2" path="res://scripts/ui/title_screen.gd" id="1_eb34j"]
 [ext_resource type="PackedScene" uid="uid://b80hfo8f2s0mp" path="res://scenes/ui/credits_panel.tscn" id="2_credits"]
-[ext_resource type="Texture2D" path="res://assets/hollow_deer_logo.png" id="3_logo"]
+[ext_resource type="Texture2D" uid="uid://dlhkx82bxkcr4" path="res://assets/hollow_deer_logo.png" id="3_logo"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_logo"]
 atlas = ExtResource("3_logo")
@@ -54,9 +54,9 @@ grow_vertical = 2
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="TitleLogo" type="TextureRect" parent="CenterContainer/VBoxContainer"]
-custom_minimum_size = Vector2(560, 198)
+[node name="TitleLogo" type="TextureRect" parent="CenterContainer/VBoxContainer" unique_id=295463910]
 texture_filter = 1
+custom_minimum_size = Vector2(560, 198)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
