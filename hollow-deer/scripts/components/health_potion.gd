@@ -1,5 +1,7 @@
 extends Area2D
 
+const PICKUP_SOUND := preload("res://assets/audio/sfx/potion_pickup.wav") #plays when the potion is used
+
 @export_range(1, 5) var heal_amount: int = 1 #HP the potion gives back, can only be 1 to 5
 
 func _ready() -> void:
@@ -13,4 +15,5 @@ func _on_body_entered(body: Node2D) -> void:
 	if body.health >= body.max_health: #leave the potion for later
 		return
 	body.heal(heal_amount)
+	AudioManager.play_sfx(PICKUP_SOUND, global_position) #play the sound (keeps playing after the potion is gone)
 	queue_free() #remove the potion so it can only be used once

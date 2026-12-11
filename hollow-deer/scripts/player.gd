@@ -13,6 +13,7 @@ signal dash_ended
 signal dash_available_changed(available: bool)
 
 const ATTACK_COMMAND := preload("res://scripts/commands/attack_command.gd")
+const SLASH_SCENE := preload("res://scenes/components/vfx/small_slash.tscn")
 
 const SPEED = 120.0
 const JUMP_VELOCITY = -260.0
@@ -25,6 +26,9 @@ const JUMP_BUFFER_TIME = 0.12 #jumping this early before landing still counts
 const POGO_VELOCITY = -240.0 #bounce from hitting an enemy with a down slash
 const RECOIL_SPEED = 80.0 #pushed back by hitting an enemy with a side slash
 const RECOIL_TIME = 0.06
+const KNOCKBACK_SPEED = 160.0 #how hard an enemy hit pushes the deer away
+const KNOCKBACK_UP = -120.0 #small hop so the hit is easy to see
+const KNOCKBACK_TIME = 0.2 #seconds you can't steer after a hit (shorter than the 0.5 s i-frames)
 const SPRITE_Y = -8.0
 const AFTERIMAGE_INTERVAL = 0.03
 const TIME_BEFORE_SLIDING = 0.25
@@ -33,6 +37,9 @@ const WALL_SLIDE_MAX_SPEED = 220.0
 const WALL_JUMP_PUSH_X = 160.0
 const WALL_JUMP_VELOCITY_Y = -240.0
 const WALL_JUMP_LOCKOUT = 0.12
+const ATTACK_HIT_START_FRAME := 1
+const ATTACK_HIT_END_FRAME := 4
+const ATTACK_ORIGIN  := Vector2(0,-8) #add fixed aim origin
 
 #dash related exports
 @export var dash_speed: float = 300.0
@@ -46,6 +53,7 @@ const WALL_JUMP_LOCKOUT = 0.12
 @export_range(1.0, 100.0) var attack_height: float = 16.0
 @export_range(0.01, 2.0) var attack_active_duration: float = 0.12
 @export_range(0.01, 5.0) var attack_cooldown: float = 0.35
+@export_range(1.0, 100.0) var attack_distance: float = 12.0
 @export var attack_uses_animation: bool = false
 @export_group("")
 
@@ -53,7 +61,7 @@ var _attack_time_left := 0.0
 var _attack_cooldown_left := 0.0
 var fire1 := ATTACK_COMMAND.new()
 var _attacking := false
-var _attack_direction := Vector2.ZERO #UP or DOWN, or ZERO for a normal side slash
+var _attack_direction := Vector2.RIGHT # for mouse aimed attack
 
 @onready var _melee_hit_box := %MeleeHitBox
 
@@ -75,11 +83,16 @@ var _last_wall_normal := Vector2.ZERO
 var _can_cut_jump := false
 var _recoil_left := 0.0
 var _recoil_direction := 0.0
+var _knockback_left := 0.0 #time left being pushed after a hit
+var _knockback_direction := 0.0 #-1 = pushed left, 1 = pushed right
+var _hit_stun_left := 0.0 #time left with no steering/dashing after a hit (a wall jump can't end this early)
 var _afterimage_left := 0.0
 var _fall_speed := 0.0 #speed going into this frame's move; landing zeroes velocity.y
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		return #a dead deer stays still even if a cutscene turns physics back on
 	_attack_cooldown_left = maxf(_attack_cooldown_left - delta, 0.0)
 	_update_jump_timers(delta)
 	_update_sprite_scale(delta)
@@ -90,7 +103,8 @@ func _physics_process(delta: float) -> void:
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer -= delta #reduce timer
 
-	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and (is_on_floor() or _can_air_dash):
+	#no dashing right after a hit, so a hit can't be dashed out of
+	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and _hit_stun_left <= 0.0 and (is_on_floor() or _can_air_dash):
 		_start_dash()
 
 	if _is_dashing:
@@ -132,6 +146,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = _last_wall_normal.x * WALL_JUMP_PUSH_X
 			_begin_jump(WALL_JUMP_VELOCITY_Y)
 			_wall_jump_lockout = WALL_JUMP_LOCKOUT
+			_knockback_left = 0.0 #wall jump replaces the knockback push (steering stays locked by _hit_stun_left)
 			VFXManager.play_particle("wall_dust", global_position, Vector2.ZERO)
 			wall_jumped.emit()
 
@@ -157,18 +172,26 @@ func _physics_process(delta: float) -> void:
 	# An animation-controlled attack owns the sprite until finish_attack().
 	if not (_attacking and attack_uses_animation):
 		# play animations
-		if is_on_floor():
+		if clinging and velocity.y >= 0.0:
+			animated_sprite.play("cling")
+			animated_sprite.flip_h = get_wall_normal().x < 0.0
+		elif is_on_floor():
 			if direction == 0:
 				animated_sprite.play("idle")
 			else:
 				animated_sprite.play("walk")
 		else:
-			# TODO: add dash animation
-			# TODO: swap to a wall_slide animation when it exists.
 			animated_sprite.play("jump")
 
 	# During the lockout, preserve the wall-jump push instead of taking input.
-	if _recoil_left > 0.0:
+	if _hit_stun_left > 0.0: #just got hit: can't steer, and attack recoil can't move us
+		_hit_stun_left -= delta
+		_recoil_left = 0.0
+		if _knockback_left > 0.0: #still being pushed away from the enemy
+			_knockback_left -= delta
+			velocity.x = _knockback_direction * KNOCKBACK_SPEED
+		#otherwise we wall-jumped out of the hit, so keep that wall-jump push
+	elif _recoil_left > 0.0:
 		_recoil_left -= delta
 		velocity.x = _recoil_direction * RECOIL_SPEED
 	elif _wall_jump_lockout <= 0.0:
@@ -286,11 +309,18 @@ static var _carried_health: int = 0
 func _ready() -> void:
 	_melee_hit_box.configure(attack_range, attack_height)
 	%PlayerSounds.track(self)
+	%LowHealthGlow.track(%PlayerSounds)
+	%PlayerSounds.track_gun(%Gun)
+	%Gun.hold(self)
+	died.connect(%Gun.put_away)
 	if _carried_health > 0:
 		health = mini(_carried_health, max_health) #keep the HP from the last level
 	else:
 		health = max_health #new game or just died so start full
 	health_changed.emit(health, max_health)#show HP when level starts
+	
+	animated_sprite.frame_changed.connect(_on_sprite_frame_changed)
+	animated_sprite.animation_finished.connect(_on_sprite_animation_finished)
 
 #title screen calls so old HP isn't carried in from old game
 static func reset_carried_health() -> void:
@@ -324,6 +354,28 @@ func take_damage(amount: int) -> void:
 	animated_sprite.modulate = Color.WHITE #undo tint
 	_invincible = false
 
+#called by enemies after their hit lands, pushes the deer away from the enemy
+func knockback_from(source_position: Vector2) -> void:
+	if _dead:
+		return
+	_knockback_direction = signf(global_position.x - source_position.x) #away from the enemy
+	if _knockback_direction == 0.0: #enemy exactly on top of us, push backwards
+		_knockback_direction = -1.0 if animated_sprite.flip_h else 1.0
+	_knockback_left = KNOCKBACK_TIME
+	_hit_stun_left = KNOCKBACK_TIME
+	velocity.y = KNOCKBACK_UP
+	if _is_dashing: #a hit stops the dash
+		_is_dashing = false
+		dash_ended.emit()
+
+#called by the gun pickup
+func give_gun() -> void:
+	%Gun.unlock()
+
+#called by ammo pickups, returns false if the gun is full (or not found yet)
+func give_ammo(amount: int) -> bool:
+	return %Gun.add_ammo(amount)
+
 #health potions add HP
 func heal(amount: int) -> void:
 	if _dead:
@@ -348,6 +400,16 @@ func _update_dash(delta: float) -> void:
 		_is_dashing = false
 		dash_ended.emit()
 
+## Stops a dash in progress. Used when a cutscene takes control of the deer,
+## so a paused dash cannot resume once physics is turned back on.
+func cancel_dash() -> void:
+	if not _is_dashing:
+		return
+	_is_dashing = false
+	_dash_timer = 0.0
+	dash_ended.emit()
+
+
 #TODO: add attack animation
 
 func attack() -> void:
@@ -356,19 +418,18 @@ func attack() -> void:
 	_attacking = true
 	_attack_time_left = attack_active_duration
 	_attack_cooldown_left = attack_cooldown
-	#hold W to slash up, or S in the air to slash down
-	_attack_direction = Vector2.ZERO
-	if Input.is_action_pressed("look_up"):
-		_attack_direction = Vector2.UP
-	elif Input.is_action_pressed("look_down") and not is_on_floor():
-		_attack_direction = Vector2.DOWN
 	_melee_hit_box.reset_swing()
-	if not attack_uses_animation:
+	if attack_uses_animation:
+		animated_sprite.play("attack")
+	else:
 		begin_attack_window()
-	
-	var flipped: bool = _attack_direction == Vector2.ZERO and not animated_sprite.flip_h
-	VFXManager.play_animation("small_slash", global_position, flipped, _attack_offset(), _attack_direction.angle())
-	
+
+	#make slash effect child of melee hit box
+	var slash := SLASH_SCENE.instantiate()
+	_melee_hit_box.add_child(slash)
+	slash.position = Vector2.ZERO
+	slash.rotation = 0.0
+
 	attack_started.emit()
 
 
@@ -389,24 +450,18 @@ func finish_attack() -> void:
 	_attack_time_left = 0.0
 	if _attacking:
 		_attacking = false
-		_attack_direction = Vector2.ZERO
 		attack_finished.emit()
 
 
-#where the slash goes, relative to the deer
+#updated for mouse aim attacks
 func _attack_offset() -> Vector2:
-	match _attack_direction:
-		Vector2.UP:
-			return Vector2(0.0, -10.0 - attack_range * 0.5)
-		Vector2.DOWN:
-			return Vector2(0.0, -4.0 + attack_range * 0.5)
-	return Vector2(attack_range * 0.5 if animated_sprite.flip_h else attack_range * -0.5, -8.0)
+	return ATTACK_ORIGIN + (_attack_direction * attack_distance)
 
 
 func _on_melee_hit() -> void:
 	VFXManager.hit_stop(0.05)
 	_shake_camera(2.0)
-	if _attack_direction == Vector2.DOWN:
+	if not is_on_floor() and _attack_direction.y > 0.7: #update for mouse aimed attack to be direction of cone downward
 		#bounce off the enemy, and get the air dash back
 		if _is_dashing:
 			_is_dashing = false
@@ -418,21 +473,20 @@ func _on_melee_hit() -> void:
 		if not _can_air_dash:
 			_can_air_dash = true
 			dash_available_changed.emit(true)
-	elif _attack_direction == Vector2.ZERO and not _is_dashing:
-		_recoil_direction = -1.0 if animated_sprite.flip_h else 1.0
+	elif absf(_attack_direction.x) > 0.7 and not _is_dashing:
+		_recoil_direction = -signf(_attack_direction.x)
 		_recoil_left = RECOIL_TIME
 
 
 func _update_melee(delta: float) -> void:
+	_update_attack_aim()
+
+	_melee_hit_box.position = _attack_offset()
+	_melee_hit_box.rotation = _attack_direction.angle()
+
 	if Input.is_action_just_pressed("attack"):
 		fire1.execute(self)
-	var offset := _attack_offset()
-	var turned: bool = not _melee_hit_box.position.is_equal_approx(offset)
-	_melee_hit_box.position = offset
-	_melee_hit_box.rotation = _attack_direction.angle()
 	if not _attacking:
-		return
-	if turned:
 		return
 	if _melee_hit_box.check_hit(attack_damage):
 		_on_melee_hit()
@@ -452,3 +506,27 @@ func _update_floor_state() -> void:
 		if _fall_speed > 100.0:
 			_squash(Vector2(1.3, 0.7))
 	was_on_floor = on_floor
+
+func _on_sprite_frame_changed() -> void:
+	if not _attacking or animated_sprite.animation != &"attack":
+		return
+	if animated_sprite.frame == ATTACK_HIT_START_FRAME:
+		begin_attack_window()
+	elif animated_sprite.frame == ATTACK_HIT_END_FRAME:
+		end_attack_window()
+
+func _on_sprite_animation_finished() -> void:
+	if animated_sprite.animation == &"attack":
+		finish_attack()
+
+func _update_attack_aim() -> void:
+	var mouse_local := to_local(_attack_mouse_position())
+	var toward_mouse := mouse_local - ATTACK_ORIGIN
+
+	if toward_mouse.length_squared() > 1.0:
+		_attack_direction = toward_mouse.normalized()
+
+
+# Kept separate so headless tests can supply a cursor without an OS window.
+func _attack_mouse_position() -> Vector2:
+	return get_global_mouse_position()

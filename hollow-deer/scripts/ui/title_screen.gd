@@ -1,6 +1,6 @@
 extends Control
 
-const FIRST_LEVEL := "res://scenes/levels/tutorial.tscn"
+const OPENING_SCENE := "res://scenes/cutscenes/opening.tscn"
 const PLAYER_SCRIPT := preload("res://scripts/player.gd") #reset the player's saved HP
 
 @onready var _start_button: Button = %StartButton
@@ -20,8 +20,9 @@ func _ready() -> void:
 
 func _on_start_pressed() -> void:
 	_start_button.disabled = true
+	Gun.forget()
 	PLAYER_SCRIPT.reset_carried_health() #new game so start with full hearts
-	var result := await SceneManager.change_scene(FIRST_LEVEL)
+	var result := await SceneManager.change_scene(OPENING_SCENE)
 	if result != OK and get_tree().current_scene == self:
 		_start_button.disabled = false
 		_start_button.grab_focus()

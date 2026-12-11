@@ -62,6 +62,8 @@ var _patrol_dir: float = 1.0
 var _lost_time: float = -1.0
 
 @onready var _sprite: AnimatedSprite2D = %AnimatedSprite2D
+@onready var _sprite_scale: Vector2 = _sprite.scale #normal size, so the wind-up squash can go back to it
+var _windup_tween: Tween = null #the squash animation, so it can be stopped early
 @onready var _detection_area: Area2D = %DetectionArea
 @onready var _attack_area: Area2D = %AttackArea
 @onready var _sounds: EnemySounds = %EnemySounds
@@ -119,6 +121,7 @@ func _change_state(new_state: State) -> void:
 	_state = new_state
 	_state_time = 0.0
 	_sprite.modulate = Color.WHITE
+	_stop_windup_warning() #if the wind-up got interrupted (e.g. hit), undo the squash
 
 	match new_state:
 		State.IDLE:
@@ -129,6 +132,7 @@ func _change_state(new_state: State) -> void:
 			_has_struck = false
 			_play("attack")
 			_sprite.modulate = windup_tint
+			_play_windup_warning()
 			attack_started.emit()
 		State.HURT:
 			_play("hurt")
@@ -244,9 +248,13 @@ func _strike() -> void:
 	if not _target or not _attack_area.overlaps_body(_target):
 		return
 	attack_landed.emit(_target, attack_damage)
+	#only knock the player back if this hit actually hurts (not during their i-frames)
+	var will_hurt: bool = not _target.has_method("can_take_damage") or _target.call("can_take_damage")
 	# Works automatically once the player gets a take_damage(amount) method.
 	if _target.has_method("take_damage"):
 		_target.call("take_damage", attack_damage)
+	if will_hurt and _target.has_method("knockback_from"):
+		_target.call("knockback_from", global_position) #push the player away from this enemy
 
 
 func _can_attack() -> bool:
@@ -302,6 +310,24 @@ func _face(dir: float) -> void:
 func _play(anim: StringName) -> void:
 	if _sprite.sprite_frames.has_animation(anim):
 		_sprite.play(anim)
+
+
+#makes the attack easy to see coming: a bright flash, then the enemy squashes
+#down like it's gathering strength, and springs back right as it strikes
+func _play_windup_warning() -> void:
+	_sprite.self_modulate = Color(2.0, 2.0, 2.0) #bright flash
+	create_tween().tween_property(_sprite, "self_modulate", Color.WHITE, 0.1) #flash fades by itself
+	_windup_tween = create_tween()
+	_windup_tween.tween_property(_sprite, "scale", _sprite_scale * Vector2(1.3, 0.7), attack_windup * 0.7) #squash
+	_windup_tween.tween_property(_sprite, "scale", _sprite_scale, attack_windup * 0.3) #spring back
+
+
+#puts the sprite back to normal size if the wind-up ends early
+func _stop_windup_warning() -> void:
+	if _windup_tween:
+		_windup_tween.kill()
+		_windup_tween = null
+		_sprite.scale = _sprite_scale
 
 
 func _flash_hurt() -> void:
