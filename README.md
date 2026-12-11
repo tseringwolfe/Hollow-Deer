@@ -33,7 +33,146 @@ Once you finish the opening cutscene, there is a tutorial level that shows you h
 
 # Team Member Contributions
 
-Nithya Sunku
+## Nithya Sunku
+### Main Role: Level and World Designer
+I built the levels and the systems that move the player through them: transitions, encounter rooms, the Wolf arena and the secret burrow.
+- [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13): `SceneManager` autoload plus reusable `LevelTransition` and `EncounterTrigger` components
+- [#19](https://github.com/tseringwolfe/Hollow-Deer/pull/19): vertical Level 1 layout and encounters
+- [#20](https://github.com/tseringwolfe/Hollow-Deer/pull/20): Level 2 approach and Wolf arena
+- [#26](https://github.com/tseringwolfe/Hollow-Deer/pull/26): shaft and plank fixes so both levels can be completed
+- [#27](https://github.com/tseringwolfe/Hollow-Deer/pull/27): trap door drop from Level 1 to Level 2
+- [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37): secret burrow maze in Level 1
+- [#60](https://github.com/tseringwolfe/Hollow-Deer/pull/60): health potions in each level and the burrow
+- [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63): rising dirt walls replace the red encounter barriers, and each spike pit is labeled
+- [#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68): Level 1 parkour pass
+- [#79](https://github.com/tseringwolfe/Hollow-Deer/pull/79): Level 2 parkour pass
+
+### Sub-Role: Narrative Design
+I storyboarded the opening and ending (N01) and built how cutscenes play in the game.
+- [#25](https://github.com/tseringwolfe/Hollow-Deer/pull/25): cutscene player with opening and ending scenes
+- [#21](https://github.com/tseringwolfe/Hollow-Deer/pull/21): Wolf defeat antler drop cutscene and pickup
+- [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37): lore signs and the "A secret tunnel...?" thought bubble in the burrow, and Start now plays the opening cutscene
+- [#79](https://github.com/tseringwolfe/Hollow-Deer/pull/79): deer text bubbles
+- [#84](https://github.com/tseringwolfe/Hollow-Deer/pull/84): step-based `CutsceneDirector`, antler drop moved onto it, new Wolf intro
+
+### Contributions Outside of Roles
+- [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69), [#80](https://github.com/tseringwolfe/Hollow-Deer/pull/80): tutorial damage no longer carries into Level 1 ([issue #62](https://github.com/tseringwolfe/Hollow-Deer/issues/62))
+
+### Competency Claim: Game Design Reasoning - Mastered
+
+**GitHub Username: nsunku**  
+**Relevant Game System(s): Level 1, secret burrow**
+
+#### Claim
+I designed Level 1 as a vertical descent with an optional secret maze, and sized every jump from the player's real movement numbers instead of guessing.
+
+#### Technical Approach
+Level 1 drops top to bottom in a snake. The deer is going down into the Wolf's lair, so the layout tells the story, and the trap door at the bottom ([#27](https://github.com/tseringwolfe/Hollow-Deer/pull/27)) continues that fall into Level 2. The tutorial already teaches each move, so Level 1 starts at "test" difficulty instead of re-teaching. I took dash-gap widths and wall-jump shaft heights from the constants in `player.gd`, so every gap is possible but tight.
+
+The burrow is optional. Its entrance is a cracked, sparkling wall: visible enough to find but easy to miss. Inside are spike gaps, a dash-only gap, wall-jump shafts, dead-end branches with lore signs, and a shrine with a health potion. It exits one way onto the tile just before the trap door, so finding it is a reward and never a detour backward. Camera zones keep Level 1 off screen while you're inside, so the maze stays disorienting. I rejected a fully hidden entrance, because nobody would find it, and an exit back at the entrance, because that's pure backtracking.
+
+#### Development and Iteration
+My first Level 1 ran left to right. The team wanted a vertical drop, so I rebuilt it in [#19](https://github.com/tseringwolfe/Hollow-Deer/pull/19). The first wall-jump shaft had footholds sticking out of the walls, and testing showed the deer bonking its head on them, so I switched to recessed notches and then to one-way wooden step platforms. [#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68) made the level more of a platformer: smaller floating platforms, spike trenches and a dash-required gap. I held back the burrow's reward until the potion system existed, then added it in [#60](https://github.com/tseringwolfe/Hollow-Deer/pull/60).
+
+#### Testing and Evaluation
+A test bot that presses real input actions ran through every jump in Level 1 to prove each one can be made, and checked that each spike pit sends the deer back to its respawn point. Limit: the burrow is meant to be found by curious players, and I haven't measured how many players actually find it.
+
+#### Your Contribution
+I made the layout decisions, designed the burrow and chose its reward. Claude Code helped build the tilemaps and scripts. I playtested and adjusted.
+
+#### Supporting Evidence
+- [#19](https://github.com/tseringwolfe/Hollow-Deer/pull/19), [#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68): Level 1 layout and parkour pass
+- [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37): secret burrow
+- [#60](https://github.com/tseringwolfe/Hollow-Deer/pull/60): burrow reward
+- [#27](https://github.com/tseringwolfe/Hollow-Deer/pull/27): trap door into Level 2
+
+### Competency Claim: Engine Usage - Mastered
+
+**GitHub Username: nsunku**  
+**Relevant Game System(s): SceneManager, level transitions, encounter triggers, camera zones**
+
+#### Claim
+I built the scene and level infrastructure the rest of the team builds on, using Godot's autoloads, signals and Area2D components.
+
+#### Technical Approach
+`SceneManager` is an autoload, so every scene change goes through one place with one transition. `LevelTransition` and `EncounterTrigger` are reusable Area2D scenes with exported settings, so adding a door or an encounter room means placing a node, not writing code. I rejected calling `get_tree().change_scene` directly in each level, because then nothing else could react to a scene change. Duran's `CheckpointManager` clears the saved checkpoint by listening to `SceneManager`, which only works because every transition goes through it. In the burrow, camera zones keep the camera inside the current maze section, so Level 1 never shows from inside the maze.
+
+#### Development and Iteration
+CodeRabbit found two bugs in [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13): `SceneManager` didn't recover cleanly when a scene change failed, and `LevelTransition` had a race condition. I fixed both. In [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63), I replaced the red encounter barriers with dirt walls that tween up from the floor when an encounter starts and sink when the room is cleared.
+
+#### Testing and Evaluation
+I built test rooms for transitions and encounters, and level tests check the encounter walls and exits. A test bot that presses real input actions ran through both levels to check that each transition fires.
+
+#### Your Contribution
+I designed the components and how levels use them. Claude Code helped write them. I tested them in the editor and fixed the review findings.
+
+#### Supporting Evidence
+- [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13): `SceneManager`, `LevelTransition`, `EncounterTrigger`
+- [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63): dirt walls
+- [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37): camera zones
+- Duran's [reply on #43](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4883378664) citing `SceneManager.change_scene()`
+
+### Competency Claim: Code Standards and Review - Developed
+
+**GitHub Username: nsunku**  
+**Relevant Game System(s): level transitions, secret burrow, cutscenes, spike pits**
+
+#### Claim
+I used code review to find and fix real bugs in my systems, followed the team's ownership rules when a fix touched someone else's code, and flagged problems that weren't mine to the person who owned them.
+
+#### Technical Approach
+Every PR I opened went through CodeRabbit and a teammate's approval, using the team template (Summary, Testing and Dependencies, Outside resources). The Outside resources section is where I disclosed AI help. I followed the conventions doc's rule not to edit scenes or scripts I don't own. When the tutorial was carrying damage into Level 1, the cause was in `player.gd`, which Tsering owns. I fixed it in the tutorial's own script instead ([#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69)), so `player.gd`'s HP behavior stayed the same everywhere else.
+
+#### Development and Iteration
+Review findings I fixed:
+- [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13): `SceneManager` error recovery and a `LevelTransition` race condition
+- [#25](https://github.com/tseringwolfe/Hollow-Deer/pull/25): the cutscene player handled input in the wrong order
+- [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37): seven findings, including canceling a dash and ending an attack before a burrow transition, the maze camera locking after exit, and the exit firing without a real burrow visit
+- [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63): two adjacent spike pits could set the respawn point at the same time
+- [#84](https://github.com/tseringwolfe/Hollow-Deer/pull/84): a dash could resume after a cutscene, and a late camera return could take the camera from a newer shot
+
+On [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13), CodeRabbit flagged the Wolf's bolt aim and the Slime's ledge check. My branch had been built on Gabe's unmerged commits, so that code was his. I sent the two bugs to Gabe instead of changing his scripts in my PR.
+
+#### Testing and Evaluation
+After each fix, I re-ran the level tests and the input-driven test bot before pushing. Most of my evidence is about responding to review, not giving it, which is why I'm claiming Developed.
+
+#### Your Contribution
+CodeRabbit found the bugs. I decided how to fix each one and where the fix belonged. Claude Code helped write the fixes. I tested and pushed them.
+
+#### Supporting Evidence
+- [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13), [#25](https://github.com/tseringwolfe/Hollow-Deer/pull/25), [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37), [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63), [#84](https://github.com/tseringwolfe/Hollow-Deer/pull/84): review findings fixed
+- [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69): fixing a bug without editing a file I don't own
+- [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13) review: flagging Gabe's bugs to him
+
+### Competency Claim: Versioning and Team Development - Developed
+
+**GitHub Username: nsunku**  
+**Relevant Game System(s): Level 1, Level 2, cutscenes, team Git workflow**
+
+#### Claim
+I kept my work in small feature branches and PRs so it could merge cleanly alongside five other people working in the same levels.
+
+#### Technical Approach
+I opened 15 PRs, and 14 are merged ([#84](https://github.com/tseringwolfe/Hollow-Deer/pull/84) is still open). Each feature had its own branch named after its task (`nithya/l01`, `l03`, `l04`, `q07`, `n02` and so on), and later each one started fresh from `main`. On Dec 7, I split my level work into separate PRs ([#60](https://github.com/tseringwolfe/Hollow-Deer/pull/60) potions, [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63) dirt walls, [#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68) Level 1 difficulty, [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69) tutorial health) instead of one big one, so each could be reviewed and merged on its own. I kept my local Godot MCP tooling files out of every commit, so they never reached the shared repo.
+
+#### Development and Iteration
+My first PR ([#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13)) was built on Gabe's unmerged branch, so its diff and review mixed his code with mine. After that, I always branched from `main`.
+
+While [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37) was open, `main` moved three times as teammates merged the tutorial, title screen, spike pits and mouse-aimed attacks. Each time, I merged `main` into my branch and resolved the conflicts there, not on `main`. Level 1's tilemap is stored as one long data line, so a normal merge would have thrown away one side's tiles. I merged it cell by cell to keep both my burrow and my teammates' spike pits.
+
+When I ([#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68)), Vivian ([#72](https://github.com/tseringwolfe/Hollow-Deer/pull/72), [#77](https://github.com/tseringwolfe/Hollow-Deer/pull/77)) and Tsering ([#73](https://github.com/tseringwolfe/Hollow-Deer/pull/73)) were all changing levels on the same day, we agreed that only one person would work on a level at a time.
+
+#### Testing and Evaluation
+Before each push, I re-ran the level tests and compared the results with `main`, so a test that was already failing wasn't blamed on my branch. Weak point: one branch (`l04`) was accidentally started from my unmerged `l03` branch, so the two depended on each other. That's part of why I'm claiming Developed.
+
+#### Your Contribution
+I managed my own branches and PRs and coordinated level work with the team. Claude Code helped resolve the [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37) merge conflicts. I reviewed the results and pushed them through GitHub Desktop.
+
+#### Supporting Evidence
+- [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37): three merges from `main`, with the tilemap merged by hand
+- [#60](https://github.com/tseringwolfe/Hollow-Deer/pull/60), [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63), [#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68), [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69): small separate PRs
+- [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13): the stacked-branch lesson
+
 
 ## Duran Suma
 ### Main Role: Technical Producer
