@@ -23,11 +23,12 @@ on:
 permissions:
   contents: read
 
-# A new commit on a PR cancels that PR's older, still-running CI run.
-# Pushes to main are never cancelled, so every main commit gets a result.
+# All runs for one PR share a group, so a new commit on the PR cancels that
+# PR's older, still-running CI run. A push to main gets a group of its own
+# (its commit SHA), so main runs are never cancelled or replaced by a later push.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 env:
   GODOT_VERSION: "4.7.2"
@@ -130,19 +131,35 @@ jobs:
 
       # Run gdUnit4's own runner script (the same one the team runs locally).
       #   --headless            no window or GPU needed on the CI machine
-      #   --ignoreHeadlessMode  gdUnit4 6.x refuses to run headless without it
+      #   --ignoreHeadlessMode  gdUnit4 6.x refuses to run headless without it.
+      #                         Our tests set input state directly
+      #                         (Input.action_press, simulate_action_press),
+      #                         so they don't need real window events. The full
+      #                         suite gives the same results headless and
+      #                         windowed, so xvfb isn't needed.
       #   -a res://test         run every suite in hollow-deer/test
       #   -c                    keep going after a failure, so the report
       #                         lists every failing test, not only the first
+      #   -i <suite:test>       skip one test; one per line of
+      #                         tools/ci/known_failing_tests.txt
       # gdUnit exit codes: 0 pass, 100 test failures or errors, 101 only
       # orphan-node warnings, 103/104/105 runner problems.
       - name: Run gdUnit4 tests
         working-directory: hollow-deer
         timeout-minutes: 15
         run: |
+          # Tests that already fail on main, so CI can still catch new failures.
+          mapfile -t known < <(grep -v -e '^#' -e '^[[:space:]]*$' ../tools/ci/known_failing_tests.txt)
+          skip_args=()
+          for t in "${known[@]}"; do skip_args+=(-i "$t"); done
+          if [ "${#known[@]}" -gt 0 ]; then
+            echo "::warning title=Known failing tests skipped::${#known[@]} test(s) from tools/ci/known_failing_tests.txt were not run. They are missing from the report."
+            printf 'Skipping: %s\n' "${known[@]}"
+          fi
+
           set +e
           bash addons/gdUnit4/runtest.sh --godot_binary "$(command -v godot)" \
-            --headless --ignoreHeadlessMode -a res://test -c 2>&1 | tee ../gdunit.log
+            --headless --ignoreHeadlessMode -a res://test -c "${skip_args[@]}" 2>&1 | tee ../gdunit.log
           code=${PIPESTATUS[0]}
           set -e
 

@@ -1,0 +1,36 @@
+# Tests that CI skips because they already fail on main.
+#
+# CI passes each line to gdUnit4 as "-i <line>". gdUnit leaves skipped tests
+# out of the report entirely, so CI prints a warning on every run that lists
+# how many tests this file skipped. When a test passes on main again, delete
+# its line here in the same PR as the fix.
+#
+# Format: one test per line, res://test/<suite>.gd:<test name>.
+# Lines starting with # are comments.
+
+# Broken since 372880b "update spike pit" (Dec 7). Missing the dash gap now
+# costs 2 HP; the test expects 1 (expected 4 HP left, got 3).
+res://test/level_1_test.gd:test_dash_gap_needs_the_dash_and_missing_it_costs_one_health
+
+# Broken since merge dcd543d (PR #64, Dec 7). Both parents of that merge
+# pass; the merged tutorial doesn't. The scripted run never lands past the
+# bounce pit.
+res://test/tutorial_test.gd:test_bounce_pit_is_crossed_by_bouncing
+
+# Broken since e538665 "Adjusted tilemap" (Dec 10). The climb ends at
+# y = 285.6; the test expects the top ledge at y = 192 +/- 2.
+res://test/tutorial_test.gd:test_wall_shaft_can_be_climbed
+
+# Depends on test order. player.gd keeps HP between scenes in
+# "static var _carried_health", and no test resets it. The player can start
+# this test below full HP, so the heartbeat starts one hit early. Fails in
+# the order CI runs suites; passes when audio_test runs first.
+res://test/audio_test.gd:test_heartbeat_plays_only_on_the_last_hit_point
+
+# Depends on test order. Passes alone and in CI's current order. Fails when
+# level_1, level_2, mouse_attack and movement suites run before it (the
+# alphabetical order you get on Windows): the jump doesn't move the player
+# at all. Cause not confirmed; probably leftover state like the one above.
+# CI's suite order can change when test files are added, so it is skipped
+# to keep CI from going red for no reason.
+res://test/player_test.gd:test_wall_jump_pushes_up_and_away

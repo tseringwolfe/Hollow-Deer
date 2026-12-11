@@ -33,10 +33,13 @@ Every pull request, and every push to `main`, runs [`.github/workflows/ci.yml`](
 | Job | What it does | Goes red when |
 |---|---|---|
 | **Import check** | Imports the project headless, then loads every scene, resource, and script once. | A scene or resource points at a missing file, or a script doesn't parse. It also goes red if Godot's log contains `SCRIPT ERROR`, `Parse Error`, `Failed to load`, or `ERROR: Cannot open file`. |
-| **Unit tests** | Runs every gdUnit4 suite in `hollow-deer/test`. | Any test fails. |
+| **Unit tests** | Runs every gdUnit4 suite in `hollow-deer/test`, except the tests listed in [`tools/ci/known_failing_tests.txt`](../tools/ci/known_failing_tests.txt). | Any other test fails. |
 | **Web export** | Exports the `Web` preset and uploads the playable build. | The export logs one of the errors above, or a build file is missing. |
 
 Godot often exits "successfully" even when a scene points at a script that doesn't exist. So CI reads Godot's log with [`tools/ci/check_godot_log.sh`](../tools/ci/check_godot_log.sh) and doesn't rely on the exit code alone.
+
+### Known failing tests
+`tools/ci/known_failing_tests.txt` lists tests that already fail on `main`, with the reason for each. CI skips them so it can still catch new failures, and every run shows a yellow warning with how many tests it skipped. If you fix one of these tests, delete its line in the same PR so CI runs it again. Don't add a test to the list to get your own PR green. Fix the test, or ask Duran.
 
 ### Reading a red ❌
 1. On the PR, find the checks box near the bottom. Click **Details** next to the job with the ❌.
@@ -73,8 +76,10 @@ mkdir -p build
 "$GODOT" --headless --path hollow-deer --script "$(pwd)/tools/ci/load_all_resources.gd" 2>&1 | tee build/load.log
 bash tools/ci/check_godot_log.sh build/import.log && bash tools/ci/check_godot_log.sh build/load.log
 
-# 2. Unit tests. The report goes to hollow-deer/reports/
-(cd hollow-deer && bash addons/gdUnit4/runtest.sh --godot_binary "$GODOT" --headless --ignoreHeadlessMode -a res://test -c)
+# 2. Unit tests, skipping the known failing tests like CI does. The report goes to hollow-deer/reports/
+#    (Drop $SKIPS to run everything.)
+SKIPS=$(grep -v -e '^#' -e '^[[:space:]]*$' tools/ci/known_failing_tests.txt | sed 's/^/-i /' | tr '\n' ' ')
+(cd hollow-deer && bash addons/gdUnit4/runtest.sh --godot_binary "$GODOT" --headless --ignoreHeadlessMode -a res://test -c $SKIPS)
 
 # 3. Web export. Needs the 4.7.2 export templates (Editor > Manage Export Templates)
 "$GODOT" --headless --path hollow-deer --export-release "Web" build/web/index.html 2>&1 | tee build/export.log
