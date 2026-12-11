@@ -300,6 +300,8 @@ signal died
 @export var invincible_time: float = 0.5 #seconds player cant be hurt after a hit
 
 var health: int = 5
+## When true, take_damage() is ignored. Set by the debug menu (F2).
+var god_mode: bool = false
 var _invincible: bool = false
 var _dead: bool = false
 #false in the tutorial: hits still flash and knock back, but no heart is lost
@@ -333,9 +335,9 @@ static func reset_carried_health() -> void:
 func _exit_tree() -> void:
 	_carried_health = health #remember HP for the next level
 
-#false while dead or briefly invincible after a hit
+#false while dead, briefly invincible after a hit, or in debug god mode
 func can_take_damage() -> bool:
-	return not _dead and not _invincible
+	return not _dead and not _invincible and not god_mode
 
 #called by enemies
 func take_damage(amount: int) -> void:

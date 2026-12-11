@@ -26,3 +26,4 @@
 - Commit `.import` and `.uid` files.
 - Don't edit a `.tscn` you don't own. Instance it instead.
 - Credit every outside asset in `assets/CREDITS.md`.
+- Run `tools/validate.sh` before opening a PR (see [tools.md](tools.md)).
