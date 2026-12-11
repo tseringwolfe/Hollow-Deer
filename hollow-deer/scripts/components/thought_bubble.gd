@@ -21,17 +21,19 @@ var _root: Control
 ## Set grow_right when the target is near the left edge of the screen, so the
 ## box opens to the right of the character instead of centred over it.
 static func show_on(target: Node2D, text: String, duration: float = 2.5,
-		offset: Vector2 = Vector2(0, -22), grow_right: bool = false) -> ThoughtBubble:
+		offset: Vector2 = Vector2(0, -22), grow_right: bool = false,
+		fade_scale: float = 1.0) -> ThoughtBubble:
 	var bubble := ThoughtBubble.new()
 	bubble.position = offset
 	bubble.z_index = 30
 	target.add_child(bubble)
 	bubble._grow_right = grow_right
-	bubble._open(text, duration)
+	bubble._open(text, duration, fade_scale)
 	return bubble
 
 
-func _open(text: String, duration: float) -> void:
+## fade_scale stretches or shrinks the fades (cutscenes pass their time scale).
+func _open(text: String, duration: float, fade_scale: float = 1.0) -> void:
 	var s := SCREEN_SCALE
 	_layer = CanvasLayer.new()
 	_layer.layer = 3
@@ -62,10 +64,10 @@ func _open(text: String, duration: float) -> void:
 	_root.scale = Vector2(0.85, 0.85)
 	var life := create_tween()
 	life.set_parallel()
-	life.tween_property(_root, "modulate:a", 1.0, 0.25)
-	life.tween_property(_root, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	life.tween_property(_root, "modulate:a", 1.0, 0.25 * fade_scale)
+	life.tween_property(_root, "scale", Vector2.ONE, 0.25 * fade_scale).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	life.chain().tween_interval(duration)
-	life.chain().tween_property(_root, "modulate:a", 0.0, 0.4)
+	life.chain().tween_property(_root, "modulate:a", 0.0, 0.4 * fade_scale)
 	life.chain().tween_callback(queue_free)
 
 

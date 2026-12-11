@@ -20,9 +20,102 @@
 [ext_resource type="PackedScene" uid="uid://oi40st5qutbr" path="res://scenes/components/spike_pit.tscn" id="17_v8d84"]
 [ext_resource type="PackedScene" path="res://scenes/components/ammo_drop.tscn" id="21_ammo_drop"]
 [ext_resource type="Script" uid="uid://cndwfqse82um2" path="res://scripts/components/dirt_wall.gd" id="90_dirt_wall"]
+[ext_resource type="Script" path="res://scripts/cutscenes/cutscene_director.gd" id="cs_director"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/cutscene_step.gd" id="cs_step"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/freeze_actors_step.gd" id="cs_freeze"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/camera_shot_step.gd" id="cs_shot"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/camera_return_step.gd" id="cs_return"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/camera_shake_step.gd" id="cs_shake"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/wait_step.gd" id="cs_wait"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/thought_step.gd" id="cs_thought"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/spawn_scene_step.gd" id="cs_spawn"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/wait_for_signal_step.gd" id="cs_signal"]
+[ext_resource type="Script" path="res://scripts/cutscenes/steps/call_method_step.gd" id="cs_call"]
+[ext_resource type="PackedScene" path="res://scenes/components/antler_pickup.tscn" id="cs_antlers"]
+[ext_resource type="PackedScene" path="res://scenes/components/cutscene_trigger.tscn" id="cs_trigger"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sibr7"]
 size = Vector2(16, 96)
+
+[sub_resource type="Resource" id="Antler_Freeze"]
+script = ExtResource("cs_freeze")
+actors = Array[NodePath]([NodePath("Enemies")])
+
+[sub_resource type="Resource" id="Antler_Shot"]
+script = ExtResource("cs_shot")
+target = NodePath("AntlerDropSpot")
+offset = Vector2(0, -24)
+zoom = Vector2(4, 4)
+duration = 0.8
+
+[sub_resource type="Resource" id="Antler_Spawn"]
+script = ExtResource("cs_spawn")
+scene = ExtResource("cs_antlers")
+at = NodePath("AntlerDropSpot")
+properties = {
+"collectible_on_land": false,
+"drop_height": 80.0,
+"drop_time": 2.0,
+"float_down": true
+}
+spawn_key = &"antlers"
+
+[sub_resource type="Resource" id="Antler_Land"]
+script = ExtResource("cs_signal")
+source = NodePath("antlers")
+signal_name = &"landed"
+
+[sub_resource type="Resource" id="Antler_Hold"]
+script = ExtResource("cs_wait")
+seconds = 0.8
+
+[sub_resource type="Resource" id="Antler_Return"]
+script = ExtResource("cs_return")
+duration = 0.8
+
+[sub_resource type="Resource" id="Antler_Unfreeze"]
+script = ExtResource("cs_freeze")
+frozen = false
+
+[sub_resource type="Resource" id="Antler_Collectible"]
+script = ExtResource("cs_call")
+target = NodePath("antlers")
+method = &"set_collectible"
+args = [true]
+
+[sub_resource type="Resource" id="Intro_Freeze"]
+script = ExtResource("cs_freeze")
+actors = Array[NodePath]([NodePath("Enemies"), NodePath("Wolf")])
+
+[sub_resource type="Resource" id="Intro_Shot"]
+script = ExtResource("cs_shot")
+target = NodePath("Wolf")
+offset = Vector2(0, -16)
+zoom = Vector2(3, 3)
+duration = 1.4
+
+[sub_resource type="Resource" id="Intro_Shake"]
+script = ExtResource("cs_shake")
+strength = 3.0
+duration = 0.5
+
+[sub_resource type="Resource" id="Intro_Hold"]
+script = ExtResource("cs_wait")
+seconds = 0.9
+
+[sub_resource type="Resource" id="Intro_Return"]
+script = ExtResource("cs_return")
+duration = 0.9
+
+[sub_resource type="Resource" id="Intro_Thought"]
+script = ExtResource("cs_thought")
+wait_for_finish = false
+text = "There he is. Those are MY antlers."
+duration = 2.5
+
+[sub_resource type="Resource" id="Intro_Unfreeze"]
+script = ExtResource("cs_freeze")
+frozen = false
 
 [node name="Level2" type="Node2D" unique_id=1889871664]
 script = ExtResource("1_script")
@@ -169,3 +262,18 @@ damage = 1
 
 [node name="spikepitrespawn" type="Marker2D" parent="." unique_id=543366624]
 position = Vector2(163, 203)
+
+[node name="AntlerDropCutscene" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("cs_director")
+steps = Array[ExtResource("cs_step")]([SubResource("Antler_Freeze"), SubResource("Antler_Shot"), SubResource("Antler_Spawn"), SubResource("Antler_Land"), SubResource("Antler_Hold"), SubResource("Antler_Return"), SubResource("Antler_Unfreeze"), SubResource("Antler_Collectible")])
+
+[node name="WolfIntroCutscene" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("cs_director")
+steps = Array[ExtResource("cs_step")]([SubResource("Intro_Freeze"), SubResource("Intro_Shot"), SubResource("Intro_Shake"), SubResource("Intro_Hold"), SubResource("Intro_Return"), SubResource("Intro_Thought"), SubResource("Intro_Unfreeze")])
+
+[node name="WolfIntroTrigger" parent="." node_paths=PackedStringArray("director") instance=ExtResource("cs_trigger")]
+position = Vector2(392, 256)
+director = NodePath("../WolfIntroCutscene")
+size = Vector2(16, 96)
