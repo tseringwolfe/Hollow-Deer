@@ -682,6 +682,53 @@ I did the design, reasoning, and playtested the changes to make sure the changes
 - [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51) heart HUD, health carries between levels
 - 'docs/player_feedback.md'
 
+### Competency Claim: Versioning and Team Development — Developed
+
+  **GitHub Username:** bpaleru / usrnme20  
+  
+  **Relevant Game System(s):** team Git workflow, pull requests, coordinating shared files
+
+  #### Claim
+  I followed our team's Git workflow for all of my work: a branch for each task, a PR to main, review (either from a teammate or CodeRabbit) before merging. I kept my changes small and specific to the task, and coordinated with teammates on shared files/when working on the same thing so we didn't break each other's work.
+
+  #### Technical Approach 
+  Our team agreed on a process (in `docs/conventions.md` and Discord):
+  - Branch as `name/feature` from  main
+  - Open a PR to main, then merge with a merge commit and delete the branch
+  - CODEOWNERS shows who owns which folders (I owned `scenes/ui` and `scripts/ui`)
+  - CodeRabbit reviews every PR and at least one approval is required to merge
+
+  I made 10+ PRs this way: [#8](https://github.com/tseringwolfe/Hollow-Deer/pull/8), [#16](https://github.com/tseringwolfe/Hollow-Deer/pull/16), [#30](https://github.com/tseringwolfe/Hollow-Deer/pull/30), [#36](https://github.com/tseringwolfe/Hollow-Deer/pull/36), [#40](https://github.com/tseringwolfe/Hollow-Deer/pull/40), [#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41), [#44](https://github.com/tseringwolfe/Hollow-Deer/pull/44), [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51), [#57](https://github.com/tseringwolfe/Hollow-Deer/pull/57), [#66](https://github.com/tseringwolfe/Hollow-Deer/pull/66)
+
+  Ways I worked to avoid conflicts:
+  - **Splitting PRs:** I made the camera script in [#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41) but attached it to the levels in a separate PR ([#44](https://github.com/tseringwolfe/Hollow-Deer/pull/44)) to avoid merge conflicts, because Nithya's PR [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37) was rewriting the same level files.
+  - **Staying out of teammates' files:** I made the potion art change ([#66](https://github.com/tseringwolfe/Hollow-Deer/pull/66)) only in the potion scene, so it wouldn't conflict with Nithya's potion placement ([#60](https://github.com/tseringwolfe/Hollow-Deer/pull/60)). Her potions picked up the new art automatically.
+  - **Keeping test edits out of commits:** when I dragged things into levels to test, I made sure not to commit my test edits.
+  - **Merge order:** my README/playtesting branch was built on Vivian's [#78](https://github.com/tseringwolfe/Hollow-Deer/pull/78), so I noted in the PR that hers had to merge first.
+
+  #### Development and Iteration
+  - **Merge conflicts I resolved:**
+    - `player.gd`, `title_screen.gd` and `CREDITS.md` in [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51), after Gabe's tutorial and sound PRs landed: [c464ab6](https://github.com/tseringwolfe/Hollow-Deer/commit/c464ab6). I kept both sides each time
+
+  - **Responding to review:** I fixed CodeRabbit's comments before merging:
+    - [#30](https://github.com/tseringwolfe/Hollow-Deer/pull/30): HUD missed the starting health ([ddd50f8](https://github.com/tseringwolfe/Hollow-Deer/commit/ddd50f8))
+    - [#40](https://github.com/tseringwolfe/Hollow-Deer/pull/40): negative heal amounts
+    - [#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41): look timer ([e0ed1a7](https://github.com/tseringwolfe/Hollow-Deer/commit/e0ed1a7))
+    - [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51): health carrying into a new game
+    - [#57](https://github.com/tseringwolfe/Hollow-Deer/pull/57): three knockback edge cases ([da8c4b2](https://github.com/tseringwolfe/Hollow-Deer/commit/da8c4b2), [7cd4ba9](https://github.com/tseringwolfe/Hollow-Deer/commit/7cd4ba9), [1fea311](https://github.com/tseringwolfe/Hollow-Deer/commit/1fea311))
+  - **Coordinating with the team:** I asked Nithya before touching her level files (HUD in levels, potion placement), and coordinated with Nithya, Vivian and Tsering when adding potion art.
+
+  #### Testing and Evaluation
+  - Before merging, I tested in Godot and kept each PR to only the files it needed.
+  - When a test failed (Level 2's route test), I checked it on a clean copy of main, confirmed it wasn't caused by my change, and added that to the PR.
+
+  #### Your Contribution
+  The branches, PRs, conflict resolutions and coordination listed above were mine. The workflow itself was agreed by the whole team. I used AI to help explain merge conflicts, and sometimes used it to clarify where/how to write code that coordinates with the others' existing systems to help reduce merge conflicts.
+
+  #### Supporting Evidence
+  - [My PRs](https://github.com/tseringwolfe/Hollow-Deer/pulls?q=author%3Abpaleru): every PR with its review and fixes
+  - [docs/conventions.md](docs/conventions.md): our team's agreed workflow
+
 ## Gabriel Venezia
 ### Main Role: Enemy AI and Combat
 I built the enemies, the Wolf boss and the systems that connect them to the rest of the game.
