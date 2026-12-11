@@ -27,11 +27,9 @@ Hollow Deer is a 2D dungeon combat platformer inspired by Hollow Knight where yo
 Once you finish the opening cutscene, there is a tutorial level that shows you how to play the game. You move through the levels, fighting enemies and platforming, in order to reach the boss fight against a big bad wolf who stole your antlers. 
 
 # External Code, Ideas, and Structure #
-If your project contains code that 1) your team did not write, and 2) does not fit cleanly into a role, please document it in this section. Please include the author of the code, where to find the code, and note which scripts, folders, or other files comprise the external contribution. Additionally, include the license for the external code that permits you to use it. You do not need to include the license for code provided by the instruction team.
-
-If you used tutorials or other intellectual guidance to create aspects of your project, include reference to that information as well.
-
+- Some ChatGPT and Claude usage was used according to some team members and should be disclosed in each PR (and competency claim) that involved AI usage.
 - This repository used [CodeRabbit](https://coderabbit.ai) to perform automated AI-powered code reviews on pull requests.
+- Inspiration was taken from Celeste and Hollow Knight for game design and level design ideas but no code was looked up or copied.
 
 # Team Member Contributions
 
