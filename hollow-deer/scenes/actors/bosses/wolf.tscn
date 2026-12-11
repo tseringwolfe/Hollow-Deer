@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://ba8qwqrjdgike"]
+[gd_scene format=3 uid="uid://cxraqknk0n7r"]
 
 [ext_resource type="Script" uid="uid://iqj5qblou4g2" path="res://scripts/actors/bosses/wolf.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://6ygqop5a20rr" path="res://assets/wolf-sheet1.png" id="2_jtvvc"]
@@ -246,6 +246,20 @@ animations = [{
 "speed": 10.0
 }, {
 "frames": [{
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_mfga0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yjgq6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0bb1e")
+}],
+"loop": 0,
+"name": &"swipe_hit",
+"speed": 5.0
+}, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_sq1a6")
 }, {
@@ -293,17 +307,20 @@ size = Vector2(20, 31)
 size = Vector2(320, 120)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_melee"]
-size = Vector2(30, 24)
+size = Vector2(20, 24)
 
 [node name="Wolf" type="CharacterBody2D" unique_id=1819577957]
 collision_layer = 4
+collision_mask = 9
 script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=783963224]
 unique_name_in_owner = true
 position = Vector2(0, -18)
 sprite_frames = SubResource("SpriteFrames_t0vbs")
-animation = &"death"
+animation = &"swipe"
+frame = 2
+frame_progress = 0.8836249
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=347915064]
 position = Vector2(0, -15.5)
@@ -326,7 +343,7 @@ collision_mask = 2
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeArea" unique_id=53221501]
-position = Vector2(-20, -12)
+position = Vector2(-15, -12)
 shape = SubResource("RectangleShape2D_melee")
 
 [node name="WolfSounds" parent="." unique_id=976081889 instance=ExtResource("9_sounds")]

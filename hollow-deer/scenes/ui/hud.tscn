@@ -45,6 +45,12 @@ theme_override_font_sizes/font_size = 48
 text = "You Died"
 horizontal_alignment = 1
 
+[node name="RespawnButton" type="Button" parent="DeathScreen/CenterContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+text = "Respawn at Checkpoint"
+
 [node name="RestartButton" type="Button" parent="DeathScreen/CenterContainer/VBoxContainer" unique_id=1756218811]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 40)
