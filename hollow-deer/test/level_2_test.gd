@@ -16,11 +16,19 @@ func _tiles(level: Node) -> TileMapLayer:
 
 
 ## Shortens the drop cutscene so the tests run quickly.
+## The drop is now a CutsceneDirector built from steps, so this speeds up the
+## director and gives this level its own copy of the spawn step with a quick fall.
 func _speed_up_cutscene(level: Node) -> void:
 	level.set("antler_drop_delay", 0.05)
-	level.set("drop_cam_pan_time", 0.05)
-	level.set("drop_time_in_cutscene", 0.1)
-	level.set("drop_cam_hold_time", 0.05)
+	var director := level.get_node("%AntlerDropCutscene") as CutsceneDirector
+	director.time_scale = 20.0
+	var steps := director.steps.duplicate()
+	for i: int in steps.size():
+		if steps[i] is SpawnSceneStep:
+			var spawn := (steps[i] as SpawnSceneStep).duplicate() as SpawnSceneStep
+			spawn.properties = spawn.properties.merged({"drop_time": 0.1}, true)
+			steps[i] = spawn
+	director.steps = steps
 
 
 func _wait_for_antlers(level: Node, timeout_ms: int = 3000) -> AntlerPickup:
@@ -109,7 +117,8 @@ func test_antlers_cannot_be_collected_during_cutscene() -> void:
 	var runner := scene_runner(LEVEL_2)
 	var level := runner.scene()
 	_speed_up_cutscene(level)
-	level.set("drop_cam_hold_time", 0.5)
+	# Real-time camera moves and hold, so the cutscene is still running after the landing.
+	(level.get_node("%AntlerDropCutscene") as CutsceneDirector).time_scale = 1.0
 	var player := level.get_node("Player") as CharacterBody2D
 	var recovered := [false]
 	level.connect("antlers_recovered", func() -> void: recovered[0] = true)

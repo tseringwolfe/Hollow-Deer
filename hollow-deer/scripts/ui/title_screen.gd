@@ -22,6 +22,7 @@ func _on_start_pressed() -> void:
 	_start_button.disabled = true
 	Gun.forget()
 	PLAYER_SCRIPT.reset_carried_health() #new game so start with full hearts
+	CutsceneTrigger.reset_played() #new game so story beats play again
 	var result := await SceneManager.change_scene(OPENING_SCENE)
 	if result != OK and get_tree().current_scene == self:
 		_start_button.disabled = false
