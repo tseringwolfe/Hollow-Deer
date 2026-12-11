@@ -239,11 +239,14 @@ jobs:
       # Known Godot 4.7.2 crash: after the export has finished and every file
       # is written, Godot segfaults while shutting down, and its crash handler
       # exits with 134 (SIGABRT). On PR #85 this happened with --headless and
-      # under xvfb, with and without the gdUnit4 plugin, and for --export-pack
-      # too. So exit 134 is accepted only when the log shows the export
-      # finished ("[ DONE ] savepack") and has no "ERROR:" lines. The next
-      # steps check the log and the files. Any other non-zero exit fails here.
-      # Drop the 134 case once a Godot version without this crash is used.
+      # under xvfb, with and without the gdUnit4 editor plugin, and for
+      # --export-pack too. The trigger is packing addons/gdUnit4 into the game:
+      # the Web preset exports "all_resources", and with
+      # exclude_filter="addons/gdUnit4/*" Godot exits 0.
+      # So exit 134 is accepted only when the log shows the export finished
+      # ("[ DONE ] savepack") and has no "ERROR:" lines. The next steps check
+      # the log and the files. Any other non-zero exit fails here.
+      # Drop the 134 case once the preset excludes addons/gdUnit4/*.
       - name: Export the Web build
         timeout-minutes: 10
         env:

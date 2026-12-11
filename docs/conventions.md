@@ -50,7 +50,7 @@ Godot often exits "successfully" even when a scene points at a script that doesn
 What to do for each job:
 - **Import check**: open the file named in the error and fix the path or the script. This usually happens after a file was moved or renamed outside Godot's FileSystem dock.
 - **Unit tests**: each failed test is its own annotation. In the log, each suite is a collapsible group. For assertion details, download the `test-report` artifact from the run's **Summary** page and open `<suite name>/report_1/index.html`.
-- **Web export**: usually the same kind of log error as the import check. If it says templates are missing, ask Duran.
+- **Web export**: usually the same kind of log error as the import check. If it says templates are missing, ask Duran. A yellow "Godot crashed after exporting" warning on a green run is expected for now. Godot 4.7.2 crashes while quitting after it exports the gdUnit4 addon. CI then checks that the build is complete. Details are in the comments in `ci.yml`.
 - **Grey "skipped" job**: an earlier job failed. Fix that one first.
 - **Grey "cancelled" run**: you pushed a newer commit, and the newer run replaces it.
 
