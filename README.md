@@ -79,6 +79,56 @@ Since my role affected all parts of the game, many of my contributions were deve
 - All enemies were developed jointly with Gabe, as he created the scripts for their actions and used placeholders while I developed their assets. Furthermore, we had to be communicative about which animations were needed so that he could code them in, and I could illustrate or find assets for them.
 - Levels were developed jointly with almost all team members, as we tweaked level design when necessary. Furthermore, I used the existing level designs of other members as a general guide for re-tiling the levels.
 
+### Competency Claim: Evaluation and Iteration - Mastered
+
+**GitHub Username: vivtruon**  
+**Relevant Game System(s): Level design, Player onboarding, Playtesting**
+
+#### Claim
+
+I am claiming the to have mastered the Evaluation and Iteration competency. I observed players' actions under different contexts, and took notes on problems that arose during gameplay, particularly in how they digested instructions and progressed through levels. I revised some design aspects of the levels andtutorial to provide a more intuitive experience. Based on this experience, I claim to be able to make independent decisions about solving interaction problems through game design revisions.
+
+#### Technical Approach
+
+Describe the problem you were trying to solve and how you went
+about solving it.
+
+- What were the gameplay and technical considerations?
+- What techniques, algorithms, data structures, or software
+  design patterns did you make use of?
+- Why did you choose this approach? What other approaches did
+  you consider?
+- How does your work fit into the other systems of the game?
+
+Include links to the relevant portions of the codebase as part
+of your explanation. Use links to specific lines of code,
+functions, scenes, and resources where appropriate.
+
+#### Development and Iteration
+
+Initially, the tutorial was developed by Gabe ([#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49)), with instructions on how to perform the commands jump, dash, wall jump, attack, up-slash, and bounce. However, many players reported being stuck parts of the tutorial or not understanding the instructions. These problems were especially prevalent with the wall jump and bounce commands.
+
+To fix this, Tsering adapted the bounce section to be slightly easier in the tutorial ([#64](https://github.com/tseringwolfe/Hollow-Deer/pull/64)) by substituting two of the crystals with platforms. However, during the festival and playtesting, I observed that players were still confused by the instructions on the screen about bouncing. This resulted in players just dashing past this section when they got stuck, instead of taking the time to learn the mechanism. 
+
+I also noticed during playtesting that many players struggled with the wall jumping mechanism and were completely unaware of the panning mechanism. They were either confused about the purpose of the mechanism or confused about how it worked. Player feedback was recorded in [#78](https://github.com/tseringwolfe/Hollow-Deer/pull/78), in which many people stated that the instructions were too wordy or confusingly phrased.
+
+To combat both of these concerns about the tutorial, I tweaked the wording of the instructions to emphasize the name of the action, followed by how to perform it, which is much more intuitive when reading. I also applied these changes to other instructions in the tutorial to maintain consistency. I also added a section of the tutorial that taught players how to pan the screen. These are recorded in [#88](https://github.com/tseringwolfe/Hollow-Deer/pull/88).
+
+Another concern was that players were intially completely bypassing the first level by jumping through a hole in the wall that was created during development for easy access to level 2. They also bypassed the barriers for enemy encounters, defeating the point of combat. I patched this in [#87](https://github.com/tseringwolfe/Hollow-Deer/pull/87) by completely covering the hole and closing the area above barriers, forcing players to progress through the level as intended.
+
+#### Testing and Evaluation
+
+The tutorial adjustments, led to different playtesters picking the mechanisms up more quickly than the previous playtesters. While they were still stuck on the bouncing mechanism for a longer time than other parts of the tutorial, it was more a matter of a lack of skill rather than a lack of understanding. The confusion about wall jumping was also diminished, as players expressed less confusion about how to perform the action.
+
+Players also now physically cannot bypass Level 1's enemy encounter barriers, since the level design prevents it. This increased the amount of time spent in Level 1 before Level 2, which makes more sense in terms of overall game progression. Furthermore, since more enemies were defeated in Level 1, they had a higher chance of obtaining the gun.
+
+Playtesting on a larger scale is needed to truly assess effectiveness of all the changes. Furthermore, this change does not prevent bypassing the bounce part of the tutorial, it merely encourages players to learn the mechanism. Players are still able to bypass that part of the tutorial.
+
+#### Your Contribution
+
+The tutorial layout and systems were already created by Gabe; I simply tweaked some parts, including the labels on the tutorial "Zones" that contained the instructions for commands. I adjusted the existing level designs in the tutorial and Level 1 to create the panning instructions, as well as make barriers more effective.
+
+I did not use generative AI for any part of the discussed revisions. I relied heavily on the engine's tools such as the Tiles node and the TutorialZone nodes to edit the tutorial and Level 1.
 
 ## Bhavya Paleru
 ### Main Role: User Interface and Input
