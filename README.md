@@ -79,6 +79,33 @@ Since my role affected all parts of the game, many of my contributions were deve
 - All enemies were developed jointly with Gabe, as he created the scripts for their actions and used placeholders while I developed their assets. Furthermore, we had to be communicative about which animations were needed so that he could code them in, and I could illustrate or find assets for them.
 - Levels were developed jointly with almost all team members, as we tweaked level design when necessary. Furthermore, I used the existing level designs of other members as a general guide for re-tiling the levels.
 
+### Competency Claim: Versioning and Team Development - Developed
+
+**GitHub Username: vivtruon**  
+**Relevant Game System(s): Game Devleopment, Level Design**
+
+#### Claim
+
+I am claiming to have developed the Versioning and Team Development competency. Throughout this project, I was able to effectively use Git to work alongside my team to develop this game and prevent merge conflicts on my end. I was also communicative about my work throughout this process.
+
+#### Technical Approach
+
+I used Git extensively throughout the development process, having made 18 pull requests, with 16 of them merged into `main`. I also opened one [issue](https://github.com/tseringwolfe/Hollow-Deer/issues/76), though it was ultimately not resolved. However, it is still valuable for keeping track of the issue for possible future updates of the game.
+
+Merging required review from a teammate, but we also used CodeRabbit's AI to help us review PRs. I always carefully reviewed any requested changes to make sure they made sense in context with my code or design, and responded promptly to these requests.
+
+#### Development and Iteration
+
+An example of using communication and Git to prevent merge conflicts can be seen in PRs:
+- [#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68): Adding difficulty to Level 1, by Nithya
+- [#72](https://github.com/tseringwolfe/Hollow-Deer/pull/72): Adding a parallax background, by me
+- [#73](https://github.com/tseringwolfe/Hollow-Deer/pull/73): Adjusting the difficulty of level 2, by Tsering
+- [#77](https://github.com/tseringwolfe/Hollow-Deer/pull/77): Adjusting the tilemap of all levels, by me
+
+The first three were all added in one day, and we were all planning to work on the same parts of the code, namely, the levels. To prevent merge conflicts, we communicated about which parts we were working on so that only one person was working on a level at a time. Since my edits (the parallax background and tilemap editing) affected all levels in the game, including the tutorial, I had to be extra careful about not causing merge conflicts and checking in with other team members that it was safe to work on the code.
+
+We successfully implemented our changes without major complications, which speaks to our ability to use Git versioning and develop as a team.
+
 ### Competency Claim: Code Standards and Review - Developed
 
 **GitHub Username: vivtruon**  
@@ -112,6 +139,11 @@ The implementation works because it allowed different scripts to call it without
 
 The original logic seen in [this commit](https://github.com/tseringwolfe/Hollow-Deer/pull/18/changes/28ba1faa9b6982a97497fade2ce85f8402df8aa4) was written by me, but I later used Claude in [this commit](https://github.com/tseringwolfe/Hollow-Deer/pull/18/changes/5f994f278d629dee158b7594bbf2b352a89ce210) to make the logic compatible with a VFX Manager. I also used Claude to set up the VFX Manager and understand the code. I later tweaked the code myself to match my needs, such as by adding parameters to the function calls.
 
+#### Supporting Evidence
+- [#18](https://github.com/tseringwolfe/Hollow-Deer/pull/18): Initial addition of VFX Manager, demonstrating ability to utilize teammate's code review effectively
+- [#24](https://github.com/tseringwolfe/Hollow-Deer/pull/24): Use of VFX Manager to replace some VFX with ease
+- [#42](https://github.com/tseringwolfe/Hollow-Deer/pull/42): Later iterations of the VFX Manager, demonstrating the ease of modifying and debuggin the code
+
 ### Competency Claim: Evaluation and Iteration - Mastered
 
 **GitHub Username: vivtruon**  
@@ -120,12 +152,6 @@ The original logic seen in [this commit](https://github.com/tseringwolfe/Hollow-
 #### Claim
 
 I am claiming to have mastered the Evaluation and Iteration competency. I observed players' actions under different contexts, and took notes on problems that arose during gameplay, particularly in how they digested instructions and progressed through levels. I revised some design aspects of the levels andtutorial to provide a more intuitive experience. Based on this experience, I claim to be able to make independent decisions about solving interaction problems through game design revisions.
-
-#### Technical Approach
-
-I was trying to solve the problem in which the tutorial instructions were unintuitive and the level design allowed for players to bypass most of the levels. To do this, I observed players in different environments: the game festival and actual playtesting. Both allowed for valuable observations, especially since players' intentions were vastly different in the two contexts.
-
-This work is largely not technical, but I did utilize parts of Godot's engine to apply my changes, such as the Scene Manager, and the Tile node. My work sets up the later parts of the game by familiarizing players with commands more effectively, which improves their gameplay. I also create a more natural game progression by blocking off parts of the level if they have not completed the intended task of defeating enemies.
 
 #### Development and Iteration
 
