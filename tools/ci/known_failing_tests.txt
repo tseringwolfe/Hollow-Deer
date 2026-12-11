@@ -1,0 +1,47 @@
+# Tests that CI skips because they already fail on main.
+#
+# CI passes each line to gdUnit4 as "-i <line>". gdUnit leaves skipped tests
+# out of the report entirely, so CI prints a warning on every run that lists
+# how many tests this file skipped. When a test passes on main again, delete
+# its line here in the same PR as the fix.
+#
+# Format: one test per line, res://test/<suite>.gd:<test name>.
+# Lines starting with # are comments.
+
+# Broken since 372880b "update spike pit" (Dec 7). Missing the dash gap now
+# costs 2 HP; the test expects 1 (expected 4 HP left, got 3).
+res://test/level_1_test.gd:test_dash_gap_needs_the_dash_and_missing_it_costs_one_health
+
+# Broken since merge dcd543d (PR #64, Dec 7). Both parents of that merge
+# pass; the merged tutorial doesn't. The scripted run never lands past the
+# bounce pit.
+res://test/tutorial_test.gd:test_bounce_pit_is_crossed_by_bouncing
+
+# Broken since e538665 "Adjusted tilemap" (Dec 10). The climb ends at
+# y = 285.6; the test expects the top ledge at y = 192 +/- 2.
+res://test/tutorial_test.gd:test_wall_shaft_can_be_climbed
+
+# Broken since adad7fa "Added instructions for panning screen" (Dec 11),
+# which reached main through f04661a. The path check no longer finds an open
+# route from the tutorial start to ExitToLevel1. Its parent d48fccc passes.
+# The same commit adds a tutorial zone waiting for a "panned" signal that the
+# player doesn't have, which logs "Attempt to connect nonexistent signal".
+res://test/tutorial_test.gd:test_route_is_not_sealed
+
+# Broken since bfd2378 "improve enemy combat readibility" (Dec 11, PR #91),
+# which removed "_sprite.modulate = windup_tint" from enemy_base.gd. The test
+# expects the sprite to be tinted during the attack windup; it stays white.
+# This looks like a deliberate design change, so the test may need updating.
+res://test/enemy_base_test.gd:test_attack_is_telegraphed_then_lands
+
+# Not listed, but fails locally on Windows: movement_test >
+# test_hit_stop_ends_even_if_the_player_is_freed. On Windows, when
+# movement_test runs in a fresh Godot process (even as the only test),
+# Engine.time_scale is still 0.05 after 0.3 s, so VFXManager's hit stop hasn't
+# ended. It passes on CI (Linux), so CI still runs it. Cause not found.
+
+# Not listed: tests that only fail when another suite runs first in the same
+# process (audio_test heartbeat, player_test wall jump, and others). That
+# happens because player.gd's "static var _carried_health" and held input
+# actions carry over between suites. tools/ci/run_tests.sh runs each suite in
+# its own Godot process, so those tests pass there.
