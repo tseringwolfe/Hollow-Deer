@@ -1,5 +1,11 @@
 # TEMPORARY: find out why "godot --export-release Web" aborts (exit 134) after
 # a complete export on CI. Delete this file before merging.
+#
+# Round 1 (run 48733536965): aborts with or without the gdUnit4 plugin; gdb
+# shows a SIGSEGV in pthread_mutex_lock(0x1c0) on the main thread during
+# shutdown, after every file is written.
+# Round 2: is it the engine (empty project)? Is it --headless (xvfb)?
+# Does a pack-only export hit it too?
 name: Debug export crash (temporary)
 
 on: pull_request
@@ -17,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline, no-gdunit-plugin, gdb]
+        variant: [empty-project, xvfb, export-pack]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -28,10 +34,17 @@ jobs:
           version: "4.7.2"
           status: stable
 
-      - name: Install web export templates
+      - name: Restore cached export templates
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-templates-web-4.7.2-stable
+
+      - name: Install web export templates if not cached
         run: |
-          tag=4.7.2-stable
           dir="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          [ -f "$dir/version.txt" ] && exit 0
+          tag=4.7.2-stable
           url="https://github.com/godotengine/godot/releases/download/$tag"
           work="$(mktemp -d)"; cd "$work"
           curl -fsSL --retry 3 -o t.tpz "$url/Godot_v${tag}_export_templates.tpz"
@@ -39,36 +52,35 @@ jobs:
           unzip -q -j t.tpz 'templates/web_*' 'templates/version.txt' -d "$dir"
           rm -rf "$work"
 
-      - name: Import
-        run: godot --headless --path hollow-deer --import > /dev/null 2>&1
-
-      # Only in this CI checkout; nothing is committed.
-      - name: Disable the gdUnit4 editor plugin
-        if: matrix.variant == 'no-gdunit-plugin'
+      - name: Make an empty project with our Web preset
+        if: matrix.variant == 'empty-project'
         run: |
-          sed -i 's#^enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")#enabled=PackedStringArray()#' hollow-deer/project.godot
-          grep -A1 '^\[editor_plugins\]' hollow-deer/project.godot
+          mkdir -p "$RUNNER_TEMP/empty"
+          cd "$RUNNER_TEMP/empty"
+          printf 'config_version=5\n\n[application]\n\nconfig/name="Empty"\n\n[rendering]\n\nrenderer/rendering_method="gl_compatibility"\n' > project.godot
+          cp "$GITHUB_WORKSPACE/hollow-deer/export_presets.cfg" .
+          echo "PROJECT=$RUNNER_TEMP/empty" >> "$GITHUB_ENV"
 
-      - name: Install gdb
-        if: matrix.variant == 'gdb'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq gdb > /dev/null
+      - name: Use the Hollow Deer project
+        if: matrix.variant != 'empty-project'
+        run: echo "PROJECT=$GITHUB_WORKSPACE/hollow-deer" >> "$GITHUB_ENV"
+
+      - name: Import
+        run: godot --headless --path "$PROJECT" --import > /dev/null 2>&1; echo "import exit=$?"
 
       - name: Export
-        env:
-          LIBC_FATAL_STDERR_: "1"
         run: |
-          mkdir -p hollow-deer/build/web
+          mkdir -p "$PROJECT/build/web"
           set +e
-          if [ "${{ matrix.variant }}" = gdb ]; then
-            gdb -q -batch -ex "set pagination off" -ex run -ex "info signals SIGABRT" \
-              -ex "thread apply all bt 25" \
-              --args "$(command -v godot)" --headless --path hollow-deer --export-release Web build/web/index.html \
-              > export.log 2>&1
-            echo "gdb exit=$?"
-            grep -v 'savepack | Storing File' export.log | tail -n 200
-          else
-            godot --headless --path hollow-deer --export-release Web build/web/index.html > export.log 2>&1
-            echo "godot exit=$?"
-            tail -n 15 export.log
-          fi
-          ls -la hollow-deer/build/web
+          case "${{ matrix.variant }}" in
+            empty-project)
+              godot --headless --path "$PROJECT" --export-release Web build/web/index.html > export.log 2>&1 ;;
+            xvfb)
+              xvfb-run --auto-servernum godot --display-driver x11 --rendering-driver opengl3 --audio-driver Dummy \
+                --path "$PROJECT" --export-release Web build/web/index.html > export.log 2>&1 ;;
+            export-pack)
+              godot --headless --path "$PROJECT" --export-pack Web build/web/index.pck > export.log 2>&1 ;;
+          esac
+          echo "${{ matrix.variant }} exit=$?"
+          grep -v 'savepack | Storing File' export.log | tail -n 25
+          ls -la "$PROJECT/build/web"

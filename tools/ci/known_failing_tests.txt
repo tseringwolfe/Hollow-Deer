@@ -21,6 +21,12 @@ res://test/tutorial_test.gd:test_bounce_pit_is_crossed_by_bouncing
 # y = 285.6; the test expects the top ledge at y = 192 +/- 2.
 res://test/tutorial_test.gd:test_wall_shaft_can_be_climbed
 
+# Not listed, but fails locally on Windows: movement_test >
+# test_hit_stop_ends_even_if_the_player_is_freed. On Windows, when
+# movement_test runs in a fresh Godot process (even as the only test),
+# Engine.time_scale is still 0.05 after 0.3 s, so VFXManager's hit stop hasn't
+# ended. It passes on CI (Linux), so CI still runs it. Cause not found.
+
 # Not listed: tests that only fail when another suite runs first in the same
 # process (audio_test heartbeat, player_test wall jump, and others). That
 # happens because player.gd's "static var _carried_health" and held input
