@@ -62,8 +62,6 @@ I storyboarded the opening and ending (N01) and built how cutscenes play in the 
 
 ### Contributions Outside of Roles
 - [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69), [#80](https://github.com/tseringwolfe/Hollow-Deer/pull/80): tutorial damage no longer carries into Level 1 ([issue #62](https://github.com/tseringwolfe/Hollow-Deer/issues/62))
-- Made the game's trailer
-- Made the [press kit](https://duran-suma.github.io/hollow-deer-press-kit/) ([source](https://github.com/duran-suma/hollow-deer-press-kit)), with AI helping with the format and layout
 
 ### Competency Claim: Game Design Reasoning - Mastered
 
@@ -206,6 +204,8 @@ Results from a clean checkout of `main` (1489d36) on my Windows laptop with the 
 ### Contributions Outside of Roles
 - [#14](https://github.com/tseringwolfe/Hollow-Deer/pull/14): wall slide and wall jump in `player.gd`
 - [#43](https://github.com/tseringwolfe/Hollow-Deer/pull/43): checkpoints and respawn. A `Checkpoint` component ([`checkpoint.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/components/checkpoint.gd)), a `CheckpointManager` autoload ([`checkpoint_manager.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/autoload/checkpoint_manager.gd)), and a Respawn at Checkpoint button on Bhavya's death menu
+- Made the game's trailer
+- Made the [press kit](https://duran-suma.github.io/hollow-deer-press-kit/) ([source](https://github.com/duran-suma/hollow-deer-press-kit)), with AI helping with the format and layout
 
 ### Competency Claim: Versioning and Team Development - Mastered
 
