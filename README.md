@@ -79,6 +79,39 @@ Since my role affected all parts of the game, many of my contributions were deve
 - All enemies were developed jointly with Gabe, as he created the scripts for their actions and used placeholders while I developed their assets. Furthermore, we had to be communicative about which animations were needed so that he could code them in, and I could illustrate or find assets for them.
 - Levels were developed jointly with almost all team members, as we tweaked level design when necessary. Furthermore, I used the existing level designs of other members as a general guide for re-tiling the levels.
 
+### Competency Claim: Code Standards and Review - Developed
+
+**GitHub Username: vivtruon**  
+**Relevant Game System(s): Visual Effects**
+
+#### Claim
+
+I am claiming to have developed the Code Standards and Review competency. I was able to utilize my teammate Gabe's comments to improve my code to a significant extent. The improved code was more accessible throughout the program and made the code cleaner to view and debug.
+
+#### Technical Approach
+
+I wanted to add visual effects to my game. I considered adding each VFX needed to the player script, but something I realized was that the same visual effects might be reused in many different scripts. For example, both the player and enemy scripts might want to use the explosion visual effect upon death. This meant that I had to figure out how to reuse code to prevent redundancy.
+
+Ultimately, I decided to create a VFX Manager to set up a central point of access for using all visual effects. This is a combination of the Singleton and Facade design patterns. Using the Facade design pattern was exactly what I needed for reusing code throughout the program. It allowed scripts to access the rest of the VFX through a simple interface, and the scripts only had to call one line of code. Furthermore, the Singleton design pattern ensured that there would only ever be one VFX Manager, which ensured that the correct VFX Manager was always being called. 
+
+The VFX Manager is used in the `player.gd` script and all of the enemy scripts.
+
+#### Development and Iteration
+
+I started by adding the dash VFX to the game. Originally, I added all of its logic to `player.gd`, which can be seen in [this commit](https://github.com/tseringwolfe/Hollow-Deer/pull/18/changes/28ba1faa9b6982a97497fade2ce85f8402df8aa4). the pull request originally mentioned the idea of later implementing a VFX Manager, but I did not deem it necessary at that point.
+
+Then, Gabe commented, "Looks good! Just two small fixes: remove the duplicate images, and let the smoke delete itself. Also, should the smoke show up on air dashes too?" The first fix was easy. However, the second fix was more difficult: how would I let the smoke delete itself? I would have to give the smoke its own script. Then, I realized that if I did that, I would have to create a separate script for every single VFX effect I added.
+
+In response to my teammate's code review, I added the VFX Manager during the following update, which solved several problems that existed in the first commit. I also added the `vfx.gd` script that was attached to all VFX effects, allowing them to manage themselves.
+
+#### Testing and Evaluation
+
+The implementation works because it allowed different scripts to call it without clogging up their respective code, it made VFX effects manage themselves, and it made debugging simpler with the cleaner code. The implementation was also easy to revise for different kinds of effects later, as seen in [#42](https://github.com/tseringwolfe/Hollow-Deer/pull/42), where I adapted the code to also allow use of `GPUParticles2D` as well.
+
+#### Your Contribution
+
+The original logic seen in [this commit](https://github.com/tseringwolfe/Hollow-Deer/pull/18/changes/28ba1faa9b6982a97497fade2ce85f8402df8aa4) was written by me, but I later used Claude in [this commit](https://github.com/tseringwolfe/Hollow-Deer/pull/18/changes/5f994f278d629dee158b7594bbf2b352a89ce210) to make the logic compatible with a VFX Manager. I also used Claude to set up the VFX Manager and understand the code. I later tweaked the code myself to match my needs, such as by adding parameters to the function calls.
+
 ### Competency Claim: Evaluation and Iteration - Mastered
 
 **GitHub Username: vivtruon**  
@@ -86,23 +119,13 @@ Since my role affected all parts of the game, many of my contributions were deve
 
 #### Claim
 
-I am claiming the to have mastered the Evaluation and Iteration competency. I observed players' actions under different contexts, and took notes on problems that arose during gameplay, particularly in how they digested instructions and progressed through levels. I revised some design aspects of the levels andtutorial to provide a more intuitive experience. Based on this experience, I claim to be able to make independent decisions about solving interaction problems through game design revisions.
+I am claiming to have mastered the Evaluation and Iteration competency. I observed players' actions under different contexts, and took notes on problems that arose during gameplay, particularly in how they digested instructions and progressed through levels. I revised some design aspects of the levels andtutorial to provide a more intuitive experience. Based on this experience, I claim to be able to make independent decisions about solving interaction problems through game design revisions.
 
 #### Technical Approach
 
-Describe the problem you were trying to solve and how you went
-about solving it.
+I was trying to solve the problem in which the tutorial instructions were unintuitive and the level design allowed for players to bypass most of the levels. To do this, I observed players in different environments: the game festival and actual playtesting. Both allowed for valuable observations, especially since players' intentions were vastly different in the two contexts.
 
-- What were the gameplay and technical considerations?
-- What techniques, algorithms, data structures, or software
-  design patterns did you make use of?
-- Why did you choose this approach? What other approaches did
-  you consider?
-- How does your work fit into the other systems of the game?
-
-Include links to the relevant portions of the codebase as part
-of your explanation. Use links to specific lines of code,
-functions, scenes, and resources where appropriate.
+This work is largely not technical, but I did utilize parts of Godot's engine to apply my changes, such as the Scene Manager, and the Tile node. My work sets up the later parts of the game by familiarizing players with commands more effectively, which improves their gameplay. I also create a more natural game progression by blocking off parts of the level if they have not completed the intended task of defeating enemies.
 
 #### Development and Iteration
 
