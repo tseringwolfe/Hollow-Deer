@@ -35,7 +35,6 @@ If you used tutorials or other intellectual guidance to create aspects of your p
 
 Duran Suma
 Tsering Wolfe
-Gabriel Venezia
 Nithya Sunku
 
 ## Vivian Truong
@@ -256,6 +255,244 @@ I did the design, reasoning, and playtested the changes to make sure the changes
 - [#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41), [#44](https://github.com/tseringwolfe/Hollow-Deer/pull/44) look up/down camera with smoothing and zoom
 - [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51) heart HUD, health carries between levels
 - 'docs/player_feedback.md'
+
+## Gabriel Venezia
+### Main Role: Enemy AI and Combat
+I built the enemies, the Wolf boss and the systems that connect them to the rest of the game.
+- [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11) EnemyBase, Slime and the three-phase Wolf boss with its health bar
+- [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22) enemy fixes from review
+- [#28](https://github.com/tseringwolfe/Hollow-Deer/pull/28) tests for enemies, the Wolf and the boss health bar
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) Wolf reset on player death and a playtest logger
+- [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31) the Rat
+- [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) shared attack limit so enemies take turns
+- [#54](https://github.com/tseringwolfe/Hollow-Deer/pull/54) real Rats in the levels
+
+### Sub-Role: Player Movement and Game Feel
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) Hollow Knight-style movement and melee: variable jump, up/down slashes, bounce, hit stop, screen shake
+- [#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49) tutorial level
+- [#50](https://github.com/tseringwolfe/Hollow-Deer/pull/50) spikes in Level 1's dash gap
+
+### Contributions Outside of Roles
+- [#47](https://github.com/tseringwolfe/Hollow-Deer/pull/47) sound effects, music and credits screen
+- [#48](https://github.com/tseringwolfe/Hollow-Deer/pull/48) Glock and ammo drops
+- [#55](https://github.com/tseringwolfe/Hollow-Deer/pull/55) ammo icon and low health glow
+- Reviewed [#12](https://github.com/tseringwolfe/Hollow-Deer/pull/12), [#17](https://github.com/tseringwolfe/Hollow-Deer/pull/17), [#18](https://github.com/tseringwolfe/Hollow-Deer/pull/18) and [#53](https://github.com/tseringwolfe/Hollow-Deer/pull/53)
+
+### Competency Claim: System Interrelations — Mastered
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** enemy attacks, shared attack limit, Wolf boss reset, player death
+
+#### Claim
+Fights have 2 or 3 enemies, and they could all hit the player at the same moment. Each enemy already had its own cooldown, but a cooldown only knows about one enemy, so it couldn't fix a problem with the group. I also found that the Wolf fight didn't reset when the player died. I fixed both by deciding which system should own each part.
+
+#### Technical Approach
+EnemyBase keeps one shared list of who's attacking, and only 2 enemies can be on it at once. An enemy in range without a free spot stands still facing the player until one opens. Because it's in EnemyBase, the Slime and Rat get it automatically. The Wolf is left out since it fights alone.
+
+I picked 2 because with 1 the enemies looked like they were waiting in line, and with 3 the limit wouldn't change anything since most fights have 3 or fewer. I thought about having waiting enemies back up or circle, but that needs more ledge and wall checks, and more movement makes it harder to see who's about to attack. The downside is they can look a little passive.
+
+For the Wolf, it used to reset only when the player was deleted. Level 1 respawns the player by moving them, so the player is never deleted and the Wolf kept fighting with spikes out. I thought about making the Wolf watch for player death itself, but then it would need to know how every level handles dying. The level already knows, so now the level calls `reset_fight()` and the Wolf only handles what resetting means (health, phase, bolts, spikes).
+
+#### Development and Iteration
+The biggest risk with the attack limit was an enemy taking a spot and never giving it back, which would stop everyone else from attacking. So a spot is freed when the attack ends, when the enemy gets hit, when it dies, and when it leaves the scene, so reloading a level can't leave one stuck. CodeRabbit pointed out that my death test would still pass even if only leaving the scene freed the spot, so it wasn't really testing death. I changed it so it fails in that case ([7d0c099](https://github.com/tseringwolfe/Hollow-Deer/commit/7d0c099)).
+
+For the Wolf, I kept the old "player deleted" check as a backup, and calling reset before the fight or after the Wolf is dead does nothing. While working on this I found that the Level 2 arena gate only opens when you win, but the checkpoint is outside it, so a player who died would be locked out. I flagged it for Nithya and suggested opening the gate when the fight resets.
+
+#### Testing and Evaluation
+Attack limit tests: 3 enemies around the player with at most 2 attacking and the third still getting a turn, a waiting enemy staying still, and an enemy dying mid-attack freeing its spot. I also added a Rat and a group of three to the enemy sandbox to watch the turn-taking in play. Wolf reset tests: reset after the player is moved instead of deleted, and reset before the fight and after the Wolf dies. Bhavya later built her knockback and wind-up changes ([#57](https://github.com/tseringwolfe/Hollow-Deer/pull/57)) on top of the turn-taking without changing it.
+
+A limitation is that waiting enemies don't reposition, so they can look passive.
+
+#### Your Contribution
+I found both problems and made the design decisions above. Claude Code helped write the code and tests. I reviewed and ran them.
+
+#### Supporting Evidence
+- [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) shared attack limit and tests
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) Wolf reset and tests
+- [7d0c099](https://github.com/tseringwolfe/Hollow-Deer/commit/7d0c099) death test fix
+
+### Competency Claim: Game Systems — Mastered
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** enemy AI, Slime, Rat, Wolf boss
+
+#### Claim
+I built the enemy roster so each enemy is a different problem for the player, and so the rules change how fights play out when they work together.
+
+#### Technical Approach
+All regular enemies share one state machine in EnemyBase: idle, chase, attack, hurt and dead. They patrol around where they spawn, chase you when you're close, and keep chasing for a moment after you leave instead of giving up instantly. Before attacking they flash a color so you can react, and hitting them during the windup cancels the attack. They stop at ledges and walls instead of walking off or into them.
+
+The Slime and Rat both have 2 health, so I made them different through movement instead of toughness. The Slime hops at you with pauses in between and has to be right next to you, so it's about spacing. The Rat is faster than the basic grunt (65 speed vs 40). When you're within 40 pixels it crouches for 0.35 seconds, then dashes at you and bites once. It ignores you if you're on a ledge above it. I made it lock its direction when it crouches, so the counter is to jump over it or get behind it.
+
+The Wolf has three phases, and each adds an attack: swipe and thrust, then magic bolts, then antler spikes from the floor. Attacks get faster each phase, and it can't be hurt while roaring between phases, which gives the player a breather and marks the change.
+
+#### Development and Iteration
+Once enemies fought together, the rules started affecting each other:
+- Dodging one enemy can put you next to another, like jumping a Rat and landing by a Slime.
+- With the attack limit, you deal with overlapping attacks but not the whole group.
+- Hitting an enemy cancels its windup and frees its attack spot, so a waiting enemy can step in. Who you hit first matters.
+- Knockback pushed enemies off ledges and into walls, and enemies froze when their way home was blocked. I fixed both in [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22).
+
+#### Testing and Evaluation
+I tested the enemies in sandbox scenes and with tests ([#28](https://github.com/tseringwolfe/Hollow-Deer/pull/28), [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31)). To see if the Wolf was fair, I logged 20 of my own runs ([#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29)). Thrust caused the most hits (35 of 59) but only landed about 28% of the time, because the Wolf uses it so much, while magic bolt landed half the time. So thrust is a problem because of how often it's used, not because it's hard to dodge. That's what I'd tune next. I haven't changed the balance yet.
+
+#### Your Contribution
+I designed how each enemy acts and how they work together. Claude Code helped write the code. I reviewed and tested it.
+
+#### Supporting Evidence
+- [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11) EnemyBase, Slime and Wolf
+- [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22) enemy fixes
+- [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31) Rat
+- [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) attack limit
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) fight logger
+
+### Competency Claim: Debugging and Testing — Mastered
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** enemies, Wolf boss, player movement, tutorial, gun
+
+#### Claim
+I set up testing for my parts of the game as a whole, chose how to test each part based on what could go wrong, and built a logger for things tests can't show.
+
+#### Technical Approach
+For the player, my tests press the actual input buttons instead of calling functions like `jump()` directly. Calling the function only proves the function works and could pass even if the button did nothing. Pressing the button goes through the same code the player uses, so it also tests holding vs tapping jump. The gun test presses the shoot action and separately checks that right click is mapped to it. The tutorial tests play through rooms with real input and check that you can't cross each pit without the move it teaches.
+
+For the enemies and the Wolf I did the opposite and used a fake player, because there I'm testing the AI and want every test to start the same way.
+
+#### Development and Iteration
+I tested failure cases, not just the normal ones. For the attack limit I tested an enemy dying mid-attack. When CodeRabbit pointed out that test would pass even if only leaving the scene freed the spot, I changed it so it fails in that case ([7d0c099](https://github.com/tseringwolfe/Hollow-Deer/commit/7d0c099)). For the Rat I tested it missing a player who got behind it and stopping at a ledge. For the Wolf reset I tested the player being moved instead of deleted, and reset before the fight and after the Wolf dies.
+
+#### Testing and Evaluation
+By the tutorial PR the full test run was 121 tests. The only failure was a Level 2 test that already failed on main, and I noted that in the PR so nobody thought I broke it.
+
+Tests could tell me the Wolf worked, but not if the fight was fair. So I built a logger ([#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29)) that saves one row per fight: won, reset or quit, time and hits per phase, and how often each attack was used and landed. In 20 of my own runs, thrust caused the most hits but only landed about 28% of the time, while magic bolt landed half the time. No pass/fail test would show that.
+
+#### Your Contribution
+I decided what to test and how. Claude Code helped write the tests and the logger. I reviewed and ran them.
+
+#### Supporting Evidence
+- [#28](https://github.com/tseringwolfe/Hollow-Deer/pull/28) enemy, Wolf and health bar tests
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) logger and reset tests
+- [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31) Rat tests
+- [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) attack limit tests
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) movement tests
+- [#48](https://github.com/tseringwolfe/Hollow-Deer/pull/48) gun tests
+- [#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49) tutorial tests
+
+### Competency Claim: Interaction Loops — Mastered
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** Wolf boss fight, boss health bar, down slash bounce
+
+#### Claim
+I wanted the Wolf fight to be something the player has to read and respond to, not just survive. Each phase changes what the player is watching for, and the game gives feedback so they can tell what's coming next.
+
+#### Technical Approach
+The Wolf has three phases, and each one adds an attack: swipe and thrust, then magic bolts, then antler spikes from the floor. Attacks speed up each phase, so the player can't keep the same rhythm the whole fight.
+
+The game tells the player what's happening at each step:
+- Before an attack, the Wolf winds up with a color tint, so the player can see it coming and dodge.
+- Between phases the Wolf roars and can't be hurt. That marks the change and gives the player a moment to get ready for the new attack.
+- The boss health bar ([#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11)) fades in when the fight starts, shows a trail behind each hit, has ticks marking where the next phase starts, and changes color each phase. So the player can see how close they are to the next phase and plan for it.
+
+The player's loop also changes with the movement I added in [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46). Down slashing an enemy bounces you up and gives back your air dash, so attacking from above becomes a way to stay out of reach.
+
+#### Development and Iteration
+I made the fight reset fully if the player dies ([#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29)), so each attempt starts from phase 1 with no leftover spikes or bolts. Otherwise a retry wouldn't be a fair second try at reading the fight. When I added the down slash bounce, I noted that bouncing on the Wolf's head might make the fight too easy and flagged it to check in playtesting.
+
+#### Testing and Evaluation
+To see how the loop actually played, I built a logger ([#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29)) that records each attempt. In 20 of my own runs, 11 never got past phase 1, so the first phase is where the fight is hardest to learn. Thrust caused the most hits (35 of 59) but only landed about 28% of the time, while magic bolt landed half the time. That tells me thrust hurts because the Wolf uses it so often, not because it's hard to read. To make phase 1 easier to learn, I'd have the Wolf use thrust less often instead of making it weaker. I haven't made that change yet.
+
+#### Your Contribution
+I designed the Wolf's phases, its telegraphs and the health bar, and analyzed the logged runs. Claude Code helped write the code. I reviewed and tested it.
+
+#### Supporting Evidence
+- [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11) Wolf phases and boss health bar
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) fight reset and logger
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) down slash bounce
+
+### Competency Claim: Design Context — Developed
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** player movement, melee, tutorial
+
+#### Claim
+Our game is a dungeon platformer inspired by Hollow Knight, but our movement felt basic compared to it. I changed the movement and combat to play more like Hollow Knight, then changed the levels to fit.
+
+#### Technical Approach
+You can tap for a small hop or hold for a full jump, and you get a little extra time to jump after walking off a ledge or just before landing. You can slash up and down, and down slashing an enemy bounces you up and gives your air dash back, so attacking also helps you move around. Hit stop and screen shake make hits feel stronger.
+
+#### Development and Iteration
+Since the moves changed how levels play, I made a tutorial ([#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49)) with one room per move, and added spikes to a gap in Level 1 ([#50](https://github.com/tseringwolfe/Hollow-Deer/pull/50)) because the higher jump let you skip the dash.
+
+I thought about keeping the simple version (one jump height, sideways attacks only), but it didn't feel like the game we were going for, and without the bounce there's no reason to attack while moving.
+
+#### Testing and Evaluation
+I wrote 10 movement tests (jump height, late and early jumps, fall speed, slashes and the bounce) and tried it in Level 1. I also noted in the PR that bouncing on the Wolf's head might make the fight easier.
+
+#### Your Contribution
+I decided what to change and why. Claude Code helped write the code and tests.
+
+#### Supporting Evidence
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) movement and melee
+- [#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49) tutorial
+- [#50](https://github.com/tseringwolfe/Hollow-Deer/pull/50) Level 1 spikes
+
+### Competency Claim: Code Standards and Review — Developed
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** team code review
+
+#### Claim
+I gave reviews that led to changes, fixed problems reviewers found in my code, and followed our team's conventions.
+
+#### Technical Approach
+I reviewed Tsering's player tests in [#17](https://github.com/tseringwolfe/Hollow-Deer/pull/17) and asked for changes, like a hard-coded wall position that would break if the level changed. Tsering fixed them ([ebaf900](https://github.com/tseringwolfe/Hollow-Deer/commit/ebaf900)) and I approved it after. I also reviewed #12, #18 and #53.
+
+#### Development and Iteration
+On [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11), Tsering's review caught that the Wolf's spikes weren't cleared when it died and slimes could stick to walls. I fixed both ([bada430](https://github.com/tseringwolfe/Hollow-Deer/commit/bada430)). In [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22) I fixed two bugs CodeRabbit found in my enemy code and explained what caused each one.
+
+#### Testing and Evaluation
+My code follows our [conventions.md](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md), like one level of inheritance (EnemyBase → Slime) and signals going up to the parent. In my PRs I listed whose files I touched and warned about likely merge conflicts.
+
+#### Your Contribution
+I wrote the review comments and made the fixes. CodeRabbit (an AI review bot) found the #22 bugs, and Claude helped me pick things to point out on #17.
+
+#### Supporting Evidence
+- [#17](https://github.com/tseringwolfe/Hollow-Deer/pull/17) review I gave
+- [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11) and [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22) reviews I addressed
+
+### Competency Claim: Versioning and Team Development — Developed
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** team Git workflow
+
+#### Claim
+With six people working in the same Godot project, the main risks were merge conflicts in shared scripts and features landing in the wrong order. I organized my work so teammates could review and merge it safely.
+
+#### Technical Approach
+Every change was on its own feature branch (for example `gabe/enemy-ai`, `gabe/attack-token`, `gabe/movement`, `gabe/tutorial`) and went in through a pull request. When one feature depended on another, I stacked the PRs and said what to merge first: #29 was stacked on #28, #31 on #29, and #32 on #31. #49 (tutorial) was stacked on #46 (movement) because it teaches the new moves. After each earlier PR merged, I changed the next PR's base to `main`.
+
+#### Development and Iteration
+Before opening PRs that touched other people's files, I listed whose files changed and what to check. In #46 I told Tsering, Bhavya, Vivian and Nithya exactly what changed in their scripts, and warned that #35 and #37 also edit `player.gd`. In #49 I warned Nithya that her #37 changes the same Start button. I merged `main` into my branches to keep them current and resolved the conflicts there instead of on `main`. When my work needed changes in scenes I didn't own, I left instructions instead of editing them, following our rule to not edit scenes you don't own (for example, the Rat follow-up in #31 and the Level 2 steps in #29). For Vivian's rat sprite (#53), I merged `main` into her branch, merged it, then swapped the placeholder rats for the real ones in #54.
+
+#### Testing and Evaluation
+I ran the full test suite before merging and listed the results in each PR, including tests that were already failing on `main`, so nobody thought my change broke them.
+
+#### Your Contribution
+I managed my branches, PRs and merges myself and wrote the PR descriptions and warnings to teammates.
+
+#### Supporting Evidence
+- [#28](https://github.com/tseringwolfe/Hollow-Deer/pull/28), [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29), [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31), [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) stacked PRs
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) and [#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49) conflict warnings to teammates
+- [#53](https://github.com/tseringwolfe/Hollow-Deer/pull/53) and [#54](https://github.com/tseringwolfe/Hollow-Deer/pull/54) merging Vivian's sprite and using it
 
 ## Credits and licenses
 Outside assets are listed in [`hollow-deer/assets/CREDITS.md`](hollow-deer/assets/CREDITS.md).
