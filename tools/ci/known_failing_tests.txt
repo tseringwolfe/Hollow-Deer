@@ -21,16 +21,8 @@ res://test/tutorial_test.gd:test_bounce_pit_is_crossed_by_bouncing
 # y = 285.6; the test expects the top ledge at y = 192 +/- 2.
 res://test/tutorial_test.gd:test_wall_shaft_can_be_climbed
 
-# Depends on test order. player.gd keeps HP between scenes in
-# "static var _carried_health", and no test resets it. The player can start
-# this test below full HP, so the heartbeat starts one hit early. Fails in
-# the order CI runs suites; passes when audio_test runs first.
-res://test/audio_test.gd:test_heartbeat_plays_only_on_the_last_hit_point
-
-# Depends on test order. Passes alone and in CI's current order. Fails when
-# level_1, level_2, mouse_attack and movement suites run before it (the
-# alphabetical order you get on Windows): the jump doesn't move the player
-# at all. Cause not confirmed; probably leftover state like the one above.
-# CI's suite order can change when test files are added, so it is skipped
-# to keep CI from going red for no reason.
-res://test/player_test.gd:test_wall_jump_pushes_up_and_away
+# Not listed: tests that only fail when another suite runs first in the same
+# process (audio_test heartbeat, player_test wall jump, and others). That
+# happens because player.gd's "static var _carried_health" and held input
+# actions carry over between suites. tools/ci/run_tests.sh runs each suite in
+# its own Godot process, so those tests pass there.

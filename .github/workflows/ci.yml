@@ -129,7 +129,11 @@ jobs:
         timeout-minutes: 10
         run: godot --headless --path hollow-deer --import
 
-      # Run gdUnit4's own runner script (the same one the team runs locally).
+      # tools/ci/run_tests.sh runs each suite in hollow-deer/test through
+      # gdUnit4's own runtest.sh, one Godot process per suite. Some tests
+      # leave state behind (player.gd's static _carried_health), so in one
+      # shared process the results depended on file order, which differs
+      # between Windows and Linux. The script passes runtest.sh:
       #   --headless            no window or GPU needed on the CI machine
       #   --ignoreHeadlessMode  gdUnit4 6.x refuses to run headless without it.
       #                         Our tests set input state directly
@@ -137,43 +141,15 @@ jobs:
       #                         so they don't need real window events. The full
       #                         suite gives the same results headless and
       #                         windowed, so xvfb isn't needed.
-      #   -a res://test         run every suite in hollow-deer/test
       #   -c                    keep going after a failure, so the report
       #                         lists every failing test, not only the first
       #   -i <suite:test>       skip one test; one per line of
       #                         tools/ci/known_failing_tests.txt
-      # gdUnit exit codes: 0 pass, 100 test failures or errors, 101 only
-      # orphan-node warnings, 103/104/105 runner problems.
+      # Each suite's log is a collapsible group; failed tests become error
+      # annotations. Developers run the same script locally.
       - name: Run gdUnit4 tests
-        working-directory: hollow-deer
         timeout-minutes: 15
-        run: |
-          # Tests that already fail on main, so CI can still catch new failures.
-          mapfile -t known < <(grep -v -e '^#' -e '^[[:space:]]*$' ../tools/ci/known_failing_tests.txt)
-          skip_args=()
-          for t in "${known[@]}"; do skip_args+=(-i "$t"); done
-          if [ "${#known[@]}" -gt 0 ]; then
-            echo "::warning title=Known failing tests skipped::${#known[@]} test(s) from tools/ci/known_failing_tests.txt were not run. They are missing from the report."
-            printf 'Skipping: %s\n' "${known[@]}"
-          fi
-
-          set +e
-          bash addons/gdUnit4/runtest.sh --godot_binary "$(command -v godot)" \
-            --headless --ignoreHeadlessMode -a res://test -c "${skip_args[@]}" 2>&1 | tee ../gdunit.log
-          code=${PIPESTATUS[0]}
-          set -e
-
-          # One error annotation per failed test, so they show on the PR's
-          # Checks tab without opening the log.
-          sed 's/\x1b\[[0-9;]*[A-Za-z]//g' ../gdunit.log \
-            | grep -E ' FAILED [0-9]' \
-            | sed -E 's/^ *(.*) FAILED .*/::error title=Test failed::\1/' || true
-
-          if [ "$code" -eq 101 ]; then
-            echo "::warning title=gdUnit4::Tests passed but leaked orphan nodes (exit 101). See the report."
-            exit 0
-          fi
-          exit "$code"
+        run: bash tools/ci/run_tests.sh "$(command -v godot)"
 
       # Upload the HTML/XML report even when tests fail (but not when the run
       # was cancelled). Download it from the run's Summary page.
@@ -213,9 +189,11 @@ jobs:
 
       # Export templates for this exact Godot version, cached by version.
       # This is the folder Godot looks in: export_templates/<version>.<status>
+      # Restore and save are separate steps so the cache is saved right after
+      # the download, even if the export later fails.
       - name: Restore cached export templates
         id: templates-cache
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_STATUS }}
           key: godot-templates-web-${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}
@@ -243,6 +221,13 @@ jobs:
           test "$(cat "$dir/version.txt")" = "${GODOT_VERSION}.${GODOT_STATUS}"
           ls -la "$dir"
 
+      - name: Save export templates to the cache
+        if: steps.templates-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_STATUS }}
+          key: godot-templates-web-${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}
+
       - name: Import the project
         timeout-minutes: 10
         run: godot --headless --path hollow-deer --import
@@ -259,7 +244,7 @@ jobs:
           LIBC_FATAL_STDERR_: "1"
         run: |
           mkdir -p hollow-deer/build/web
-          godot --headless --verbose --path hollow-deer --export-release "Web" build/web/index.html 2>&1 | tee export.log
+          godot --headless --path hollow-deer --export-release "Web" build/web/index.html 2>&1 | tee export.log
 
       # TEMPORARY (debugging run 2's exit 134): show what the export wrote.
       - name: Show export output after a failure

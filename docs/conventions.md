@@ -33,7 +33,7 @@ Every pull request, and every push to `main`, runs [`.github/workflows/ci.yml`](
 | Job | What it does | Goes red when |
 |---|---|---|
 | **Import check** | Imports the project headless, then loads every scene, resource, and script once. | A scene or resource points at a missing file, or a script doesn't parse. It also goes red if Godot's log contains `SCRIPT ERROR`, `Parse Error`, `Failed to load`, or `ERROR: Cannot open file`. |
-| **Unit tests** | Runs every gdUnit4 suite in `hollow-deer/test`, except the tests listed in [`tools/ci/known_failing_tests.txt`](../tools/ci/known_failing_tests.txt). | Any other test fails. |
+| **Unit tests** | Runs every gdUnit4 suite in `hollow-deer/test`, each in its own Godot process ([`tools/ci/run_tests.sh`](../tools/ci/run_tests.sh)). It skips the tests listed in [`tools/ci/known_failing_tests.txt`](../tools/ci/known_failing_tests.txt). | Any other test fails. |
 | **Web export** | Exports the `Web` preset and uploads the playable build. | The export logs one of the errors above, or a build file is missing. |
 
 Godot often exits "successfully" even when a scene points at a script that doesn't exist. So CI reads Godot's log with [`tools/ci/check_godot_log.sh`](../tools/ci/check_godot_log.sh) and doesn't rely on the exit code alone.
@@ -49,7 +49,7 @@ Godot often exits "successfully" even when a scene points at a script that doesn
 
 What to do for each job:
 - **Import check**: open the file named in the error and fix the path or the script. This usually happens after a file was moved or renamed outside Godot's FileSystem dock.
-- **Unit tests**: each failed test is its own annotation. For assertion details, download the `test-report` artifact from the run's **Summary** page and open `report_1/index.html`.
+- **Unit tests**: each failed test is its own annotation. In the log, each suite is a collapsible group. For assertion details, download the `test-report` artifact from the run's **Summary** page and open `<suite name>/report_1/index.html`.
 - **Web export**: usually the same kind of log error as the import check. If it says templates are missing, ask Duran.
 - **Grey "skipped" job**: an earlier job failed. Fix that one first.
 - **Grey "cancelled" run**: you pushed a newer commit, and the newer run replaces it.
@@ -76,10 +76,8 @@ mkdir -p build
 "$GODOT" --headless --path hollow-deer --script "$(pwd)/tools/ci/load_all_resources.gd" 2>&1 | tee build/load.log
 bash tools/ci/check_godot_log.sh build/import.log && bash tools/ci/check_godot_log.sh build/load.log
 
-# 2. Unit tests, skipping the known failing tests like CI does. The report goes to hollow-deer/reports/
-#    (Drop $SKIPS to run everything.)
-SKIPS=$(grep -v -e '^#' -e '^[[:space:]]*$' tools/ci/known_failing_tests.txt | sed 's/^/-i /' | tr '\n' ' ')
-(cd hollow-deer && bash addons/gdUnit4/runtest.sh --godot_binary "$GODOT" --headless --ignoreHeadlessMode -a res://test -c $SKIPS)
+# 2. Unit tests, exactly as CI runs them. Reports go to hollow-deer/reports/<suite>/
+bash tools/ci/run_tests.sh "$GODOT"
 
 # 3. Web export. Needs the 4.7.2 export templates (Editor > Manage Export Templates)
 "$GODOT" --headless --path hollow-deer --export-release "Web" build/web/index.html 2>&1 | tee build/export.log
