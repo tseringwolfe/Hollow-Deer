@@ -6,8 +6,9 @@
 #   shutdown, after every file is written.
 # Round 2 (run 48734585199): aborts under xvfb too, and for --export-pack.
 #   An empty project can't be exported at all (no files), so no answer there.
-# Round 3: does a minimal one-scene project crash (engine bug)? Does our
-#   project stop crashing without Jolt physics, or without its autoloads?
+# Round 3 (run 48734877581): a minimal one-scene project exits 0. Ours still
+#   aborts without Jolt physics and without its autoloads.
+# Round 4: does it stop if the export leaves out addons/gdUnit4 and test/?
 name: Debug export crash (temporary)
 
 on: pull_request
@@ -25,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [minimal-scene, no-jolt, no-autoloads]
+        variant: [exclude-gdunit-and-tests, exclude-gdunit, exclude-tests]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -54,29 +55,16 @@ jobs:
           unzip -q -j t.tpz 'templates/web_*' 'templates/version.txt' -d "$dir"
           rm -rf "$work"
 
-      - name: Make a minimal one-scene project with our Web preset
-        if: matrix.variant == 'minimal-scene'
+      # Only changes this CI checkout's preset; nothing is committed.
+      - name: Set the preset's exclude filter
         run: |
-          mkdir -p "$RUNNER_TEMP/minimal"
-          cd "$RUNNER_TEMP/minimal"
-          printf 'config_version=5\n\n[application]\n\nconfig/name="Minimal"\nrun/main_scene="res://main.tscn"\n\n[rendering]\n\nrenderer/rendering_method="gl_compatibility"\n' > project.godot
-          printf '[gd_scene format=3]\n\n[node name="Main" type="Node2D"]\n' > main.tscn
-          cp "$GITHUB_WORKSPACE/hollow-deer/export_presets.cfg" .
-          echo "PROJECT=$RUNNER_TEMP/minimal" >> "$GITHUB_ENV"
-
-      # The next two only change this CI checkout; nothing is committed.
-      - name: Use our project without Jolt physics
-        if: matrix.variant == 'no-jolt'
-        run: |
-          sed -i '/^3d\/physics_engine="Jolt Physics"$/d' hollow-deer/project.godot
-          grep -c Jolt hollow-deer/project.godot || true
-          echo "PROJECT=$GITHUB_WORKSPACE/hollow-deer" >> "$GITHUB_ENV"
-
-      - name: Use our project without autoloads
-        if: matrix.variant == 'no-autoloads'
-        run: |
-          sed -i '/^\[autoload\]$/,/^\[/{/^\[autoload\]$/d;/^[A-Za-z]/d}' hollow-deer/project.godot
-          grep -A3 '^\[application\]' hollow-deer/project.godot; grep -c 'scene_manager\|VFXManager' hollow-deer/project.godot || true
+          case "${{ matrix.variant }}" in
+            exclude-gdunit-and-tests) filter='addons/gdUnit4/*, test/*' ;;
+            exclude-gdunit) filter='addons/gdUnit4/*' ;;
+            exclude-tests) filter='test/*' ;;
+          esac
+          sed -i "s#^exclude_filter=\"\"#exclude_filter=\"$filter\"#" hollow-deer/export_presets.cfg
+          grep '^exclude_filter' hollow-deer/export_presets.cfg
           echo "PROJECT=$GITHUB_WORKSPACE/hollow-deer" >> "$GITHUB_ENV"
 
       - name: Import
