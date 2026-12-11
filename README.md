@@ -55,7 +55,6 @@ I storyboarded the opening and ending (N01) and built how cutscenes play in the 
 - [#21](https://github.com/tseringwolfe/Hollow-Deer/pull/21): Wolf defeat antler drop cutscene and pickup
 - [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37): lore signs and the "A secret tunnel...?" thought bubble in the burrow, and Start now plays the opening cutscene
 - [#79](https://github.com/tseringwolfe/Hollow-Deer/pull/79): deer text bubbles
-- [#84](https://github.com/tseringwolfe/Hollow-Deer/pull/84): step-based `CutsceneDirector`, antler drop moved onto it, new Wolf intro
 
 ### Contributions Outside of Roles
 - [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69), [#80](https://github.com/tseringwolfe/Hollow-Deer/pull/80): tutorial damage no longer carries into Level 1 ([issue #62](https://github.com/tseringwolfe/Hollow-Deer/issues/62))
@@ -131,7 +130,6 @@ Review findings I fixed:
 - [#25](https://github.com/tseringwolfe/Hollow-Deer/pull/25): the cutscene player handled input in the wrong order
 - [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37): seven findings, including canceling a dash and ending an attack before a burrow transition, the maze camera locking after exit, and the exit firing without a real burrow visit
 - [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63): two adjacent spike pits could set the respawn point at the same time
-- [#84](https://github.com/tseringwolfe/Hollow-Deer/pull/84): a dash could resume after a cutscene, and a late camera return could take the camera from a newer shot
 
 On [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13), CodeRabbit flagged the Wolf's bolt aim and the Slime's ledge check. My branch had been built on Gabe's unmerged commits, so that code was his. I sent the two bugs to Gabe instead of changing his scripts in my PR.
 
@@ -142,7 +140,7 @@ After each fix, I re-ran the level tests and the input-driven test bot before pu
 CodeRabbit found the bugs. I decided how to fix each one and where the fix belonged. Claude Code helped write the fixes. I tested and pushed them.
 
 #### Supporting Evidence
-- [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13), [#25](https://github.com/tseringwolfe/Hollow-Deer/pull/25), [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37), [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63), [#84](https://github.com/tseringwolfe/Hollow-Deer/pull/84): review findings fixed
+- [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13), [#25](https://github.com/tseringwolfe/Hollow-Deer/pull/25), [#37](https://github.com/tseringwolfe/Hollow-Deer/pull/37), [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63): review findings fixed
 - [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69): fixing a bug without editing a file I don't own
 - [#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13) review: flagging Gabe's bugs to him
 
@@ -155,7 +153,7 @@ CodeRabbit found the bugs. I decided how to fix each one and where the fix belon
 I kept my work in small feature branches and PRs so it could merge cleanly alongside five other people working in the same levels.
 
 #### Technical Approach
-I opened 15 PRs, and 14 are merged ([#84](https://github.com/tseringwolfe/Hollow-Deer/pull/84) is still open). Each feature had its own branch named after its task (`nithya/l01`, `l03`, `l04`, `q07`, `n02` and so on), and later each one started fresh from `main`. On Dec 7, I split my level work into separate PRs ([#60](https://github.com/tseringwolfe/Hollow-Deer/pull/60) potions, [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63) dirt walls, [#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68) Level 1 difficulty, [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69) tutorial health) instead of one big one, so each could be reviewed and merged on its own. I kept my local Godot MCP tooling files out of every commit, so they never reached the shared repo.
+I opened and merged 14 PRs. Each feature had its own branch named after its task (`nithya/l01`, `l03`, `l04`, `q07`, `n02` and so on), and later each one started fresh from `main`. On Dec 7, I split my level work into separate PRs ([#60](https://github.com/tseringwolfe/Hollow-Deer/pull/60) potions, [#63](https://github.com/tseringwolfe/Hollow-Deer/pull/63) dirt walls, [#68](https://github.com/tseringwolfe/Hollow-Deer/pull/68) Level 1 difficulty, [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69) tutorial health) instead of one big one, so each could be reviewed and merged on its own. I kept my local Godot MCP tooling files out of every commit, so they never reached the shared repo.
 
 #### Development and Iteration
 My first PR ([#13](https://github.com/tseringwolfe/Hollow-Deer/pull/13)) was built on Gabe's unmerged branch, so its diff and review mixed his code with mine. After that, I always branched from `main`.
