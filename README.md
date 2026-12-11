@@ -11,7 +11,16 @@ A 2D dungeon platformer where a deer fights its way through a wolf's dungeon to 
 3. Press F5.
 
 ## Controls
-TODO
+  | Action | Keys |
+  |---|---|
+  | Move | A / D or ← / → |
+  | Jump / wall jump | Space |
+  | Dash | Shift (one air dash until you land) |
+  | Slash | Left-click (aims at the mouse) |
+  | Shoot | Right-click |
+  | Look up / down | Hold W / S while standing still |
+  | Skip tutorial | Hold E |
+  | Pause / skip cutscene | Esc |
 
 ## Known problems
 TODO
@@ -33,4 +42,96 @@ TODO
 
 ## Team Member Contributions
 
-(Enter team member contributions here.)
+Duran Suma
+Tsering Wolfe
+Gabriel Venezia
+Nithya Sunku
+Vivian Truong
+
+## Bhavya Paleru
+### Main Role: User Interface and Input
+I set up the controls, player health and damage, the HUD and the death/restart flow.
+- [#8](https://github.com/tseringwolfe/Hollow-Deer/pull/8) input actions
+- [#30](https://github.com/tseringwolfe/Hollow-Deer/pull/30) 5 HP, damage, invincibility frames, death signal, first HUD
+- [#36](https://github.com/tseringwolfe/Hollow-Deer/pull/36) death screen with Restart and Main Menu
+- [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51) heart HUD, health carries between levels
+- [#40](https://github.com/tseringwolfe/Hollow-Deer/pull/40) health potion and `heal()`
+
+### Sub-Role: Game Feel
+I add/tune game elements such as cameras and hit reactions to make the game more enjoyable.  
+- [#16](https://github.com/tseringwolfe/Hollow-Deer/pull/16) dash and air dash
+- [#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41), [#44](https://github.com/tseringwolfe/Hollow-Deer/pull/44) look up/down camera with smoothing and zoom
+- [#57](https://github.com/tseringwolfe/Hollow-Deer/pull/57) knockback and clearer enemy attack wind-ups
+
+### Contributions Outside of Roles
+- [#66](https://github.com/tseringwolfe/Hollow-Deer/pull/66) potion art and pickup sound
+
+### Competency Claim: Game Design Reasoning — Mastered
+
+**GitHub Username:** bpaleru / usrnme20  
+
+**Relevant Game System(s):** player damage, enemy attack wind-ups, knockback
+
+#### Claim
+I noticed when I was playing I got confused as to what the slime's changing color meant. I decided to have 3 friends playtest and asked them what they thought about the slimes’ actions, colors, and movement, and they also mentioned being confused about what the “blink” and color change meant, and they said they thought it meant the slime was getting hurt or the deer was receiving damage. They also couldn’t clearly tell when they’d been hit. 
+
+I used their feedback and my understanding of UI/UX and game feel to figure out why combat felt confusing, then designed a fix and picked numbers that work with the game's existing systems.
+
+#### Technical Approach
+The slimes wind up for 0.4s (the rats wind up for 0.35s) and hit a small hit box in front of them. The players who playtested would walk at the enemies and couldn’t understand what the existing wind-up mechanisms meant (it would flash brown), so the game was more confusing than it was challenging.
+
+So I fixed both sides of the attack: before the enemies land a hit they flash and squash during the wind-up. I kept the wind-up at 0.4s, so it's easier to read but isn’t easier to dodge (wanted to make sure the game still felt challenging). 
+
+When the enemies land a hit the deer gets knocked back a small amount and can’t move for 0.2 seconds. I chose 0.2s because it's shorter than the 0.5s of invincibility after an attack (so an enemy can’t land multiple hits in a row), so players have enough time to register the hit but they can still regain control while they’re still invincible. The knockback also builds on Gabe’s screen shake, making the player understand that they got hit in multiple feedback modes.
+
+The knockback also pushes the deer out about 32 px, moving it outside of the enemy's reach (about 17 px), unless a wall is in the way. So they can’t immediately get hit by that enemy again after invincibility ends. I also considered implementing contact damage, but then standing inside an enemy would drain all 5 hearts in seconds since each enemy hit would have 0.1 seconds of hit stop and 0.5 seconds of invincibility before the player's next hit can land.
+
+#### Development and Iteration
+My first version used one timer for both the push and the stun. CodeRabbit found three edge cases with dashing, wall jumping, and attack recoil: dashing out of the knockback (https://github.com/tseringwolfe/Hollow-Deer/commit/da8c4b2), a wall jump being overwritten (https://github.com/tseringwolfe/Hollow-Deer/commit/7cd4ba9), and a wall jump plus dash or recoil getting around the stun (https://github.com/tseringwolfe/Hollow-Deer/commit/1fea311). I realized “being pushed” and “being stunned” should be treated as 2 separate ideas, so I had to split them into two timers to fix the last edge case.
+
+#### Testing and Evaluation
+After the changes, I had the same 3 people playtest again. They started backing away when enemies squashed, saying it looked like it was charging up for an attack, which showed the wind-up did help communicate the enemies’ intentions. I also tested getting hit while dashing, next to walls, and during invincibility.
+
+A limitation of this implementation, however, is that the wolf, spikes and pits don't knock you back yet.
+
+#### Your Contribution
+I did the design, reasoning, and playtested the changes to make sure the changes had real impact. I used AI to write most of the code changes, because I wasn't sure where to put them without causing merge conflicts with my teammates' work. I made sure I understood every line, and I playtested and reviewed everything. Gabe made the original tint, shake, hit stop and attack turn-taking.
+
+#### Supporting Evidence
+- [#57](https://github.com/tseringwolfe/Hollow-Deer/pull/57) PR with the problem, and changes
+- [#30](https://github.com/tseringwolfe/Hollow-Deer/pull/30) where the 0.5 s invincibility came from
+- 'docs/player_feedback.md' has the playtesting notes/feedback which inspired me to make this change
+
+
+### Competency Claim: Evaluation and Iteration — Developed
+
+**GitHub Username:** bpaleru / usrnme20  
+
+**Relevant Game System(s):** player camera
+
+#### Claim
+I built a Hollow Knight-style camera, where you press W to look-up and S to look-down, then kept testing it, found problems, and revised it.
+
+#### Technical Approach
+Holding W or S while standing still makes the camera peek up or down. I move the camera's position instead of its offset to make sure the camera doesn’t look outside the level limits.
+
+#### Development and Iteration
+1. I originally wanted to use W/S to zoom in and out, but I realized this didn’t provide any real benefits to the game, and zooming out past 2× could actually show the screen outside the level, so I switched to making them look-up/look-down as Hollow Knight does.
+2. In my first version ([#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41)), looking up/down didn't visibly move the camera much. I first tried 2× zoom when building it, but the view was 324 px tall, and Level 2 is only 352 px tall, so there was really no reason to move. I then tried changing the zoom to 3x and it still didn’t give the hollow-knight platformer feel I wanted, so then I changed it to 4× ([#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51)).
+3. I also added smoothing in the script so it doesn't depend on each level's settings.
+4. CodeRabbit found that switching from W to S skipped the delay, so I reset the timer when the direction changes.
+5. I attached the camera to the levels in a separate PR ([#44](https://github.com/tseringwolfe/Hollow-Deer/pull/44)) to avoid merge conflicts with Nithya's level work.
+
+#### Testing and Evaluation
+Watching people play at the festival, I noticed two problems:
+- Players didn't realize W and S look up and down. A fix would be to mention it in the tutorial (a previous iteration of the tutorial did this, but we removed it since the tutorial got too hard), or to simply replace W as jump and remove S (remove the look-up/down feature since it isn’t that useful for the game at the current stage) 
+- From playtesting I realized 4x zoom felt too zoomed in for the final wolf fight. Players didn't have a lot of room to see the wolf or run away from it.
+
+#### Your Contribution
+I did the design, reasoning, and playtested the changes to make sure the changes had real impact. Nithya made the level cameras and Gabe added screen shake. I used AI to write most of the code changes, because I wasn't sure where to put them without causing merge conflicts with my teammates' work. I made sure I understood every line, and I playtested and reviewed everything.
+
+#### Supporting Evidence
+- [#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41), [#44](https://github.com/tseringwolfe/Hollow-Deer/pull/44) look up/down camera with smoothing and zoom
+- [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51) heart HUD, health carries between levels
+- 'docs/player_feedback.md'
+... 
