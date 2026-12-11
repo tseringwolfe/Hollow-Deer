@@ -1,5 +1,7 @@
 extends Node2D
-## Level 2: a short approach, a checkpoint, then the Wolf arena.
+## Level 2: a parkour run, a short approach, a checkpoint, then the Wolf arena.
+## Parkour run (x < 0): small planks over spikes, a dash gap, then more planks.
+## A fall costs 1 HP and restarts that section.
 ## Approach: wall-jump up the shaft beside the tall block, drop into the dip,
 ## walk under its left wall and wall-jump up the second shaft to the arena
 ## checkpoint. Walking into the arena closes the gate behind the player;
