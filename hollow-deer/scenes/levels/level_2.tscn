@@ -165,6 +165,7 @@ enemies = NodePath("../Enemies")
 position = Vector2(232, 323)
 size = Vector2(112, 26)
 respawn = NodePath("../spikepitrespawn")
+damage = 1
 
 [node name="spikepitrespawn" type="Marker2D" parent="." unique_id=543366624]
 position = Vector2(163, 203)
