@@ -35,9 +35,139 @@ If you used tutorials or other intellectual guidance to create aspects of your p
 
 # Team Member Contributions
 
-Duran Suma
-Gabriel Venezia
 Nithya Sunku
+
+## Duran Suma
+### Main Role: Technical Producer
+My job was keeping the project in one piece and releasable. I set up the folder layout, ownership rules and conventions before most of the game existed, then built debug and release tools for the team and CI that checks every pull request.
+- [#7](https://github.com/tseringwolfe/Hollow-Deer/pull/7): repo scaffold with mirrored `scenes/` and `scripts/` folders, per-folder [`.github/CODEOWNERS`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/CODEOWNERS), [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md), the [`assets/CREDITS.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/assets/CREDITS.md) template, `build/` in `.gitignore`, and Godot's `untyped_declaration` warning
+- [#35](https://github.com/tseringwolfe/Hollow-Deer/pull/35): dev tools. An F1 debug menu ([`debug_menu.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/0cf038c/hollow-deer/scripts/autoload/debug_menu.gd)) with god mode, teleport to any checkpoint, warp to any scene and Wolf phase skip, left out of release exports. Also [`tools/validate.sh`](https://github.com/tseringwolfe/Hollow-Deer/blob/0cf038c/tools/validate.sh) (headless import plus dependency, script and naming checks), [`tools/export.sh`](https://github.com/tseringwolfe/Hollow-Deer/blob/0cf038c/tools/export.sh) (Web and Windows builds) and [`docs/tools.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/0cf038c/docs/tools.md)
+- [#85](https://github.com/tseringwolfe/Hollow-Deer/pull/85): GitHub Actions CI ([`ci.yml`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/workflows/ci.yml)) on every PR and every push to `main`. It runs an import check that loads every scene and script, the gdUnit4 tests with one Godot process per suite, and a Web export uploaded as a downloadable build. The first two runs on `main` after it merged passed all three jobs ([48846476175](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48846476175), [48846898012](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48846898012))
+- [#86](https://github.com/tseringwolfe/Hollow-Deer/pull/86): a throwaway PR that adds a scene pointing at a missing script, to prove CI catches it. Closed without merging
+
+### Sub-Role: Performance Optimization
+The game already ran well. I built a live performance overlay and a repeatable stress test to measure it, and the results showed no optimization was needed. I switched from Analytics and Instrumentation to Performance Optimization because our game didn't need a dedicated analytics system, and a repeatable performance benchmark was more useful to the team.
+- [#82](https://github.com/tseringwolfe/Hollow-Deer/pull/82): F3 performance overlay ([`perf_overlay.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/perf_overlay.gd)) showing FPS, average and worst frame time over a rolling 1 s window, physics time, draw calls, and node and object counts. The worst-frame line turns yellow above 16.7 ms and red above 33.3 ms
+- [#83](https://github.com/tseringwolfe/Hollow-Deer/pull/83): F4 stress test ([`stress_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/stress_test.gd), `scenes/debug/stress_test.tscn`). It runs five 10 s stages with the real player, slime, rat and Wolf scenes and writes one CSV row per stage. [4080784](https://github.com/tseringwolfe/Hollow-Deer/commit/4080784) added the vsync mode to every row
+
+Results from a clean checkout of `main` (1489d36) on my Windows laptop with the Godot 4.7.2 debug build and default settings (8 slimes and 8 rats, 20 VFX bursts per second, first 2 s of each stage not recorded). 
+
+| Stage | vsync on: avg FPS | vsync on: p95 / p99 / worst | vsync off: avg / p95 / p99 / worst | Draw calls (on / off) |
+|---|---|---|---|---|
+| baseline | 60.0 | 17.92 / 18.70 / 19.88 | 0.85 / 1.52 / 2.08 / 10.74 | 7.0 / 7.0 |
+| enemies | 60.0 | 19.43 / 22.22 / 29.64 | 0.85 / 1.68 / 2.31 / 5.90 | 23.2 / 23.2 |
+| wolf_p3 | 60.0 | 18.03 / 18.61 / 19.66 | 1.01 / 1.91 / 2.55 / 7.04 | 12.9 / 9.5 |
+| vfx | 60.0 | 17.84 / 18.47 / 19.89 | 0.93 / 1.63 / 2.25 / 7.57 | 21.7 / 21.2 |
+| combined | 60.0 | 18.42 / 19.52 / 23.95 | 0.91 / 1.72 / 2.46 / 5.02 | 43.0 / 43.7 |
+
+### Contributions Outside of Roles
+- [#14](https://github.com/tseringwolfe/Hollow-Deer/pull/14): wall slide and wall jump in `player.gd`
+- [#43](https://github.com/tseringwolfe/Hollow-Deer/pull/43): checkpoints and respawn. A `Checkpoint` component ([`checkpoint.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/components/checkpoint.gd)), a `CheckpointManager` autoload ([`checkpoint_manager.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/autoload/checkpoint_manager.gd)), and a Respawn at Checkpoint button on Bhavya's death menu
+
+### Competency Claim: Versioning and Team Development - Mastered
+
+**GitHub Username: duran-suma**  
+**Relevant Game System(s): repository layout, ownership rules, pull request workflow, CI**
+
+#### Claim
+I set up the team's Git process at the start so six people could work on separate parts of the game in parallel, and I backed it with CI. I also checked how well the process held up using the repo's own history.
+
+#### Technical Approach
+In my [initial plan](https://docs.google.com/document/d/1q-i-ENYcR0PPbyV41pyZobtCOpHC2uwHk_ZpziRaCaI/edit?tab=t.0) I wrote that six people working in shared scenes would mean merge conflicts, especially in the player and level scenes. In [#7](https://github.com/tseringwolfe/Hollow-Deer/pull/7) I gave every scene and script folder one owner in [`CODEOWNERS`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/CODEOWNERS): player and components to Tsering, enemies and bosses to Gabe, levels to Nithya, UI to Bhavya, assets to Vivian, and tools and docs to me. Then I wrote [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md). We had rules to make sure people's work didn't interfere with each other.
+
+The engineering choice was to assign owners by folder and not by file. `scenes/` and `scripts/` mirror each other, so whoever owns a scene also owns its script, and new files get an owner automatically.
+
+[#85](https://github.com/tseringwolfe/Hollow-Deer/pull/85) adds CI so a broken reference or a failing test shows up on the pull request before anyone pulls it. Godot's `--import` never opens scenes or scripts, so a scene pointing at a missing script imports with exit code 0. The import check therefore also loads every file once ([`load_all_resources.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/ffd759e/tools/ci/load_all_resources.gd)) and fails on errors in the log ([`check_godot_log.sh`](https://github.com/tseringwolfe/Hollow-Deer/blob/ffd759e/tools/ci/check_godot_log.sh)).
+
+#### Development and Iteration
+- My own features went through feature branches and PRs, and each PR names the shared files it touches. #82 and #83 both say "Shared file touched: `project.godot`" (the autoload and input actions only). When `main` moved under #35, I merged it in and resolved the `export_presets.cfg` conflict by keeping main's Web preset from #75 unchanged and adding the Windows preset after it ([a5a7ed7](https://github.com/tseringwolfe/Hollow-Deer/commit/a5a7ed7)).
+- To prove CI catches real breakage, I opened [#86](https://github.com/tseringwolfe/Hollow-Deer/pull/86) with a scene whose script doesn't exist. [CI run 48735982029](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48735982029) failed in Import check with `res://scenes/ci_demo_broken_ref.tscn:6 - Parse Error: [ext_resource] referenced non-existent resource at: res://scripts/ci_demo_missing.gd.`, and Unit tests and Web export were skipped.
+- Tests that already failed on `main` would have made CI red for everyone. I bisected each one to the commit that broke it and listed them in [`known_failing_tests.txt`](https://github.com/tseringwolfe/Hollow-Deer/blob/ffd759e/tools/ci/known_failing_tests.txt), one line per test, to be deleted in the PR that fixes it. CI shows a warning for them on every run.
+- #85 moved the Web export path into the repo's ignored `build/web/` folder. Tsering uploads the itch.io build, so the PR description tells Tsering where the files are now and how to download them from any CI run.
+
+#### Testing and Evaluation
+
+
+- 75 of the 81 PR descriptions use the template's `## Summary` heading.
+- Three commits on `main` mention resolving merge conflicts. None of them touched a `.tscn`, which is what the scene ownership rules were for. The conflicts were in shared scripts (`player.gd`, `title_screen.gd`, `cutscene_player.gd`, `tutorial_test.gd`) and, twice, in `CREDITS.md`.
+- CI has run on `main` since #85 merged. Its first two runs there passed Import check, Unit tests and Web export ([48846476175](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48846476175), [48846898012](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48846898012)).
+
+Shared scripts and the single credits table still conflicted, so next time I'd split credits into one file per owner. The weak point was human review, it took a lot of time manually reviewing Pr's. It slowed down the process a lot, especially when people's schedules didn't line up, so at times we'd have to wait for a review.
+
+#### Your Contribution
+I wrote #7 (the ownership map, conventions and folder scaffold), #85 and #86. Claude Code helped with debugging and with making sure CI runs cleanly on GitHub. I checked each run's results and ran the full test suite on `main` myself to find the tests that already failed.
+
+#### Supporting Evidence
+- [#7](https://github.com/tseringwolfe/Hollow-Deer/pull/7), [`CODEOWNERS`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/CODEOWNERS), [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md): the ownership and workflow rules
+- [#85](https://github.com/tseringwolfe/Hollow-Deer/pull/85) and its passing [CI run 48735947356](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48735947356): the CI itself
+- [#86](https://github.com/tseringwolfe/Hollow-Deer/pull/86) and its failing [CI run 48735982029](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48735982029): proof that CI catches a broken reference
+- [a5a7ed7](https://github.com/tseringwolfe/Hollow-Deer/commit/a5a7ed7): a merge conflict I resolved
+
+### Competency Claim: Debugging and Testing - Mastered
+
+**GitHub Username: duran-suma**  
+**Relevant Game System(s): performance overlay, stress test**
+
+#### Claim
+I built a repeatable benchmark that measures the game's heaviest situations under the same conditions every run. I used it to show that Hollow Deer doesn't need optimization, and I documented where its limits are.
+
+#### Technical Approach
+I built a benchmark because a one-off profiler session measures whatever happened to be on screen during that session, so its numbers can't be compared with the next session's. The stress test fixes the load: the same arena, the same spawn seed (reseeded every stage), the player reset to the same spot, the first 2 s of each stage dropped, and the same five stages in the same order (baseline, enemies, the Wolf in phase 3, VFX, and all of them combined). Every run writes a CSV, so two runs can be compared row by row. 
+
+One engineering choice is where frame time comes from. [`perf_overlay.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/perf_overlay.gd) `_process()` uses `Time.get_ticks_usec()`, not `delta`. Gabe's hit stop sets `Engine.time_scale` to 0.05, which scales `delta`, so a slow frame during a hit would read 20× faster than it really was. The stress test's stage clock uses the same real frame time.
+
+[`stress_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/stress_test.gd) reports p95, p99 and worst frame (`_percentile()`, nearest rank) along with the average, because a 60 FPS average can hide hitches. It also guards against invalid runs. `_physics_process()` keeps the player alive with Bhavya's public `heal()` and drives Gabe's Wolf to phase 3 through `take_damage()`. A Wolf stage's clock starts only once the Wolf is in phase 3. A row is marked not valid if the Wolf never gets there or the player dies.
+
+#### Development and Iteration
+- The Wolf's fight music kept playing into later stages and skewed their numbers, so `_clear_stage()` now stops the music between stages.
+- My first runs mixed vsync on and off in the same folder of CSVs, with nothing in the file to tell them apart. With vsync on, the average frame is 16.67 ms in every stage because the game mostly waits for the display, so those rows say little about the game's own cost. [4080784](https://github.com/tseringwolfe/Hollow-Deer/commit/4080784) adds a `vsync` column to every row and to the on-screen "Done" line.
+
+#### Testing and Evaluation
+- [`test/perf_overlay_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/perf_overlay_test.gd) (5 tests) checks that the overlay loads on layer 100, keeps running while paused, toggles with F3, returns numbers from `get_stats()` while hidden, and turns a 50 ms frame red. [`test/stress_test_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/stress_test_test.gd) runs all five stages at 0.5 s each and checks the CSV header, five rows in order, numeric stats, the Wolf in phase 3, the player alive at the end, and the F4 binding.
+- In the results table under Sub-Role, every stage holds 60 FPS with vsync on. The worst single frame was 29.64 ms in the enemies stage, under the 33.3 ms red line, and p99 stayed at or below 22.22 ms. With vsync off, the heaviest stage was `wolf_p3` at 1.01 ms average and 2.55 ms p99, about 6× under the 16.7 ms budget for 60 FPS. The combined stage has about 6× the draw calls of baseline (43.7 vs 7.0) and 5× the nodes (242 vs 48) but costs only 0.06 ms more per frame on average, so I left the code as it was.
+- The vsync-off run reported in #83 measured 0.35 ms baseline and 0.54 ms combined on the same laptop. The run in the table gave 0.85 and 0.91. Absolute times moved by more than 2× between sessions, so I only compare stages within one run.
+- Limits: I only ran the default load and didn't raise `enemy_count` or `vfx_per_second` to find where frame time crosses 16.7 ms. All numbers are from a Windows debug build, not the web export.
+
+#### Your Contribution
+I designed the overlay and the stress test: the stages, what each row records, and the validity checks. Claude Code helped with debugging and making sure the tests didn't create merge conflicts. I ran the tests and the stress test myself and read the results.
+
+#### Supporting Evidence
+- [#82](https://github.com/tseringwolfe/Hollow-Deer/pull/82), [`perf_overlay.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/perf_overlay.gd): real-clock frame timing and warning thresholds
+- [#83](https://github.com/tseringwolfe/Hollow-Deer/pull/83), [`stress_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/stress_test.gd): fixed stages, percentiles, validity checks
+- [4080784](https://github.com/tseringwolfe/Hollow-Deer/commit/4080784): the fix for mixed vsync runs
+- [`perf_overlay_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/perf_overlay_test.gd), [`stress_test_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/stress_test_test.gd): automated tests
+- The results table under Sub-Role: the measurements
+
+### Competency Claim: Code Standards and Review - Developed
+
+**GitHub Username: duran-suma**  
+**Relevant Game System(s): checkpoints, team conventions**
+
+#### Claim
+I wrote the team's script standards. I also used specific review feedback to fix two real bugs in my checkpoint system, and I pushed back with evidence when a finding was already handled.
+
+#### Technical Approach
+The script rules in [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md) (from #7) are: one controller script per scene, on the root node; a fixed member order (signals, enums, constants, `@export` vars, public vars, private vars, `@onready` vars, `_ready`, then the other methods); `%UniqueName` node references with `assert` on required exports in `_ready`; and snake_case file names, with PascalCase only for `class_name`. #7 also turned on Godot's `untyped_declaration` warning in `project.godot`, so untyped variables show up in the editor.
+
+CodeRabbit's review of [#43](https://github.com/tseringwolfe/Hollow-Deer/pull/43) found two bugs in `checkpoint.gd`:
+1. [Major](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4815372187): touching checkpoint A, then B, then A again left the save at B, because a set-once `_activated` flag ignored the second entry into A.
+2. [Minor](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4815372194): after touching A and then B, both kept the active tint, so the tint couldn't show the player where they'd respawn.
+
+[d3b4446](https://github.com/tseringwolfe/Hollow-Deer/commit/d3b4446) fixes both. `_on_body_entered()` now registers the checkpoint on every entry, and `CheckpointManager.set_checkpoint()` returns early if the save is unchanged. Each checkpoint listens to `CheckpointManager.checkpoint_set` (`_on_checkpoint_set()`) and restores its original colors when another checkpoint becomes active. The engineering choice was to drive the tint from the manager's signal instead of each checkpoint's own flag, so the manager's saved scene and name are the only source of truth. That also follows the "signals go up" rule.
+
+#### Development and Iteration
+A [third CodeRabbit comment](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4819856112) said the saved checkpoint would survive going back to the main menu and starting a new game. I checked, and [replied](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4883378664) that `CheckpointManager._on_scene_changed()` already clears it, because every scene change goes through Nithya's `SceneManager.change_scene()`. CodeRabbit agreed. On [#35](https://github.com/tseringwolfe/Hollow-Deer/pull/35), CodeRabbit requested changes four times, and I addressed them in [446f68d](https://github.com/tseringwolfe/Hollow-Deer/commit/446f68d), [797e2e7](https://github.com/tseringwolfe/Hollow-Deer/commit/797e2e7), [bcf5ec5](https://github.com/tseringwolfe/Hollow-Deer/commit/bcf5ec5) and [cbd0937](https://github.com/tseringwolfe/Hollow-Deer/commit/cbd0937).
+
+#### Testing and Evaluation
+I tested #43 by hand: the touched checkpoint turns green and stays green, dying in a pit fades back to the saved checkpoint, and walking past an earlier checkpoint without touching it still respawns at the last one touched. The A, then B, then A case from the review isn't on that list, and there's no automated checkpoint test, so that fix was only checked by hand. Most of my evidence here is about using review, not giving it: my reviews of #2, #3 and #6 were short approvals. That's why I'm claiming Developed.
+
+#### Your Contribution
+I wrote `checkpoint.gd`, `checkpoint_manager.gd` and the conventions. CodeRabbit found the two bugs and I wrote the fixes.
+
+#### Supporting Evidence
+- [d3b4446](https://github.com/tseringwolfe/Hollow-Deer/commit/d3b4446), [`checkpoint.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/components/checkpoint.gd): the review fixes
+- [My reply on #43](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4883378664): pushing back on a finding with evidence
+- [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md): the script standards
 
 ## Tsering Wolfe
 ### Main Role: Gameplay Systems Programmer
@@ -334,6 +464,7 @@ I built on teammates’ movement mechanics, level layouts, enemy behavior, and a
 - [PR #64: Tutorial difficulty adjustment](https://github.com/tseringwolfe/Hollow-Deer/pull/64): Shows a decision to preserve a mechanic while reducing consecutive execution demands.
 - [Combat revision commit](https://github.com/tseringwolfe/Hollow-Deer/commit/bfd2378): Shows the animation timing and hitbox changes behind the combat readability decision.
 
+
 ## Vivian Truong
 ### Main Role: Technical Artist  
 As a technical artist, my role was to bridge the gap between the code of the game and its visuals. While other members of my team set up core aspects of the game through code, I worked mostly on the visual aspect of the game, including: 
@@ -552,6 +683,244 @@ I did the design, reasoning, and playtested the changes to make sure the changes
 - [#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41), [#44](https://github.com/tseringwolfe/Hollow-Deer/pull/44) look up/down camera with smoothing and zoom
 - [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51) heart HUD, health carries between levels
 - 'docs/player_feedback.md'
+
+## Gabriel Venezia
+### Main Role: Enemy AI and Combat
+I built the enemies, the Wolf boss and the systems that connect them to the rest of the game.
+- [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11) EnemyBase, Slime and the three-phase Wolf boss with its health bar
+- [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22) enemy fixes from review
+- [#28](https://github.com/tseringwolfe/Hollow-Deer/pull/28) tests for enemies, the Wolf and the boss health bar
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) Wolf reset on player death and a playtest logger
+- [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31) the Rat
+- [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) shared attack limit so enemies take turns
+- [#54](https://github.com/tseringwolfe/Hollow-Deer/pull/54) real Rats in the levels
+
+### Sub-Role: Player Movement and Game Feel
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) Hollow Knight-style movement and melee: variable jump, up/down slashes, bounce, hit stop, screen shake
+- [#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49) tutorial level
+- [#50](https://github.com/tseringwolfe/Hollow-Deer/pull/50) spikes in Level 1's dash gap
+
+### Contributions Outside of Roles
+- [#47](https://github.com/tseringwolfe/Hollow-Deer/pull/47) sound effects, music and credits screen
+- [#48](https://github.com/tseringwolfe/Hollow-Deer/pull/48) Glock and ammo drops
+- [#55](https://github.com/tseringwolfe/Hollow-Deer/pull/55) ammo icon and low health glow
+- Reviewed [#12](https://github.com/tseringwolfe/Hollow-Deer/pull/12), [#17](https://github.com/tseringwolfe/Hollow-Deer/pull/17), [#18](https://github.com/tseringwolfe/Hollow-Deer/pull/18) and [#53](https://github.com/tseringwolfe/Hollow-Deer/pull/53)
+
+### Competency Claim: System Interrelations — Mastered
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** enemy attacks, shared attack limit, Wolf boss reset, player death
+
+#### Claim
+Fights have 2 or 3 enemies, and they could all hit the player at the same moment. Each enemy already had its own cooldown, but a cooldown only knows about one enemy, so it couldn't fix a problem with the group. I also found that the Wolf fight didn't reset when the player died. I fixed both by deciding which system should own each part.
+
+#### Technical Approach
+EnemyBase keeps one shared list of who's attacking, and only 2 enemies can be on it at once. An enemy in range without a free spot stands still facing the player until one opens. Because it's in EnemyBase, the Slime and Rat get it automatically. The Wolf is left out since it fights alone.
+
+I picked 2 because with 1 the enemies looked like they were waiting in line, and with 3 the limit wouldn't change anything since most fights have 3 or fewer. I thought about having waiting enemies back up or circle, but that needs more ledge and wall checks, and more movement makes it harder to see who's about to attack. The downside is they can look a little passive.
+
+For the Wolf, it used to reset only when the player was deleted. Level 1 respawns the player by moving them, so the player is never deleted and the Wolf kept fighting with spikes out. I thought about making the Wolf watch for player death itself, but then it would need to know how every level handles dying. The level already knows, so now the level calls `reset_fight()` and the Wolf only handles what resetting means (health, phase, bolts, spikes).
+
+#### Development and Iteration
+The biggest risk with the attack limit was an enemy taking a spot and never giving it back, which would stop everyone else from attacking. So a spot is freed when the attack ends, when the enemy gets hit, when it dies, and when it leaves the scene, so reloading a level can't leave one stuck. CodeRabbit pointed out that my death test would still pass even if only leaving the scene freed the spot, so it wasn't really testing death. I changed it so it fails in that case ([7d0c099](https://github.com/tseringwolfe/Hollow-Deer/commit/7d0c099)).
+
+For the Wolf, I kept the old "player deleted" check as a backup, and calling reset before the fight or after the Wolf is dead does nothing. While working on this I found that the Level 2 arena gate only opens when you win, but the checkpoint is outside it, so a player who died would be locked out. I flagged it for Nithya and suggested opening the gate when the fight resets.
+
+#### Testing and Evaluation
+Attack limit tests: 3 enemies around the player with at most 2 attacking and the third still getting a turn, a waiting enemy staying still, and an enemy dying mid-attack freeing its spot. I also added a Rat and a group of three to the enemy sandbox to watch the turn-taking in play. Wolf reset tests: reset after the player is moved instead of deleted, and reset before the fight and after the Wolf dies. Bhavya later built her knockback and wind-up changes ([#57](https://github.com/tseringwolfe/Hollow-Deer/pull/57)) on top of the turn-taking without changing it.
+
+A limitation is that waiting enemies don't reposition, so they can look passive.
+
+#### Your Contribution
+I found both problems and made the design decisions above. Claude Code helped write the code and tests. I reviewed and ran them.
+
+#### Supporting Evidence
+- [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) shared attack limit and tests
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) Wolf reset and tests
+- [7d0c099](https://github.com/tseringwolfe/Hollow-Deer/commit/7d0c099) death test fix
+
+### Competency Claim: Game Systems — Mastered
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** enemy AI, Slime, Rat, Wolf boss
+
+#### Claim
+I built the enemy roster so each enemy is a different problem for the player, and so the rules change how fights play out when they work together.
+
+#### Technical Approach
+All regular enemies share one state machine in EnemyBase: idle, chase, attack, hurt and dead. They patrol around where they spawn, chase you when you're close, and keep chasing for a moment after you leave instead of giving up instantly. Before attacking they flash a color so you can react, and hitting them during the windup cancels the attack. They stop at ledges and walls instead of walking off or into them.
+
+The Slime and Rat both have 2 health, so I made them different through movement instead of toughness. The Slime hops at you with pauses in between and has to be right next to you, so it's about spacing. The Rat is faster than the basic grunt (65 speed vs 40). When you're within 40 pixels it crouches for 0.35 seconds, then dashes at you and bites once. It ignores you if you're on a ledge above it. I made it lock its direction when it crouches, so the counter is to jump over it or get behind it.
+
+The Wolf has three phases, and each adds an attack: swipe and thrust, then magic bolts, then antler spikes from the floor. Attacks get faster each phase, and it can't be hurt while roaring between phases, which gives the player a breather and marks the change.
+
+#### Development and Iteration
+Once enemies fought together, the rules started affecting each other:
+- Dodging one enemy can put you next to another, like jumping a Rat and landing by a Slime.
+- With the attack limit, you deal with overlapping attacks but not the whole group.
+- Hitting an enemy cancels its windup and frees its attack spot, so a waiting enemy can step in. Who you hit first matters.
+- Knockback pushed enemies off ledges and into walls, and enemies froze when their way home was blocked. I fixed both in [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22).
+
+#### Testing and Evaluation
+I tested the enemies in sandbox scenes and with tests ([#28](https://github.com/tseringwolfe/Hollow-Deer/pull/28), [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31)). To see if the Wolf was fair, I logged 20 of my own runs ([#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29)). Thrust caused the most hits (35 of 59) but only landed about 28% of the time, because the Wolf uses it so much, while magic bolt landed half the time. So thrust is a problem because of how often it's used, not because it's hard to dodge. That's what I'd tune next. I haven't changed the balance yet.
+
+#### Your Contribution
+I designed how each enemy acts and how they work together. Claude Code helped write the code. I reviewed and tested it.
+
+#### Supporting Evidence
+- [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11) EnemyBase, Slime and Wolf
+- [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22) enemy fixes
+- [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31) Rat
+- [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) attack limit
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) fight logger
+
+### Competency Claim: Debugging and Testing — Mastered
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** enemies, Wolf boss, player movement, tutorial, gun
+
+#### Claim
+I set up testing for my parts of the game as a whole, chose how to test each part based on what could go wrong, and built a logger for things tests can't show.
+
+#### Technical Approach
+For the player, my tests press the actual input buttons instead of calling functions like `jump()` directly. Calling the function only proves the function works and could pass even if the button did nothing. Pressing the button goes through the same code the player uses, so it also tests holding vs tapping jump. The gun test presses the shoot action and separately checks that right click is mapped to it. The tutorial tests play through rooms with real input and check that you can't cross each pit without the move it teaches.
+
+For the enemies and the Wolf I did the opposite and used a fake player, because there I'm testing the AI and want every test to start the same way.
+
+#### Development and Iteration
+I tested failure cases, not just the normal ones. For the attack limit I tested an enemy dying mid-attack. When CodeRabbit pointed out that test would pass even if only leaving the scene freed the spot, I changed it so it fails in that case ([7d0c099](https://github.com/tseringwolfe/Hollow-Deer/commit/7d0c099)). For the Rat I tested it missing a player who got behind it and stopping at a ledge. For the Wolf reset I tested the player being moved instead of deleted, and reset before the fight and after the Wolf dies.
+
+#### Testing and Evaluation
+By the tutorial PR the full test run was 121 tests. The only failure was a Level 2 test that already failed on main, and I noted that in the PR so nobody thought I broke it.
+
+Tests could tell me the Wolf worked, but not if the fight was fair. So I built a logger ([#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29)) that saves one row per fight: won, reset or quit, time and hits per phase, and how often each attack was used and landed. In 20 of my own runs, thrust caused the most hits but only landed about 28% of the time, while magic bolt landed half the time. No pass/fail test would show that.
+
+#### Your Contribution
+I decided what to test and how. Claude Code helped write the tests and the logger. I reviewed and ran them.
+
+#### Supporting Evidence
+- [#28](https://github.com/tseringwolfe/Hollow-Deer/pull/28) enemy, Wolf and health bar tests
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) logger and reset tests
+- [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31) Rat tests
+- [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) attack limit tests
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) movement tests
+- [#48](https://github.com/tseringwolfe/Hollow-Deer/pull/48) gun tests
+- [#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49) tutorial tests
+
+### Competency Claim: Interaction Loops — Mastered
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** Wolf boss fight, boss health bar, down slash bounce
+
+#### Claim
+I wanted the Wolf fight to be something the player has to read and respond to, not just survive. Each phase changes what the player is watching for, and the game gives feedback so they can tell what's coming next.
+
+#### Technical Approach
+The Wolf has three phases, and each one adds an attack: swipe and thrust, then magic bolts, then antler spikes from the floor. Attacks speed up each phase, so the player can't keep the same rhythm the whole fight.
+
+The game tells the player what's happening at each step:
+- Before an attack, the Wolf winds up with a color tint, so the player can see it coming and dodge.
+- Between phases the Wolf roars and can't be hurt. That marks the change and gives the player a moment to get ready for the new attack.
+- The boss health bar ([#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11)) fades in when the fight starts, shows a trail behind each hit, has ticks marking where the next phase starts, and changes color each phase. So the player can see how close they are to the next phase and plan for it.
+
+The player's loop also changes with the movement I added in [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46). Down slashing an enemy bounces you up and gives back your air dash, so attacking from above becomes a way to stay out of reach.
+
+#### Development and Iteration
+I made the fight reset fully if the player dies ([#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29)), so each attempt starts from phase 1 with no leftover spikes or bolts. Otherwise a retry wouldn't be a fair second try at reading the fight. When I added the down slash bounce, I noted that bouncing on the Wolf's head might make the fight too easy and flagged it to check in playtesting.
+
+#### Testing and Evaluation
+To see how the loop actually played, I built a logger ([#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29)) that records each attempt. In 20 of my own runs, 11 never got past phase 1, so the first phase is where the fight is hardest to learn. Thrust caused the most hits (35 of 59) but only landed about 28% of the time, while magic bolt landed half the time. That tells me thrust hurts because the Wolf uses it so often, not because it's hard to read. To make phase 1 easier to learn, I'd have the Wolf use thrust less often instead of making it weaker. I haven't made that change yet.
+
+#### Your Contribution
+I designed the Wolf's phases, its telegraphs and the health bar, and analyzed the logged runs. Claude Code helped write the code. I reviewed and tested it.
+
+#### Supporting Evidence
+- [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11) Wolf phases and boss health bar
+- [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29) fight reset and logger
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) down slash bounce
+
+### Competency Claim: Design Context — Developed
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** player movement, melee, tutorial
+
+#### Claim
+Our game is a dungeon platformer inspired by Hollow Knight, but our movement felt basic compared to it. I changed the movement and combat to play more like Hollow Knight, then changed the levels to fit.
+
+#### Technical Approach
+You can tap for a small hop or hold for a full jump, and you get a little extra time to jump after walking off a ledge or just before landing. You can slash up and down, and down slashing an enemy bounces you up and gives your air dash back, so attacking also helps you move around. Hit stop and screen shake make hits feel stronger.
+
+#### Development and Iteration
+Since the moves changed how levels play, I made a tutorial ([#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49)) with one room per move, and added spikes to a gap in Level 1 ([#50](https://github.com/tseringwolfe/Hollow-Deer/pull/50)) because the higher jump let you skip the dash.
+
+I thought about keeping the simple version (one jump height, sideways attacks only), but it didn't feel like the game we were going for, and without the bounce there's no reason to attack while moving.
+
+#### Testing and Evaluation
+I wrote 10 movement tests (jump height, late and early jumps, fall speed, slashes and the bounce) and tried it in Level 1. I also noted in the PR that bouncing on the Wolf's head might make the fight easier.
+
+#### Your Contribution
+I decided what to change and why. Claude Code helped write the code and tests.
+
+#### Supporting Evidence
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) movement and melee
+- [#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49) tutorial
+- [#50](https://github.com/tseringwolfe/Hollow-Deer/pull/50) Level 1 spikes
+
+### Competency Claim: Code Standards and Review — Developed
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** team code review
+
+#### Claim
+I gave reviews that led to changes, fixed problems reviewers found in my code, and followed our team's conventions.
+
+#### Technical Approach
+I reviewed Tsering's player tests in [#17](https://github.com/tseringwolfe/Hollow-Deer/pull/17) and asked for changes, like a hard-coded wall position that would break if the level changed. Tsering fixed them ([ebaf900](https://github.com/tseringwolfe/Hollow-Deer/commit/ebaf900)) and I approved it after. I also reviewed #12, #18 and #53.
+
+#### Development and Iteration
+On [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11), Tsering's review caught that the Wolf's spikes weren't cleared when it died and slimes could stick to walls. I fixed both ([bada430](https://github.com/tseringwolfe/Hollow-Deer/commit/bada430)). In [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22) I fixed two bugs CodeRabbit found in my enemy code and explained what caused each one.
+
+#### Testing and Evaluation
+My code follows our [conventions.md](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md), like one level of inheritance (EnemyBase → Slime) and signals going up to the parent. In my PRs I listed whose files I touched and warned about likely merge conflicts.
+
+#### Your Contribution
+I wrote the review comments and made the fixes. CodeRabbit (an AI review bot) found the #22 bugs, and Claude helped me pick things to point out on #17.
+
+#### Supporting Evidence
+- [#17](https://github.com/tseringwolfe/Hollow-Deer/pull/17) review I gave
+- [#11](https://github.com/tseringwolfe/Hollow-Deer/pull/11) and [#22](https://github.com/tseringwolfe/Hollow-Deer/pull/22) reviews I addressed
+
+### Competency Claim: Versioning and Team Development — Developed
+
+**GitHub Username:** gabe-ven
+
+**Relevant Game System(s):** team Git workflow
+
+#### Claim
+With six people working in the same Godot project, the main risks were merge conflicts in shared scripts and features landing in the wrong order. I organized my work so teammates could review and merge it safely.
+
+#### Technical Approach
+Every change was on its own feature branch (for example `gabe/enemy-ai`, `gabe/attack-token`, `gabe/movement`, `gabe/tutorial`) and went in through a pull request. When one feature depended on another, I stacked the PRs and said what to merge first: #29 was stacked on #28, #31 on #29, and #32 on #31. #49 (tutorial) was stacked on #46 (movement) because it teaches the new moves. After each earlier PR merged, I changed the next PR's base to `main`.
+
+#### Development and Iteration
+Before opening PRs that touched other people's files, I listed whose files changed and what to check. In #46 I told Tsering, Bhavya, Vivian and Nithya exactly what changed in their scripts, and warned that #35 and #37 also edit `player.gd`. In #49 I warned Nithya that her #37 changes the same Start button. I merged `main` into my branches to keep them current and resolved the conflicts there instead of on `main`. When my work needed changes in scenes I didn't own, I left instructions instead of editing them, following our rule to not edit scenes you don't own (for example, the Rat follow-up in #31 and the Level 2 steps in #29). For Vivian's rat sprite (#53), I merged `main` into her branch, merged it, then swapped the placeholder rats for the real ones in #54.
+
+#### Testing and Evaluation
+I ran the full test suite before merging and listed the results in each PR, including tests that were already failing on `main`, so nobody thought my change broke them.
+
+#### Your Contribution
+I managed my branches, PRs and merges myself and wrote the PR descriptions and warnings to teammates.
+
+#### Supporting Evidence
+- [#28](https://github.com/tseringwolfe/Hollow-Deer/pull/28), [#29](https://github.com/tseringwolfe/Hollow-Deer/pull/29), [#31](https://github.com/tseringwolfe/Hollow-Deer/pull/31), [#32](https://github.com/tseringwolfe/Hollow-Deer/pull/32) stacked PRs
+- [#46](https://github.com/tseringwolfe/Hollow-Deer/pull/46) and [#49](https://github.com/tseringwolfe/Hollow-Deer/pull/49) conflict warnings to teammates
+- [#53](https://github.com/tseringwolfe/Hollow-Deer/pull/53) and [#54](https://github.com/tseringwolfe/Hollow-Deer/pull/54) merging Vivian's sprite and using it
 
 ## Credits and licenses
 Outside assets are listed in [`hollow-deer/assets/CREDITS.md`](hollow-deer/assets/CREDITS.md).
