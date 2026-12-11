@@ -9,6 +9,10 @@ Hollow Deer is a 2D dungeon combat platformer inspired by Hollow Knight where yo
 [Proposal](https://docs.google.com/document/d/1q-i-ENYcR0PPbyV41pyZobtCOpHC2uwHk_ZpziRaCaI/edit?tab=t.0)  
 [Press kit](https://duran-suma.github.io/hollow-deer-press-kit/)  
 [Trailer](https://github.com/tseringwolfe/Hollow-Deer/releases/download/trailer/Hollow_Deer_Trailer.mp4)  
+
+## Graded release
+The graded release is the commit on `main` titled "Graded release".
+
 ## Godot version
 4.7
 
