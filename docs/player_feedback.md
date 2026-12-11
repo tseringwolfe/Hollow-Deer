@@ -118,3 +118,77 @@
   - Character controls very poorly; speed is far too high, especially with lack of acceleration, making precision is impoosible
   - Parkour is too cheese-able ("It's like hold W key and run through game without thinking")
 - Improve clarity of player damage; too hard to distinguish from boss damage in boss fight
+
+---
+### A.Z.
+**Team member** Bhavya Paleru  
+
+**Points of confusion:**  
+- Struggled to finish the tutorial, felt it was much harder than both levels, especially the crystal jumps
+- Originally didn't understand what the slimes changing color meant, wasn't sure if they were taking damage or if the player was taking damage ("why is it doing that, am I dying is it dying")
+
+**Highlights:** 
+- Liked the storyline, felt motivated to get the antlers back for the deer
+- Thought the art/sprites/cutscenes were really immersive
+
+**Bugs Found:**  
+- N/A
+
+**Suggestions:**   
+- Make the levels longer/more spaced out at first so the players get a change to accustom themselves to the game
+
+---
+
+### A.S.
+**Team member** Bhavya Paleru  
+
+**Points of confusion:**  
+- Also struggled to finish the tutorial, gave up after trying to jump over the crystals a couple times
+- Also a bit confused about the enemies feedback
+
+**Highlights:** 
+- Really liked the art and cutscenes
+
+**Bugs Found:**  
+- N/A
+
+**Suggestions:**   
+- Add more to the levels, more enemies would make the game feel even harder since right now the boss is super hard and the other enemies are lighter
+
+---
+
+### P.M.
+**Team member** Bhavya Paleru  
+
+**Points of confusion:**  
+- Also found the slime feedback a little confusing
+
+**Highlights:** 
+- Was very excited to use the gun, used all of the bullets immediately
+
+**Bugs Found:**  
+- Didn't realize the gun was only unlocked if you killed enemies, they just went through the first level without killing any enemies and didn't unlock it at first
+
+**Suggestions:**   
+- Add something in the tutorial or level 1 that tells players the gun is only unlocked when you kill enemies
+- The gun and scythe were a bit hard to use interchangeably on trackpad, maybe map them to keys as well
+
+---
+
+### J.L.
+**Team member** Bhavya Paleru  
+
+**Points of confusion:**  
+- N/A
+
+**Highlights:** 
+- Really liked the art/visuals, liked the inclusion of the gun
+- Really liked the boss battle, said it felt adequately challenging
+
+**Bugs Found:**  
+- If you just stand on top of the wolf you can hit it repeatedly, it makes it much easier to win
+- Missed the secret burrow because they just jumped over the wall gap
+
+**Suggestions:**   
+- "Make the hit boxes a bit more accurate/clear"
+- Zoom the camera out so the player can see the obstacles better or give them a little more time to assess danger ("I kept running forward immediately and kept dying cuz you’re super close to a ledge where you need to sprint jump otherwise you are in spikes")
