@@ -1,56 +1,48 @@
 @tool
 class_name LoreSign
 extends Area2D
-## A carved stone tablet. Its text fades in above it while the player stands near.
+## A carved stone tablet. Its text fades in at the bottom of the screen while the player stands near.
 
 @export_multiline var text: String = ""
+## No longer used (the text box sizes itself); kept so scenes that set it still load.
 @export var text_width: float = 150.0
 
-var _label: Label
-var _fade: Tween
+## Same bottom-of-screen box the tutorial uses, so the text is drawn in screen
+## space and stays sharp under the 2x camera zoom.
+const PROMPT_SCENE := preload("res://scenes/ui/tutorial_prompt.tscn")
+## Lines longer than this wrap inside a box this wide (screen pixels).
+const WRAP_CHARS := 60
+const WRAP_WIDTH := 900.0
+
+var _prompt: TutorialPrompt
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	_label = Label.new()
-	_label.text = text
-	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.custom_minimum_size = Vector2(text_width, 0)
-	_label.add_theme_font_size_override("font_size", 8)
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.05, 0.04, 0.08, 0.88)
-	box.border_color = Color(0.6, 0.5, 0.35)
-	box.set_border_width_all(1)
-	box.set_content_margin_all(4)
-	_label.add_theme_stylebox_override("normal", box)
-	_label.z_index = 20
-	_label.modulate.a = 0.0
-	_label.visible = false
-	add_child(_label)
+	_prompt = PROMPT_SCENE.instantiate()
+	add_child(_prompt)
+	# Sit at the top of the screen instead of the bottom like the tutorial.
+	var panel := _prompt.get_node("%Panel") as Control
+	panel.anchor_top = 0.0
+	panel.anchor_bottom = 0.0
+	panel.offset_top = 50.0
+	panel.offset_bottom = 110.0
+	panel.grow_vertical = Control.GROW_DIRECTION_END
+	if text.length() > WRAP_CHARS:
+		var label := _prompt.get_node("%Label") as RichTextLabel
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = WRAP_WIDTH
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
 
 func _on_body_entered(_body: Node2D) -> void:
-	_label.visible = true
-	_label.reset_size()
-	_label.position = Vector2(-_label.size.x * 0.5, -20.0 - _label.size.y)
-	_fade_to(1.0)
+	_prompt.show_text("[center]%s[/center]" % text)
 
 
 func _on_body_exited(_body: Node2D) -> void:
-	_fade_to(0.0)
-
-
-func _fade_to(alpha: float) -> void:
-	if _fade != null:
-		_fade.kill()
-	_fade = create_tween()
-	_fade.tween_property(_label, "modulate:a", alpha, 0.25)
-	if alpha == 0.0:
-		_fade.tween_callback(func() -> void: _label.visible = false)
+	_prompt.hide_text()
 
 
 func _draw() -> void:
