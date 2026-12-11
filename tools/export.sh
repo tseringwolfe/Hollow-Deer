@@ -58,9 +58,13 @@ COMMIT="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown
 if [ "$FRESH" -eq 1 ]; then
 	TMP="$(mktemp -d)"
 	trap 'rm -rf "$TMP"' EXIT
-	echo "Cloning the last commit ($COMMIT) into $TMP ..."
+	echo "Cloning the last commit into $TMP ..."
 	git clone --quiet "$REPO_ROOT" "$TMP/repo" || exit 1
 	PROJECT="$TMP/repo/hollow-deer"
+	# Read the commit from the clone, so BUILD_COMMIT.txt names what was
+	# actually built even if HEAD moves while the clone is running.
+	COMMIT="$(git -C "$TMP/repo" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+	echo "Exporting commit: $COMMIT"
 elif [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/null)" ]; then
 	COMMIT="$COMMIT-dirty"
 	echo "NOTE: building your working copy, which has uncommitted changes."
@@ -106,7 +110,11 @@ export_one() {
 		FAILED=1
 		return
 	fi
-	printf 'commit: %s\nmode: %s\n' "$COMMIT" "$MODE_LABEL" > "$out_dir/BUILD_COMMIT.txt"
+	if ! printf 'commit: %s\nmode: %s\n' "$COMMIT" "$MODE_LABEL" > "$out_dir/BUILD_COMMIT.txt"; then
+		echo "Could not write ${out_dir#"$REPO_ROOT"/}/BUILD_COMMIT.txt for $preset. Not zipping."
+		FAILED=1
+		return
+	fi
 	# The handoff path uploads a zip, so a missing zip is a hard failure
 	# instead of a silent skip. Delete the old archive only after a new one
 	# is in hand.

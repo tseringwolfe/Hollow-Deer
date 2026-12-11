@@ -89,6 +89,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func set_menu_open(open: bool) -> void:
 	if open == _panel.visible:
 		return
+	# SceneManager pauses during a fade and unpauses when it ends. Opening now
+	# would save that temporary pause and restore it on close, freezing the game.
+	if open and SceneManager.is_transitioning:
+		return
 	if open:
 		_was_paused = get_tree().paused
 		get_tree().paused = true
@@ -280,6 +284,9 @@ func _find_player() -> Node2D:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return null
+	# Running player.tscn on its own makes the player the scene root.
+	if scene.name == SceneManager.PLAYER_NODE_NAME:
+		return scene as Node2D
 	return scene.find_child(SceneManager.PLAYER_NODE_NAME, true, false) as Node2D
 
 

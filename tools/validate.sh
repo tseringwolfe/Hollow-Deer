@@ -107,6 +107,18 @@ if [ "$TESTS" -eq 1 ]; then
 	echo "$TEST_OUT" | sed 's/\x1b\[[0-9;]*m//g' \
 		| grep -E ' FAILED|^\s+(No |Expect|at )|Overall Summary' || true
 	if [ "$TEST_STATUS" -ne 0 ]; then FAILED=1; fi
+	# A fresh run writes its report inside the temporary clone, which the EXIT
+	# trap deletes. Copy it into the working copy's (gitignored) reports folder.
+	if [ "$FRESH" -eq 1 ] && [ -d "$PROJECT/reports" ]; then
+		REPORT_DIR="$REPO_ROOT/hollow-deer/reports/fresh-$COMMIT"
+		rm -rf "$REPORT_DIR"
+		mkdir -p "$REPORT_DIR"
+		if cp -R "$PROJECT/reports/." "$REPORT_DIR/"; then
+			echo "Full test report: hollow-deer/reports/fresh-$COMMIT/"
+		else
+			echo "Could not copy the test report out of the temporary clone."
+		fi
+	fi
 else
 	echo "== 3/3 Tests skipped (add --tests to run them)"
 fi

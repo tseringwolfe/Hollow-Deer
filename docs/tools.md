@@ -62,7 +62,7 @@ It runs three steps:
    - compiles every script
    - flags leftover `.uid` and `.import` files whose source was deleted
    - checks file names against the snake_case rule in [conventions.md](conventions.md). Bad names in `scenes/`, `scripts/`, `resources/` and `test/` fail the check. Bad names in `assets/` are only warnings, since outside asset packs keep their own names.
-3. **Tests** (with `--tests`). Runs the gdUnit4 suite in `hollow-deer/test/`. The full report goes to `hollow-deer/reports/`, which Git ignores.
+3. **Tests** (with `--tests`). Runs the gdUnit4 suite in `hollow-deer/test/`. The full report goes to `hollow-deer/reports/`, which Git ignores. With `--fresh`, it is copied to `hollow-deer/reports/fresh-<commit>/` before the temporary clone is deleted.
 
 It exits with code 1 if anything fails.
 
