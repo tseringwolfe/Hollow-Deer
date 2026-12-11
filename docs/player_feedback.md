@@ -192,3 +192,98 @@
 **Suggestions:**   
 - "Make the hit boxes a bit more accurate/clear"
 - Zoom the camera out so the player can see the obstacles better or give them a little more time to assess danger ("I kept running forward immediately and kept dying cuz you’re super close to a ledge where you need to sprint jump otherwise you are in spikes")
+
+---
+
+### Saavi M.
+**Team member**: Tsering Wolfe
+
+**Points of confusion:**  
+- more of a frustration but cannot get past tutorial bounce section
+- also struggled with boss fight difficulty
+
+**Highlights:** 
+- loves the art and visuals and music
+- felt like jumping and attacking was pretty cool
+- liked the gun a lot
+
+**Bugs Found:**  
+- crystal bounce is a bit tricky, not really a bug but consistent feedback
+
+**Suggestions:**   
+- adjust crystal bouncing and maybe the wolf fight as well
+
+---
+
+
+### Angel R.
+**Team member**: Tsering Wolfe
+
+**Points of confusion:** 
+- confused about checkpoint stars (this was before they turned green)
+- "the hit box is pretty big for the wolf guy he'll like dash at me but not make contact with my body and i'll get hurt"
+
+**Highlights**
+- "the game is really fun, i enjoyed it! and i had found the secret tunnel..."
+- "i think everything looks great and its genuinely very fun"
+- "as a soul player the combat is crazy fun too"
+- "the red indicator when dashing/attacking is a nice touch for the player too"
+
+**Bugs Found:**
+- checkpoint is unclear (everyone keeps asking what the stars are) especially since they were not really functional. if you die you respawn at start of level
+- boss would attack but you can't see the impact
+
+**Suggestions:**
+- adjust boss attacking, specifically the melee
+- fix checkpoints to be functional and find a better ui / look for them ?
+
+---
+
+### Kate V.
+**Team member**: Tsering Wolfe
+**Points of confusion:** 
+- confused about checkpoint stars (this was before they turned green) "i had the same question abt the stars"
+
+**Highlights**
+- "the art was so cutesy and i liked the little dude u play as and the secret"
+
+**Bugs Found:**
+- checkpoint as mentioned earlier
+
+**Suggestions:**
+- fix checkpoints to be functional and find a better ui / look for them ?
+
+---
+
+### Jae S.
+**Team member**: Tsering Wolfe
+**Points of confusion:** 
+- said it was hard without a mouse (on trackpad only)
+- couldn't beat the wolf boss (at least the first time)
+- why aren't devs included in the credits
+
+**Highlights**
+- "W art not gonna lie", overall said the game was good and cute
+
+**Bugs Found:**
+- developers should be credited
+
+**Suggestions:**
+- might want to look into how to make it easier to play on trackpad / without a mouse. Maybe add more control options
+
+---
+
+### Vanessa R.
+**Team member:** Tsering Wolfe
+**Points of confusion:** 
+- confusion on health potiosn: "how do i break the glass jar i skipped it"
+- more trouble with tutorial bounce: "i can't get past the aim down and left click in tutorial"
+
+**Highlights**
+- she said she loved it overall
+
+**Bugs Found:**
+- Health potions unintuitive
+
+**Suggestions:**
+- might want to think about allowing user to hold health potions and use later, or at least indicate that their health is full
