@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 const OVERLAY := "res://scenes/debug/perf_overlay.tscn"
 const ACTION := "toggle_perf_overlay"
 const STAT_KEYS: Array[String] = [
-	"fps", "frame_avg_ms", "frame_worst_ms", "physics_ms", "draw_calls", "nodes", "objects",
+	"fps", "frame_ms", "frame_avg_ms", "frame_worst_ms", "physics_ms", "draw_calls", "nodes", "objects",
 ]
 # No class_name on the overlay (it would clash with the autoload), so type it by script.
 const PerfOverlayScript := preload("res://scripts/debug/perf_overlay.gd")
