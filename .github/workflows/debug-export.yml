@@ -2,10 +2,12 @@
 # a complete export on CI. Delete this file before merging.
 #
 # Round 1 (run 48733536965): aborts with or without the gdUnit4 plugin; gdb
-# shows a SIGSEGV in pthread_mutex_lock(0x1c0) on the main thread during
-# shutdown, after every file is written.
-# Round 2: is it the engine (empty project)? Is it --headless (xvfb)?
-# Does a pack-only export hit it too?
+#   shows a SIGSEGV in pthread_mutex_lock(0x1c0) on the main thread during
+#   shutdown, after every file is written.
+# Round 2 (run 48734585199): aborts under xvfb too, and for --export-pack.
+#   An empty project can't be exported at all (no files), so no answer there.
+# Round 3: does a minimal one-scene project crash (engine bug)? Does our
+#   project stop crashing without Jolt physics, or without its autoloads?
 name: Debug export crash (temporary)
 
 on: pull_request
@@ -23,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [empty-project, xvfb, export-pack]
+        variant: [minimal-scene, no-jolt, no-autoloads]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -52,18 +54,30 @@ jobs:
           unzip -q -j t.tpz 'templates/web_*' 'templates/version.txt' -d "$dir"
           rm -rf "$work"
 
-      - name: Make an empty project with our Web preset
-        if: matrix.variant == 'empty-project'
+      - name: Make a minimal one-scene project with our Web preset
+        if: matrix.variant == 'minimal-scene'
         run: |
-          mkdir -p "$RUNNER_TEMP/empty"
-          cd "$RUNNER_TEMP/empty"
-          printf 'config_version=5\n\n[application]\n\nconfig/name="Empty"\n\n[rendering]\n\nrenderer/rendering_method="gl_compatibility"\n' > project.godot
+          mkdir -p "$RUNNER_TEMP/minimal"
+          cd "$RUNNER_TEMP/minimal"
+          printf 'config_version=5\n\n[application]\n\nconfig/name="Minimal"\nrun/main_scene="res://main.tscn"\n\n[rendering]\n\nrenderer/rendering_method="gl_compatibility"\n' > project.godot
+          printf '[gd_scene format=3]\n\n[node name="Main" type="Node2D"]\n' > main.tscn
           cp "$GITHUB_WORKSPACE/hollow-deer/export_presets.cfg" .
-          echo "PROJECT=$RUNNER_TEMP/empty" >> "$GITHUB_ENV"
+          echo "PROJECT=$RUNNER_TEMP/minimal" >> "$GITHUB_ENV"
 
-      - name: Use the Hollow Deer project
-        if: matrix.variant != 'empty-project'
-        run: echo "PROJECT=$GITHUB_WORKSPACE/hollow-deer" >> "$GITHUB_ENV"
+      # The next two only change this CI checkout; nothing is committed.
+      - name: Use our project without Jolt physics
+        if: matrix.variant == 'no-jolt'
+        run: |
+          sed -i '/^3d\/physics_engine="Jolt Physics"$/d' hollow-deer/project.godot
+          grep -c Jolt hollow-deer/project.godot || true
+          echo "PROJECT=$GITHUB_WORKSPACE/hollow-deer" >> "$GITHUB_ENV"
+
+      - name: Use our project without autoloads
+        if: matrix.variant == 'no-autoloads'
+        run: |
+          sed -i '/^\[autoload\]$/,/^\[/{/^\[autoload\]$/d;/^[A-Za-z]/d}' hollow-deer/project.godot
+          grep -A3 '^\[application\]' hollow-deer/project.godot; grep -c 'scene_manager\|VFXManager' hollow-deer/project.godot || true
+          echo "PROJECT=$GITHUB_WORKSPACE/hollow-deer" >> "$GITHUB_ENV"
 
       - name: Import
         run: godot --headless --path "$PROJECT" --import > /dev/null 2>&1; echo "import exit=$?"
@@ -72,15 +86,7 @@ jobs:
         run: |
           mkdir -p "$PROJECT/build/web"
           set +e
-          case "${{ matrix.variant }}" in
-            empty-project)
-              godot --headless --path "$PROJECT" --export-release Web build/web/index.html > export.log 2>&1 ;;
-            xvfb)
-              xvfb-run --auto-servernum godot --display-driver x11 --rendering-driver opengl3 --audio-driver Dummy \
-                --path "$PROJECT" --export-release Web build/web/index.html > export.log 2>&1 ;;
-            export-pack)
-              godot --headless --path "$PROJECT" --export-pack Web build/web/index.pck > export.log 2>&1 ;;
-          esac
+          godot --headless --path "$PROJECT" --export-release Web build/web/index.html > export.log 2>&1
           echo "${{ matrix.variant }} exit=$?"
-          grep -v 'savepack | Storing File' export.log | tail -n 25
+          grep -v 'savepack | Storing File' export.log | tail -n 20
           ls -la "$PROJECT/build/web"

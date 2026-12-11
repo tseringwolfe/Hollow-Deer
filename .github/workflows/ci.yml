@@ -235,36 +235,64 @@ jobs:
       # The output path is relative to the project folder, so this writes
       # hollow-deer/build/web/ (gitignored). It matches the preset's
       # export_path, so local exports land in the same place.
+      #
+      # Known Godot 4.7.2 crash: after the export has finished and every file
+      # is written, Godot segfaults while shutting down, and its crash handler
+      # exits with 134 (SIGABRT). On PR #85 this happened with --headless and
+      # under xvfb, with and without the gdUnit4 plugin, and for --export-pack
+      # too. So exit 134 is accepted only when the log shows the export
+      # finished ("[ DONE ] savepack") and has no "ERROR:" lines. The next
+      # steps check the log and the files. Any other non-zero exit fails here.
+      # Drop the 134 case once a Godot version without this crash is used.
       - name: Export the Web build
         timeout-minutes: 10
         env:
-          # If Godot aborts inside glibc (for example a double free while
-          # shutting down), glibc writes the reason to /dev/tty, which CI
-          # doesn't have. This sends it to the log instead.
+          # If Godot aborts inside glibc, glibc writes the reason to /dev/tty,
+          # which CI doesn't have. This sends it to the log instead.
           LIBC_FATAL_STDERR_: "1"
         run: |
           mkdir -p hollow-deer/build/web
+          set +e
           godot --headless --path hollow-deer --export-release "Web" build/web/index.html 2>&1 | tee export.log
+          code=${PIPESTATUS[0]}
+          set -e
+          clean_log="$(sed 's/\x1b\[[0-9;]*[A-Za-z]//g' export.log)"
+          if [ "$code" -eq 134 ] \
+              && grep -q '\[ DONE \] savepack' <<< "$clean_log" \
+              && ! grep -q 'ERROR:' <<< "$clean_log"; then
+            echo "::warning title=Godot crashed after exporting::Godot exited with 134 while shutting down, after a complete export (known Godot 4.7.2 crash, see ci.yml). The next steps check the build."
+            exit 0
+          fi
+          exit "$code"
 
-      # TEMPORARY (debugging run 2's exit 134): show what the export wrote.
-      - name: Show export output after a failure
+      # Only after a failure: show what the export did write, for debugging.
+      - name: List the build folder
         if: failure()
-        run: |
-          ls -la hollow-deer/build/web || true
-          echo "--- last 80 lines of export.log ---"
-          tail -n 80 export.log || true
+        run: ls -la hollow-deer/build/web || true
 
       # Same log check as import-check. Exporting loads every resource, so it
       # catches broken references the import scan doesn't touch.
       - name: Check the export log for errors
         run: bash tools/ci/check_godot_log.sh export.log
 
-      - name: Check the build files exist
+      # Every file the page needs is there and not empty, the engine is the
+      # official template's engine byte for byte, and the game data starts
+      # with Godot's pack header. This proves the export is complete even
+      # when Godot crashed on the way out.
+      - name: Check the build is complete
         run: |
-          ls -la hollow-deer/build/web
+          web=hollow-deer/build/web
+          ls -la "$web"
           for f in index.html index.js index.pck index.wasm; do
-            test -s "hollow-deer/build/web/$f" || { echo "::error::Missing or empty build/web/$f"; exit 1; }
+            test -s "$web/$f" || { echo "::error::Missing or empty build/web/$f"; exit 1; }
           done
+          # The Web preset has threads and extensions off, so Godot uses this template.
+          template="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}/web_nothreads_release.zip"
+          unzip -p "$template" godot.wasm | cmp - "$web/index.wasm" \
+            || { echo "::error::index.wasm doesn't match the export template"; exit 1; }
+          test "$(head -c 4 "$web/index.pck")" = "GDPC" \
+            || { echo "::error::index.pck doesn't start with Godot's pack header"; exit 1; }
+          echo "Build is complete."
 
       # Name the artifact after the commit the PR shows (on a PR, github.sha
       # is GitHub's temporary merge commit, which nobody recognizes).
