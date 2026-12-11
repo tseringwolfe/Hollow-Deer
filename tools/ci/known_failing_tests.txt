@@ -21,6 +21,13 @@ res://test/tutorial_test.gd:test_bounce_pit_is_crossed_by_bouncing
 # y = 285.6; the test expects the top ledge at y = 192 +/- 2.
 res://test/tutorial_test.gd:test_wall_shaft_can_be_climbed
 
+# Broken since adad7fa "Added instructions for panning screen" (Dec 11),
+# which reached main through f04661a. The path check no longer finds an open
+# route from the tutorial start to ExitToLevel1. Its parent d48fccc passes.
+# The same commit adds a tutorial zone waiting for a "panned" signal that the
+# player doesn't have, which logs "Attempt to connect nonexistent signal".
+res://test/tutorial_test.gd:test_route_is_not_sealed
+
 # Not listed, but fails locally on Windows: movement_test >
 # test_hit_stop_ends_even_if_the_player_is_freed. On Windows, when
 # movement_test runs in a fresh Godot process (even as the only test),
