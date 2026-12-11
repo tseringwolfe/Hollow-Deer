@@ -299,6 +299,8 @@ signal died
 var health: int = 5
 var _invincible: bool = false
 var _dead: bool = false
+#false in the tutorial: hits still flash and knock back, but no heart is lost
+var loses_health: bool = true
 
 #health carries accross levels
 #start with full health after dying
@@ -337,8 +339,9 @@ func take_damage(amount: int) -> void:
 	if not can_take_damage():
 		return
 
-	health = maxi(health - amount, 0)
-	health_changed.emit(health, max_health)
+	if loses_health:
+		health = maxi(health - amount, 0)
+		health_changed.emit(health, max_health)
 	_shake_camera(5.0)
 	VFXManager.hit_stop(0.1)
 
