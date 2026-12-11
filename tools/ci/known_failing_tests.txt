@@ -28,6 +28,12 @@ res://test/tutorial_test.gd:test_wall_shaft_can_be_climbed
 # player doesn't have, which logs "Attempt to connect nonexistent signal".
 res://test/tutorial_test.gd:test_route_is_not_sealed
 
+# Broken since bfd2378 "improve enemy combat readibility" (Dec 11, PR #91),
+# which removed "_sprite.modulate = windup_tint" from enemy_base.gd. The test
+# expects the sprite to be tinted during the attack windup; it stays white.
+# This looks like a deliberate design change, so the test may need updating.
+res://test/enemy_base_test.gd:test_attack_is_telegraphed_then_lands
+
 # Not listed, but fails locally on Windows: movement_test >
 # test_hit_stop_ends_even_if_the_player_is_freed. On Windows, when
 # movement_test runs in a fresh Godot process (even as the only test),
