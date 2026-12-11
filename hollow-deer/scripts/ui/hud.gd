@@ -10,6 +10,7 @@ const TITLE_SCREEN := "res://scenes/ui/title_screen.tscn" #where "Main Menu" sen
 
 @onready var _hearts: HBoxContainer = %Hearts #row that holds the heart pictures
 @onready var _death_screen: Control = %DeathScreen #dark overlay, hidden until the player dies
+@onready var _respawn_button: Button = %RespawnButton
 @onready var _restart_button: Button = %RestartButton
 @onready var _main_menu_button: Button = %MainMenuButton
 
@@ -18,6 +19,7 @@ func _ready() -> void:
 	assert(player != null, "HUD: set the player in the Inspector")#makes sure we dragged player into HUD's player slot
 	player.connect("health_changed", _on_health_changed) #adds HUD to player's health_changed signal
 	player.connect("died", _on_player_died) #when the player hits 0 HP, show the death screen
+	_respawn_button.pressed.connect(_on_respawn_pressed) #run _on_respawn_pressed
 	_restart_button.pressed.connect(_on_restart_pressed) #run _on_restart_pressed
 	_main_menu_button.pressed.connect(_on_main_menu_pressed) #run _on_main_menu_pressed
 	_death_screen.hide() #start hidden even if it was left visible in the editor
@@ -44,7 +46,19 @@ func _on_health_changed(current: int, maximum: int) -> void:
 #called on the player's died signal
 func _on_player_died() -> void:
 	_death_screen.show() #show "You Died" and the buttons
-	_restart_button.grab_focus() #so Enter/Space presses Restart without the mouse
+	# Default focus goes to Respawn when a checkpoint is saved so Enter/Space
+	# takes the player straight back there; otherwise fall through to Restart.
+	if CheckpointManager.has_checkpoint():
+		_respawn_button.grab_focus()
+	else:
+		_restart_button.grab_focus()
+
+#sends the player to their saved checkpoint, or reloads the level if none is set
+func _on_respawn_pressed() -> void:
+	if CheckpointManager.has_checkpoint():
+		CheckpointManager.respawn()
+	else:
+		SceneManager.reload_current_scene()
 
 #reloads the current level from start with full HP
 func _on_restart_pressed() -> void:

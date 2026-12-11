@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://biu2k4en51007" path="res://scripts/components/player_camera.gd" id="5_excbq"]
 [ext_resource type="TileSet" uid="uid://cyj3cd2estrde" path="res://resources/tilesets/caves_tileset.tres" id="7_tileset"]
 [ext_resource type="Texture2D" uid="uid://b4qgd32xu86wy" path="res://assets/PixelFantasy_Caves_1.0/background1.png" id="8_bg"]
-[ext_resource type="PackedScene" path="res://scenes/levels/checkpoint_marker.tscn" id="9_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/components/checkpoint.tscn" id="9_checkpoint"]
 [ext_resource type="PackedScene" uid="uid://bpek3rlnf6n76" path="res://scenes/ui/hud.tscn" id="10_qxy0u"]
 [ext_resource type="PackedScene" path="res://scenes/components/trap_door_exit.tscn" id="13_trapdoor"]
 [ext_resource type="PackedScene" path="res://scenes/components/gun_drop.tscn" id="20_gun_drop"]
