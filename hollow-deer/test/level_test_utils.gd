@@ -38,7 +38,10 @@ static func has_open_path(tiles: TileMapLayer, from_pos: Vector2, to_pos: Vector
 
 
 static func barrier_is_open(barrier: Node2D) -> bool:
-	if barrier.visible:
+	if barrier is DirtWall: # stays visible while it sinks
+		if (barrier as DirtWall).raised:
+			return false
+	elif barrier.visible:
 		return false
 	for shape: CollisionShape2D in barrier.find_children("*", "CollisionShape2D", true, false):
 		if not shape.disabled:
@@ -47,7 +50,10 @@ static func barrier_is_open(barrier: Node2D) -> bool:
 
 
 static func barrier_is_closed(barrier: Node2D) -> bool:
-	if not barrier.visible:
+	if barrier is DirtWall:
+		if not (barrier as DirtWall).raised:
+			return false
+	elif not barrier.visible:
 		return false
 	for shape: CollisionShape2D in barrier.find_children("*", "CollisionShape2D", true, false):
 		if shape.disabled:

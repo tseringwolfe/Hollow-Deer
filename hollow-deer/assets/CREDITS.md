@@ -12,6 +12,8 @@ Add one row for every outside asset. Plugin licenses stay inside their `addons/`
 | audio/sfx/wolf_roar.ogg (trimmed, volume adjusted) | trazzz123 | https://opengameart.org/content/cc0-deep-monster-roar | CC0 | Gabriel Venezia |
 | audio/music/dungeon.ogg (Dark Cavern Ambient, volume adjusted) | Paul Wortmann | https://opengameart.org/content/dark-cavern-ambient | CC0 | Gabriel Venezia |
 | audio/music/wolf_fight.ogg (Epic Boss Battle, converted to OGG, volume adjusted) | Juhani Junkala (SubspaceAudio) | https://opengameart.org/content/boss-battle-music | CC0 | Gabriel Venezia |
+| audio/music/ending_music.mp3 (Reverie) | Scott Buckley | https://www.scottbuckley.com.au/library/reverie/ | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Tsering |
+| audio/music/opening_music.mp3 (Fantasy RPG Exploration V2) | RubyZephyr | https://pixabay.com/music/fantasy-dreamy-childrens-fantasy-rpg-exploration-v2-461303/ | [Pixabay Content License](https://pixabay.com/service/license-summary/) | Tsering |
 | audio/sfx/slime_death.ogg (impactsplat01; trimmed, converted to OGG) | Independent.nu, submitted by qubodup | https://opengameart.org/content/8-wet-squish-slurp-impacts | CC0 | Gabriel Venezia |
 | audio/sfx: player_attack, player_jump (swish-9 and swish-2; converted to OGG) | artisticdude | https://opengameart.org/content/swishes-sound-pack | CC0 | Gabriel Venezia |
 | audio/sfx/player_heartbeat.ogg (trimmed, converted to OGG) | Independent.nu, submitted by qubodup | https://opengameart.org/content/heartbeat-single-sound | CC0 | Gabriel Venezia |
@@ -25,3 +27,5 @@ Add one row for every outside asset. Plugin licenses stay inside their `addons/`
 | audio/sfx/wolf_howl.ogg (Halloween Wolf Howling; converted to OGG, volume adjusted) | DRAGON-STUDIO | https://pixabay.com/sound-effects/halloween-wolf-howling-410542/ | Pixabay Content License | Gabriel Venezia |
 | audio/sfx/wolf_hurt_2.ogg (Slap Hurt Pain Sound Effect; trimmed, converted to OGG) | homemade_sfx | https://pixabay.com/sound-effects/slap-hurt-pain-sound-effect-262618/ | Pixabay Content License | Gabriel Venezia |
 | heart_animated_1.png | VampireGirl | https://fliflifly.itch.io/hearts-and-health-bar | Creative Commons Zero v1.0 Universal | Bhavya Paleru |
+| potion/potion_blue.png | karsiori | https://karsiori.itch.io/pixel-art-potion-pack-animated | Creative Commons Zero v1.0 Universal | Bhavya Paleru |
+| audio/sfx/potion_pickup.wav | KeshaFilm | https://freesound.org/people/KeshaFilm/sounds/471834/ | Creative Commons 0 | Bhavya Paleru |

@@ -385,13 +385,13 @@ func _distance_to_target() -> float:
 	return absf(_target.global_position.x - global_position.x)
 
 
-## Placeholder art faces right; flip_h turns it left.
+## Placeholder art faces left; flip_h turns it right.
 func _face(dir: float) -> void:
 	if dir == 0.0:
 		return
 	_facing = dir
-	_sprite.flip_h = dir < 0.0
-	_melee_area.scale.x = dir
+	_sprite.flip_h = dir > 0.0
+	_melee_area.scale.x = -dir
 
 
 ## Plays an animation only if the art has it, so missing frames don't crash.

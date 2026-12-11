@@ -3,6 +3,7 @@ extends Node2D
 ## Jump up two ledges, dash over a pit, wall jump up a shaft, fight a slime, up
 ## slash a crystal to open a door, then bounce across crystals with down slashes.
 ## The spikes do no damage here. Holding E skips to Level 1.
+## HP is refilled on the way out, so a hit from the slime doesn't carry into Level 1.
 
 const NEXT_LEVEL := "res://scenes/levels/level_1.tscn"
 const NEXT_SPAWN := &"SpawnFromTutorial"
@@ -36,6 +37,7 @@ func _ready() -> void:
 			_player.connect(zone.done_signal, _finish_if_current.bind(zone))
 	_bounce_zone.body_entered.connect(_on_bounce_zone_entered, CONNECT_ONE_SHOT)
 	_door_crystal.struck.connect(_open_door, CONNECT_ONE_SHOT)
+	SceneManager.transition_started.connect(_on_transition_started)
 
 
 func _process(delta: float) -> void:
@@ -78,6 +80,13 @@ func _finish_if_current(zone: TutorialZone) -> void:
 	zone.is_done = true
 	_zone = null
 	_prompt.complete()
+
+
+#the tutorial is practice, so leave it with full HP (player.gd carries HP into the next level)
+func _on_transition_started(_target_path: String) -> void:
+	if is_instance_valid(_player) and _player.health > 0:
+		_player.health = _player.max_health
+		_player.health_changed.emit(_player.health, _player.max_health)
 
 
 func _on_bounce_zone_entered(_body: Node2D) -> void:

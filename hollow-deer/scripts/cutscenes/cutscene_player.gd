@@ -15,6 +15,8 @@ signal finished
 @export var fade_time: float = 0.4
 ## Seconds per character while a caption types out.
 @export var type_speed: float = 0.03
+## go to title screen after last panel
+@export var wait_on_last_panel: bool = false
 
 const ADVANCE_ACTIONS: Array[StringName] = [&"jump", &"attack", &"interact", &"ui_accept"]
 
@@ -22,6 +24,7 @@ var _index: int = -1
 var _panel_time: float = 0.0
 var _typing: Tween
 var _done: bool = false
+var _finishing: bool = false
 var _switching: bool = false
 
 @onready var _image: TextureRect = %Image
@@ -45,8 +48,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _done or _switching or _index < 0:
+	if _done or _finishing or _switching or _index < 0:
 		return
+	if wait_on_last_panel and _index == panels.size() - 1:
+		return
+	
 	_panel_time += delta
 	if _panel_time >= panels[_index].duration:
 		_advance()
@@ -55,7 +61,7 @@ func _process(delta: float) -> void:
 # _input, not _unhandled_input: the full-screen panels are Controls that would
 # consume mouse clicks first, so clicking (attack) could never advance.
 func _input(event: InputEvent) -> void:
-	if _done or _switching:
+	if _done or _finishing or _switching:
 		return
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
@@ -89,6 +95,10 @@ func _show_panel(index: int) -> void:
 	_index = index
 	_panel_time = 0.0
 	var panel := panels[index]
+	
+	var ending_title := get_node_or_null("Placeholder/EndingTitle") as Control
+	if ending_title != null:
+		ending_title.visible = index == panels.size() - 1
 
 	_image.texture = panel.image
 	_image.visible = panel.image != null
@@ -118,8 +128,14 @@ func _show_panel(index: int) -> void:
 
 
 func _finish() -> void:
-	if _done:
+	if _done or _finishing:
 		return
+	_finishing = true
+	# Esc can arrive while SceneManager is still fading into this cutscene.
+	# Wait before requesting the next scene so the request cannot return ERR_BUSY.
+	if next_scene != "":
+		while SceneManager.is_transitioning:
+			await get_tree().process_frame
 	_done = true
 	if next_scene == "":
 		_show_last_panel()

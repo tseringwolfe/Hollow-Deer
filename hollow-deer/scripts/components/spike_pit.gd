@@ -11,6 +11,11 @@ extends Area2D
 @export var damage: int = 0
 
 const SPIKE_WIDTH := 10.0
+## Physics layer 3 is "enemies" (project settings).
+const ENEMY_LAYER := 3
+const ENEMY_DAMAGE := 999
+## Body meta used to pick one pit when a fall touches several.
+const CLAIM_META := &"spike_pit_claim"
 
 @onready var _shape: CollisionShape2D = %CollisionShape2D
 
@@ -36,11 +41,36 @@ func _draw() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	# Deferred: bodies can't be moved inside a physics callback.
+	# Enemies knocked into the spikes die there, so they can't get stranded
+	# where the player can't reach them and lock an encounter.
+	if body is CollisionObject2D and (body as CollisionObject2D).get_collision_layer_value(ENEMY_LAYER):
+		if body.has_method("take_damage"):
+			body.call("take_damage", ENEMY_DAMAGE)
+		return
+	# Pits can sit side by side (SpikeBed next to DashGapPit in Level 1), so one
+	# fall can touch two of them in the same physics step. Every pit it touches
+	# offers itself; the one nearest the body's centre wins, and only that one
+	# sends it back, so a fall always has exactly one respawn.
+	var frame := Engine.get_physics_frames()
+	var claim: Dictionary = body.get_meta(CLAIM_META, {})
+	var distance := _distance_to(body.global_position.x)
+	if claim.get("frame", -1) == frame and distance >= claim.get("distance", INF):
+		return
+	body.set_meta(CLAIM_META, {"frame": frame, "distance": distance, "pit": self})
+	# Deferred: bodies can't be moved inside a physics callback. By the time it
+	# runs, every pit touched this step has made its claim.
 	_send_back.call_deferred(body)
 
 
+## Horizontal distance from x to this pit's span, 0 when inside it.
+func _distance_to(x: float) -> float:
+	var half := size.x / 2.0
+	return maxf(absf(x - global_position.x) - half, 0.0)
+
+
 func _send_back(body: Node2D) -> void:
+	if not is_instance_valid(body) or body.get_meta(CLAIM_META, {}).get("pit") != self:
+		return
 	body.global_position = respawn.global_position
 	body.set("velocity", Vector2.ZERO)
 	for camera: Camera2D in body.find_children("*", "Camera2D", true, false):

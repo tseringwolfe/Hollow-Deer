@@ -1,9 +1,172 @@
 [gd_scene format=3 uid="uid://bse88gr00b0gd"]
 
 [ext_resource type="Script" uid="uid://duqqh8dmr54ev" path="res://scripts/components/health_potion.gd" id="1_xho1f"]
+[ext_resource type="Texture2D" uid="uid://bunqw32qvosoj" path="res://assets/potion/potion_blue.png" id="2_potion"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ryigh"]
 size = Vector2(12, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion00"]
+atlas = ExtResource("2_potion")
+region = Rect2(0, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion01"]
+atlas = ExtResource("2_potion")
+region = Rect2(18, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion02"]
+atlas = ExtResource("2_potion")
+region = Rect2(36, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion03"]
+atlas = ExtResource("2_potion")
+region = Rect2(54, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion04"]
+atlas = ExtResource("2_potion")
+region = Rect2(72, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion05"]
+atlas = ExtResource("2_potion")
+region = Rect2(90, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion06"]
+atlas = ExtResource("2_potion")
+region = Rect2(108, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion07"]
+atlas = ExtResource("2_potion")
+region = Rect2(126, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion08"]
+atlas = ExtResource("2_potion")
+region = Rect2(144, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion09"]
+atlas = ExtResource("2_potion")
+region = Rect2(162, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion10"]
+atlas = ExtResource("2_potion")
+region = Rect2(180, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion11"]
+atlas = ExtResource("2_potion")
+region = Rect2(198, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion12"]
+atlas = ExtResource("2_potion")
+region = Rect2(216, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion13"]
+atlas = ExtResource("2_potion")
+region = Rect2(234, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion14"]
+atlas = ExtResource("2_potion")
+region = Rect2(252, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion15"]
+atlas = ExtResource("2_potion")
+region = Rect2(270, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion16"]
+atlas = ExtResource("2_potion")
+region = Rect2(288, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion17"]
+atlas = ExtResource("2_potion")
+region = Rect2(306, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion18"]
+atlas = ExtResource("2_potion")
+region = Rect2(324, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion19"]
+atlas = ExtResource("2_potion")
+region = Rect2(342, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion20"]
+atlas = ExtResource("2_potion")
+region = Rect2(360, 0, 18, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_potion21"]
+atlas = ExtResource("2_potion")
+region = Rect2(378, 0, 18, 35)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_potion"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion09")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion17")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion19")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_potion21")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]
 
 [node name="HealthPotion" type="Area2D" unique_id=1612830329]
 collision_layer = 0
@@ -13,8 +176,8 @@ script = ExtResource("1_xho1f")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=228826628]
 shape = SubResource("RectangleShape2D_ryigh")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=922431410]
-offset_left = -5.0
-offset_right = 5.0
-offset_bottom = 14.0
-color = Color(0.946495, 0, 0.06272779, 1)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, 5)
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_potion")
+autoplay = "default"

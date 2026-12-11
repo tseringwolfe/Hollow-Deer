@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## Plays the tutorial's rooms with real input, to check that each move gets you
 ## through and that you can't get through without it.
 
+const MouseAim := preload("res://test/support/mouse_aim.gd")
+
 const TUTORIAL := "res://scenes/levels/tutorial.tscn"
 const LevelUtils := preload("res://test/level_test_utils.gd")
 const ACTIONS: Array[String] = ["jump", "dash", "attack", "interact", "look_up", "look_down", "move_left", "move_right"]
@@ -13,7 +15,7 @@ var _player: CharacterBody2D
 
 
 func before_test() -> void:
-	_level = scene_runner(TUTORIAL).scene() as Node2D
+	_level = scene_runner(auto_free(MouseAim.prepare(load(TUTORIAL).instantiate()))).scene() as Node2D
 	_player = _level.get_node("Player") as CharacterBody2D
 	await _frames(3)
 
@@ -56,8 +58,6 @@ func _cross_bounce_pit(slashes: bool, dashes: bool) -> bool:
 	(_level.get_node("Zones/BounceZone") as Area2D).set_deferred("monitoring", false)
 	await _place(BOUNCE_LEDGE)
 	Input.action_press("move_right")
-	if slashes:
-		Input.action_press("look_down")
 	for i in 240:
 		await get_tree().physics_frame
 		if _player.position.x > 1340.0:
@@ -67,6 +67,7 @@ func _cross_bounce_pit(slashes: bool, dashes: bool) -> bool:
 		if slashes and not _player.is_on_floor() and _player.velocity.y >= 0.0:
 			for crystal: Node2D in _level.get_node("BounceCrystals").get_children():
 				if absf(crystal.position.x - _player.position.x) < 12.0:
+					MouseAim.aim(_player, Vector2.DOWN)
 					_player.call("attack")
 		if _player.position.x > 1540.0 and _player.is_on_floor():
 			return true
@@ -75,7 +76,7 @@ func _cross_bounce_pit(slashes: bool, dashes: bool) -> bool:
 
 func test_start_and_opening_lead_here_and_exit_leads_to_level_1() -> void:
 	var title := load("res://scripts/ui/title_screen.gd") as GDScript
-	assert_str(title.get_script_constant_map()["FIRST_LEVEL"]).is_equal(TUTORIAL)
+	assert_str(title.get_script_constant_map()["OPENING_SCENE"]).is_equal("res://scenes/cutscenes/opening.tscn")
 	var opening := (load("res://scenes/cutscenes/opening.tscn") as PackedScene).instantiate() as CutscenePlayer
 	assert_str(opening.next_scene).is_equal(TUTORIAL)
 	assert_object(_level.find_child(String(opening.next_spawn))).is_not_null()
@@ -144,12 +145,11 @@ func test_slime_gate_opens_when_the_slime_dies() -> void:
 func test_up_slash_opens_the_door_but_a_side_slash_cannot_reach() -> void:
 	for up: bool in [false, true]:
 		await _place(Vector2(1146.0, 192.0))
-		if up:
-			Input.action_press("look_up")
 		Input.action_press("jump")
 		for i in 40:
 			await get_tree().physics_frame
 			if _player.velocity.y > -60.0:
+				MouseAim.aim(_player, Vector2.UP if up else Vector2.RIGHT)
 				_player.call("attack")
 		Input.action_release("jump")
 		await _frames(60)
@@ -191,18 +191,17 @@ func test_move_jump_and_climb_prompts_finish_only_once_done() -> void:
 
 func test_bounce_prompt_needs_a_down_slash() -> void:
 	var zone := _level.get_node("Zones/BounceZone") as TutorialZone
+	var crystal := _level.get_node("BounceCrystals/Crystal2") as BounceCrystal
 	for down: bool in [false, true]:
-		# Beside the first crystal, then above it.
-		await _place(Vector2(1384.0, 160.0) if down else Vector2(1366.0, 182.0))
+		# Beside the middle crystal, then above it.
+		await _place(crystal.global_position + (Vector2(0.0, -22.0) if down else Vector2(-18.0, 0.0)))
 		get_tree().paused = false # The demo opens on the way in.
 		_level.set("_zone", zone)
 		var hits := [0]
-		var crystal := _level.get_node("BounceCrystals/Crystal1") as BounceCrystal
 		crystal.struck.connect(func() -> void: hits[0] += 1)
-		if down:
-			Input.action_press("look_down")
+		MouseAim.aim(_player, Vector2.DOWN if down else Vector2.RIGHT)
 		_player.call("attack")
-		await _frames(5)
+		await _frames(9) # Wait past the animation windup and a damage physics tick.
 		assert_int(hits[0]).is_equal(1)
 		assert_bool(zone.is_done).is_equal(down)
 		await _frames(40)

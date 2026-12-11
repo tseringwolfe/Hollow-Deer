@@ -13,6 +13,9 @@ signal ammo_changed(current: int, maximum: int)
 const BULLET_SCENE := preload("res://scenes/components/bullet.tscn")
 const LAST_SHOOT_FRAME := 8
 const SHOOT_ANIM_TIME := 0.2
+## The ammo count turns red at this many bullets or fewer.
+const LOW_AMMO := 3
+const LOW_AMMO_COLOR := Color(1.0, 0.35, 0.35)
 
 ## Whether the player has found the gun. Static, because each level has its own
 ## copy of the player.
@@ -30,11 +33,10 @@ var _anim: Tween
 @onready var _sprite: Sprite2D = %Sprite2D
 @onready var _ammo_ui: CanvasLayer = %AmmoUI
 @onready var _ammo_label: Label = %AmmoLabel
-
+@onready var _gun_prompt: TutorialPrompt = $GunPrompt
 
 func _ready() -> void:
-	ammo_changed.connect(func(current: int, maximum: int) -> void:
-		_ammo_label.text = "Ammo: %d / %d" % [current, maximum])
+	ammo_changed.connect(_on_ammo_changed)
 	put_away()
 
 
@@ -56,15 +58,21 @@ func hold(holder: Node2D) -> void:
 
 
 func unlock() -> void:
+	var first_pickup := not is_owned
 	is_owned = true
 	show()
 	_ammo_ui.show()
 	_set_ammo(max_ammo)
+	
+	if first_pickup:
+		_gun_prompt.show_text("Aim with mouse and right click to shoot")
+		fired.connect(_gun_prompt.complete, CONNECT_ONE_SHOT)
 
 
 func put_away() -> void:
 	hide()
 	_ammo_ui.hide()
+	_gun_prompt.hide_text()
 
 
 ## Forgets the gun, for starting a new game.
@@ -109,6 +117,11 @@ func shoot() -> void:
 	_anim = create_tween()
 	_anim.tween_property(_sprite, "frame", LAST_SHOOT_FRAME, SHOOT_ANIM_TIME)
 	fired.emit()
+
+
+func _on_ammo_changed(current: int, _maximum: int) -> void:
+	_ammo_label.text = str(current)
+	_ammo_label.modulate = LOW_AMMO_COLOR if current <= LOW_AMMO else Color.WHITE
 
 
 func _set_ammo(amount: int) -> void:
