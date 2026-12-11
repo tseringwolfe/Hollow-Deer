@@ -1,18 +1,18 @@
-# Hollow Deer
+# Hollow Deer #
 
-[![CI](https://github.com/tseringwolfe/Hollow-Deer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tseringwolfe/Hollow-Deer/actions/workflows/ci.yml?query=branch%3Amain)
+## Summary ##
+Hollow Deer is a 2D dungeon combat platformer inspired by Hollow Knight where you play as a deer traversing down a kleptomaniacal wolf’s dungeon in order to get revenge and retrieve your stolen antlers.
 
-A 2D dungeon platformer where a deer fights its way through a wolf's dungeon to get back its stolen antlers.
+## Project Resources
 
+[Web-playable version of your game.](https://tseringwolfe.itch.io/hollow-deer)   
+[Proposal](https://docs.google.com/document/d/1q-i-ENYcR0PPbyV41pyZobtCOpHC2uwHk_ZpziRaCaI/edit?tab=t.0)  
 ## Godot version
 4.7
 
-## How to run
-1. Clone the repo.
-2. Open `hollow-deer/project.godot` in Godot 4.7.
-3. Press F5.
+## Gameplay Explanation ##
 
-## Controls
+### Controls
   | Action | Keys |
   |---|---|
   | Move | A / D or ← / → |
@@ -24,25 +24,14 @@ A 2D dungeon platformer where a deer fights its way through a wolf's dungeon to 
   | Skip tutorial | Hold E |
   | Pause / skip cutscene | Esc |
 
-## Known problems
-TODO
+Once you finish the opening cutscene, there is a tutorial level that shows you how to play the game. You move through the levels, fighting enemies and platforming, in order to reach the boss fight against a big bad wolf who stole your antlers. 
 
-## Project layout
-See [`docs/conventions.md`](docs/conventions.md) for folder, scene, and workflow rules.
+# External Code, Ideas, and Structure #
+If your project contains code that 1) your team did not write, and 2) does not fit cleanly into a role, please document it in this section. Please include the author of the code, where to find the code, and note which scripts, folders, or other files comprise the external contribution. Additionally, include the license for the external code that permits you to use it. You do not need to include the license for code provided by the instruction team.
 
-## Credits and licenses
-Outside assets are listed in [`hollow-deer/assets/CREDITS.md`](hollow-deer/assets/CREDITS.md).
+If you used tutorials or other intellectual guidance to create aspects of your project, include reference to that information as well.
 
-## Design document
-Initial Plan — [Hollow Deer Plan](https://docs.google.com/document/d/1q-i-ENYcR0PPbyV41pyZobtCOpHC2uwHk_ZpziRaCaI/edit?tab=t.0)
-
-## Press kit and trailer
-TODO
-
-## Graded release
-TODO
-
-## Team Member Contributions
+# Team Member Contributions
 
 Duran Suma
 Tsering Wolfe
@@ -267,4 +256,6 @@ I did the design, reasoning, and playtested the changes to make sure the changes
 - [#41](https://github.com/tseringwolfe/Hollow-Deer/pull/41), [#44](https://github.com/tseringwolfe/Hollow-Deer/pull/44) look up/down camera with smoothing and zoom
 - [#51](https://github.com/tseringwolfe/Hollow-Deer/pull/51) heart HUD, health carries between levels
 - 'docs/player_feedback.md'
-... 
+
+## Credits and licenses
+Outside assets are listed in [`hollow-deer/assets/CREDITS.md`](hollow-deer/assets/CREDITS.md).
