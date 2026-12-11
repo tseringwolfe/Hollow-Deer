@@ -252,9 +252,22 @@ jobs:
       # export_path, so local exports land in the same place.
       - name: Export the Web build
         timeout-minutes: 10
+        env:
+          # If Godot aborts inside glibc (for example a double free while
+          # shutting down), glibc writes the reason to /dev/tty, which CI
+          # doesn't have. This sends it to the log instead.
+          LIBC_FATAL_STDERR_: "1"
         run: |
           mkdir -p hollow-deer/build/web
-          godot --headless --path hollow-deer --export-release "Web" build/web/index.html 2>&1 | tee export.log
+          godot --headless --verbose --path hollow-deer --export-release "Web" build/web/index.html 2>&1 | tee export.log
+
+      # TEMPORARY (debugging run 2's exit 134): show what the export wrote.
+      - name: Show export output after a failure
+        if: failure()
+        run: |
+          ls -la hollow-deer/build/web || true
+          echo "--- last 80 lines of export.log ---"
+          tail -n 80 export.log || true
 
       # Same log check as import-check. Exporting loads every resource, so it
       # catches broken references the import scan doesn't touch.
