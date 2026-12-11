@@ -1,8 +1,6 @@
 # Hollow Deer #
 
 ## Summary ##
-[![CI](https://github.com/tseringwolfe/Hollow-Deer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tseringwolfe/Hollow-Deer/actions/workflows/ci.yml?query=branch%3Amain)
-
 Hollow Deer is a 2D dungeon combat platformer inspired by Hollow Knight where you play as a deer traversing down a kleptomaniacal wolf’s dungeon in order to get revenge and retrieve your stolen antlers.
 
 ## Project Resources
