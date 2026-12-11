@@ -33,10 +33,143 @@ If you used tutorials or other intellectual guidance to create aspects of your p
 
 # Team Member Contributions
 
-Duran Suma
 Tsering Wolfe
 Gabriel Venezia
 Nithya Sunku
+
+## Duran Suma
+### Main Role: Technical Producer
+My job was keeping the project in one piece and releasable. I set up the folder layout, ownership rules and conventions before most of the game existed, then built debug and release tools for the team and CI that checks every pull request.
+- [#7](https://github.com/tseringwolfe/Hollow-Deer/pull/7): repo scaffold with mirrored `scenes/` and `scripts/` folders, per-folder [`.github/CODEOWNERS`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/CODEOWNERS), [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md), the [`assets/CREDITS.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/assets/CREDITS.md) template, `build/` in `.gitignore`, and Godot's `untyped_declaration` warning
+- [#35](https://github.com/tseringwolfe/Hollow-Deer/pull/35): dev tools. An F1 debug menu ([`debug_menu.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/0cf038c/hollow-deer/scripts/autoload/debug_menu.gd)) with god mode, teleport to any checkpoint, warp to any scene and Wolf phase skip, left out of release exports. Also [`tools/validate.sh`](https://github.com/tseringwolfe/Hollow-Deer/blob/0cf038c/tools/validate.sh) (headless import plus dependency, script and naming checks), [`tools/export.sh`](https://github.com/tseringwolfe/Hollow-Deer/blob/0cf038c/tools/export.sh) (Web and Windows builds) and [`docs/tools.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/0cf038c/docs/tools.md)
+- [#85](https://github.com/tseringwolfe/Hollow-Deer/pull/85): GitHub Actions CI ([`ci.yml`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/workflows/ci.yml)) on every PR and every push to `main`. It runs an import check that loads every scene and script, the gdUnit4 tests with one Godot process per suite, and a Web export uploaded as a downloadable build. The first two runs on `main` after it merged passed all three jobs ([48846476175](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48846476175), [48846898012](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48846898012))
+- [#86](https://github.com/tseringwolfe/Hollow-Deer/pull/86): a throwaway PR that adds a scene pointing at a missing script, to prove CI catches it. Closed without merging
+
+### Sub-Role: Performance Optimization
+The game already ran well. I built a live performance overlay and a repeatable stress test to measure it, and the results showed no optimization was needed. I switched from Analytics and Instrumentation to Performance Optimization because our game didn't need a dedicated analytics system, and a repeatable performance benchmark was more useful to the team.
+- [#82](https://github.com/tseringwolfe/Hollow-Deer/pull/82): F3 performance overlay ([`perf_overlay.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/perf_overlay.gd)) showing FPS, average and worst frame time over a rolling 1 s window, physics time, draw calls, and node and object counts. The worst-frame line turns yellow above 16.7 ms and red above 33.3 ms
+- [#83](https://github.com/tseringwolfe/Hollow-Deer/pull/83): F4 stress test ([`stress_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/stress_test.gd), `scenes/debug/stress_test.tscn`). It runs five 10 s stages with the real player, slime, rat and Wolf scenes and writes one CSV row per stage. [4080784](https://github.com/tseringwolfe/Hollow-Deer/commit/4080784) added the vsync mode to every row
+
+Results from a clean checkout of `main` (1489d36) on my Windows laptop with the Godot 4.7.2 debug build and default settings (8 slimes and 8 rats, 20 VFX bursts per second, first 2 s of each stage not recorded). 
+
+| Stage | vsync on: avg FPS | vsync on: p95 / p99 / worst | vsync off: avg / p95 / p99 / worst | Draw calls (on / off) |
+|---|---|---|---|---|
+| baseline | 60.0 | 17.92 / 18.70 / 19.88 | 0.85 / 1.52 / 2.08 / 10.74 | 7.0 / 7.0 |
+| enemies | 60.0 | 19.43 / 22.22 / 29.64 | 0.85 / 1.68 / 2.31 / 5.90 | 23.2 / 23.2 |
+| wolf_p3 | 60.0 | 18.03 / 18.61 / 19.66 | 1.01 / 1.91 / 2.55 / 7.04 | 12.9 / 9.5 |
+| vfx | 60.0 | 17.84 / 18.47 / 19.89 | 0.93 / 1.63 / 2.25 / 7.57 | 21.7 / 21.2 |
+| combined | 60.0 | 18.42 / 19.52 / 23.95 | 0.91 / 1.72 / 2.46 / 5.02 | 43.0 / 43.7 |
+
+### Contributions Outside of Roles
+- [#14](https://github.com/tseringwolfe/Hollow-Deer/pull/14): wall slide and wall jump in `player.gd`
+- [#43](https://github.com/tseringwolfe/Hollow-Deer/pull/43): checkpoints and respawn. A `Checkpoint` component ([`checkpoint.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/components/checkpoint.gd)), a `CheckpointManager` autoload ([`checkpoint_manager.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/autoload/checkpoint_manager.gd)), and a Respawn at Checkpoint button on Bhavya's death menu
+
+### Competency Claim: Versioning and Team Development - Mastered
+
+**GitHub Username: duran-suma**  
+**Relevant Game System(s): repository layout, ownership rules, pull request workflow, CI**
+
+#### Claim
+I set up the team's Git process at the start so six people could work on separate parts of the game in parallel, and I backed it with CI. I also checked how well the process held up using the repo's own history.
+
+#### Technical Approach
+In my [initial plan](https://docs.google.com/document/d/1q-i-ENYcR0PPbyV41pyZobtCOpHC2uwHk_ZpziRaCaI/edit?tab=t.0) I wrote that six people working in shared scenes would mean merge conflicts, especially in the player and level scenes. In [#7](https://github.com/tseringwolfe/Hollow-Deer/pull/7) I gave every scene and script folder one owner in [`CODEOWNERS`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/CODEOWNERS): player and components to Tsering, enemies and bosses to Gabe, levels to Nithya, UI to Bhavya, assets to Vivian, and tools and docs to me. Then I wrote [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md). We had rules to make sure people's work didn't interfere with each other.
+
+The engineering choice was to assign owners by folder and not by file. `scenes/` and `scripts/` mirror each other, so whoever owns a scene also owns its script, and new files get an owner automatically.
+
+[#85](https://github.com/tseringwolfe/Hollow-Deer/pull/85) adds CI so a broken reference or a failing test shows up on the pull request before anyone pulls it. Godot's `--import` never opens scenes or scripts, so a scene pointing at a missing script imports with exit code 0. The import check therefore also loads every file once ([`load_all_resources.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/ffd759e/tools/ci/load_all_resources.gd)) and fails on errors in the log ([`check_godot_log.sh`](https://github.com/tseringwolfe/Hollow-Deer/blob/ffd759e/tools/ci/check_godot_log.sh)).
+
+#### Development and Iteration
+- My own features went through feature branches and PRs, and each PR names the shared files it touches. #82 and #83 both say "Shared file touched: `project.godot`" (the autoload and input actions only). When `main` moved under #35, I merged it in and resolved the `export_presets.cfg` conflict by keeping main's Web preset from #75 unchanged and adding the Windows preset after it ([a5a7ed7](https://github.com/tseringwolfe/Hollow-Deer/commit/a5a7ed7)).
+- To prove CI catches real breakage, I opened [#86](https://github.com/tseringwolfe/Hollow-Deer/pull/86) with a scene whose script doesn't exist. [CI run 48735982029](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48735982029) failed in Import check with `res://scenes/ci_demo_broken_ref.tscn:6 - Parse Error: [ext_resource] referenced non-existent resource at: res://scripts/ci_demo_missing.gd.`, and Unit tests and Web export were skipped.
+- Tests that already failed on `main` would have made CI red for everyone. I bisected each one to the commit that broke it and listed them in [`known_failing_tests.txt`](https://github.com/tseringwolfe/Hollow-Deer/blob/ffd759e/tools/ci/known_failing_tests.txt), one line per test, to be deleted in the PR that fixes it. CI shows a warning for them on every run.
+- #85 moved the Web export path into the repo's ignored `build/web/` folder. Tsering uploads the itch.io build, so the PR description tells Tsering where the files are now and how to download them from any CI run.
+
+#### Testing and Evaluation
+
+
+- 75 of the 81 PR descriptions use the template's `## Summary` heading.
+- Three commits on `main` mention resolving merge conflicts. None of them touched a `.tscn`, which is what the scene ownership rules were for. The conflicts were in shared scripts (`player.gd`, `title_screen.gd`, `cutscene_player.gd`, `tutorial_test.gd`) and, twice, in `CREDITS.md`.
+- CI has run on `main` since #85 merged. Its first two runs there passed Import check, Unit tests and Web export ([48846476175](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48846476175), [48846898012](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48846898012)).
+
+Shared scripts and the single credits table still conflicted, so next time I'd split credits into one file per owner. The weak point was human review, it took a lot of time manually reviewing Pr's. It slowed down the process a lot, especially when people's schedules didn't line up, so at times we'd have to wait for a review.
+
+#### Your Contribution
+I wrote #7 (the ownership map, conventions and folder scaffold), #85 and #86. Claude Code helped with debugging and with making sure CI runs cleanly on GitHub. I checked each run's results and ran the full test suite on `main` myself to find the tests that already failed.
+
+#### Supporting Evidence
+- [#7](https://github.com/tseringwolfe/Hollow-Deer/pull/7), [`CODEOWNERS`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/CODEOWNERS), [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md): the ownership and workflow rules
+- [#85](https://github.com/tseringwolfe/Hollow-Deer/pull/85) and its passing [CI run 48735947356](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48735947356): the CI itself
+- [#86](https://github.com/tseringwolfe/Hollow-Deer/pull/86) and its failing [CI run 48735982029](https://github.com/tseringwolfe/Hollow-Deer/actions/runs/48735982029): proof that CI catches a broken reference
+- [a5a7ed7](https://github.com/tseringwolfe/Hollow-Deer/commit/a5a7ed7): a merge conflict I resolved
+
+### Competency Claim: Debugging and Testing - Mastered
+
+**GitHub Username: duran-suma**  
+**Relevant Game System(s): performance overlay, stress test**
+
+#### Claim
+I built a repeatable benchmark that measures the game's heaviest situations under the same conditions every run. I used it to show that Hollow Deer doesn't need optimization, and I documented where its limits are.
+
+#### Technical Approach
+I built a benchmark because a one-off profiler session measures whatever happened to be on screen during that session, so its numbers can't be compared with the next session's. The stress test fixes the load: the same arena, the same spawn seed (reseeded every stage), the player reset to the same spot, the first 2 s of each stage dropped, and the same five stages in the same order (baseline, enemies, the Wolf in phase 3, VFX, and all of them combined). Every run writes a CSV, so two runs can be compared row by row. 
+
+One engineering choice is where frame time comes from. [`perf_overlay.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/perf_overlay.gd) `_process()` uses `Time.get_ticks_usec()`, not `delta`. Gabe's hit stop sets `Engine.time_scale` to 0.05, which scales `delta`, so a slow frame during a hit would read 20× faster than it really was. The stress test's stage clock uses the same real frame time.
+
+[`stress_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/stress_test.gd) reports p95, p99 and worst frame (`_percentile()`, nearest rank) along with the average, because a 60 FPS average can hide hitches. It also guards against invalid runs. `_physics_process()` keeps the player alive with Bhavya's public `heal()` and drives Gabe's Wolf to phase 3 through `take_damage()`. A Wolf stage's clock starts only once the Wolf is in phase 3. A row is marked not valid if the Wolf never gets there or the player dies.
+
+#### Development and Iteration
+- The Wolf's fight music kept playing into later stages and skewed their numbers, so `_clear_stage()` now stops the music between stages.
+- My first runs mixed vsync on and off in the same folder of CSVs, with nothing in the file to tell them apart. With vsync on, the average frame is 16.67 ms in every stage because the game mostly waits for the display, so those rows say little about the game's own cost. [4080784](https://github.com/tseringwolfe/Hollow-Deer/commit/4080784) adds a `vsync` column to every row and to the on-screen "Done" line.
+
+#### Testing and Evaluation
+- [`test/perf_overlay_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/perf_overlay_test.gd) (5 tests) checks that the overlay loads on layer 100, keeps running while paused, toggles with F3, returns numbers from `get_stats()` while hidden, and turns a 50 ms frame red. [`test/stress_test_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/stress_test_test.gd) runs all five stages at 0.5 s each and checks the CSV header, five rows in order, numeric stats, the Wolf in phase 3, the player alive at the end, and the F4 binding.
+- In the results table under Sub-Role, every stage holds 60 FPS with vsync on. The worst single frame was 29.64 ms in the enemies stage, under the 33.3 ms red line, and p99 stayed at or below 22.22 ms. With vsync off, the heaviest stage was `wolf_p3` at 1.01 ms average and 2.55 ms p99, about 6× under the 16.7 ms budget for 60 FPS. The combined stage has about 6× the draw calls of baseline (43.7 vs 7.0) and 5× the nodes (242 vs 48) but costs only 0.06 ms more per frame on average, so I left the code as it was.
+- The vsync-off run reported in #83 measured 0.35 ms baseline and 0.54 ms combined on the same laptop. The run in the table gave 0.85 and 0.91. Absolute times moved by more than 2× between sessions, so I only compare stages within one run.
+- Limits: I only ran the default load and didn't raise `enemy_count` or `vfx_per_second` to find where frame time crosses 16.7 ms. All numbers are from a Windows debug build, not the web export.
+
+#### Your Contribution
+I designed the overlay and the stress test: the stages, what each row records, and the validity checks. Claude Code helped with debugging and making sure the tests didn't create merge conflicts. I ran the tests and the stress test myself and read the results.
+
+#### Supporting Evidence
+- [#82](https://github.com/tseringwolfe/Hollow-Deer/pull/82), [`perf_overlay.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/perf_overlay.gd): real-clock frame timing and warning thresholds
+- [#83](https://github.com/tseringwolfe/Hollow-Deer/pull/83), [`stress_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/debug/stress_test.gd): fixed stages, percentiles, validity checks
+- [4080784](https://github.com/tseringwolfe/Hollow-Deer/commit/4080784): the fix for mixed vsync runs
+- [`perf_overlay_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/perf_overlay_test.gd), [`stress_test_test.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/stress_test_test.gd): automated tests
+- The results table under Sub-Role: the measurements
+
+### Competency Claim: Code Standards and Review - Developed
+
+**GitHub Username: duran-suma**  
+**Relevant Game System(s): checkpoints, team conventions**
+
+#### Claim
+I wrote the team's script standards. I also used specific review feedback to fix two real bugs in my checkpoint system, and I pushed back with evidence when a finding was already handled.
+
+#### Technical Approach
+The script rules in [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md) (from #7) are: one controller script per scene, on the root node; a fixed member order (signals, enums, constants, `@export` vars, public vars, private vars, `@onready` vars, `_ready`, then the other methods); `%UniqueName` node references with `assert` on required exports in `_ready`; and snake_case file names, with PascalCase only for `class_name`. #7 also turned on Godot's `untyped_declaration` warning in `project.godot`, so untyped variables show up in the editor.
+
+CodeRabbit's review of [#43](https://github.com/tseringwolfe/Hollow-Deer/pull/43) found two bugs in `checkpoint.gd`:
+1. [Major](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4815372187): touching checkpoint A, then B, then A again left the save at B, because a set-once `_activated` flag ignored the second entry into A.
+2. [Minor](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4815372194): after touching A and then B, both kept the active tint, so the tint couldn't show the player where they'd respawn.
+
+[d3b4446](https://github.com/tseringwolfe/Hollow-Deer/commit/d3b4446) fixes both. `_on_body_entered()` now registers the checkpoint on every entry, and `CheckpointManager.set_checkpoint()` returns early if the save is unchanged. Each checkpoint listens to `CheckpointManager.checkpoint_set` (`_on_checkpoint_set()`) and restores its original colors when another checkpoint becomes active. The engineering choice was to drive the tint from the manager's signal instead of each checkpoint's own flag, so the manager's saved scene and name are the only source of truth. That also follows the "signals go up" rule.
+
+#### Development and Iteration
+A [third CodeRabbit comment](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4819856112) said the saved checkpoint would survive going back to the main menu and starting a new game. I checked, and [replied](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4883378664) that `CheckpointManager._on_scene_changed()` already clears it, because every scene change goes through Nithya's `SceneManager.change_scene()`. CodeRabbit agreed. On [#35](https://github.com/tseringwolfe/Hollow-Deer/pull/35), CodeRabbit requested changes four times, and I addressed them in [446f68d](https://github.com/tseringwolfe/Hollow-Deer/commit/446f68d), [797e2e7](https://github.com/tseringwolfe/Hollow-Deer/commit/797e2e7), [bcf5ec5](https://github.com/tseringwolfe/Hollow-Deer/commit/bcf5ec5) and [cbd0937](https://github.com/tseringwolfe/Hollow-Deer/commit/cbd0937).
+
+#### Testing and Evaluation
+I tested #43 by hand: the touched checkpoint turns green and stays green, dying in a pit fades back to the saved checkpoint, and walking past an earlier checkpoint without touching it still respawns at the last one touched. The A, then B, then A case from the review isn't on that list, and there's no automated checkpoint test, so that fix was only checked by hand. Most of my evidence here is about using review, not giving it: my reviews of #2, #3 and #6 were short approvals. That's why I'm claiming Developed.
+
+#### Your Contribution
+I wrote `checkpoint.gd`, `checkpoint_manager.gd` and the conventions. CodeRabbit found the two bugs and I wrote the fixes.
+
+#### Supporting Evidence
+- [d3b4446](https://github.com/tseringwolfe/Hollow-Deer/commit/d3b4446), [`checkpoint.gd`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/components/checkpoint.gd): the review fixes
+- [My reply on #43](https://github.com/tseringwolfe/Hollow-Deer/pull/43#discussion_r4883378664): pushing back on a finding with evidence
+- [`docs/conventions.md`](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/conventions.md): the script standards
+
+
 
 ## Vivian Truong
 ### Main Role: Technical Artist  
