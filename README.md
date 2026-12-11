@@ -31,12 +31,308 @@ If your project contains code that 1) your team did not write, and 2) does not f
 
 If you used tutorials or other intellectual guidance to create aspects of your project, include reference to that information as well.
 
+- This repository used [CodeRabbit](https://coderabbit.ai) to perform automated AI-powered code reviews on pull requests.
+
 # Team Member Contributions
 
 Duran Suma
-Tsering Wolfe
 Gabriel Venezia
 Nithya Sunku
+
+## Tsering Wolfe
+### Main Role: Gameplay Systems Programmer
+I implemented and refined player gameplay systems, including jump, movement, and mouse aimed melee attacks and their interactions with hit detection, animation timing, bouncing, and dash restoration. I also improved combat feedback and item pickup prompts.
+### Sub-Role: Gameplay Testing
+I wrote automated tests for player movement and combat, investigated bugs, and added regression tests to prevent recurring failures. I also playtested combat, traversal, and tutorial sequences and used player feedback to guide improvements. I got 7 different people to playtest, and then replaytest after iterating on the game as well.
+### Contributions outside of roles.
+Beyond gameplay programming and testing, I contributed to team workflow by setting up the github repository, coderabbit ai pr reviewer, and a pull request template. I also worked on level design by simplifying the tutorial’s bounce sequence and adjusting Level 2’s difficulty, adding some platforming inspired by Celeste with wall jumping and avoiding spikes. Additional contributions included creating the title screen, integrating the game logo and opening cutscene music, adding music credits, and configuring the web export.
+
+### Joint Contributions
+- The cutscene was a joint effort between Nithya, Vivian, and I. I mostly adjusted positioning of the cutscenes in the game with the flow from title screen into the levels and added royalty free music found online (and credited). 
+- Levels were developed jointly with almost all team members, as we tweaked level design when necessary.
+
+### Competency Claim: Debugging and Testing - Mastered
+
+**GitHub Username: tseringwolfe** 
+
+**Relevant Game System(s): Player Movement, mouse-aimed attacks, tutorial interactions**  
+
+#### Claim
+
+I am claiming Mastered in Debugging and Testing for introducing gdunit test plugin, developing automated tests for player movement and combat, investigating failures in both gameplay and the testing setup, and adding regression tests for the problems I addressed.
+
+My work included checking interactions between aiming, hit detection, animation timing, and aerial movement. A significant part of this work was identifying when the test setup no longer represented the actual player scene, which could make its results misleading.
+
+#### Technical Approach
+
+I integrated GdUnit4 and added initial player movement tests. These simulate input and check observable behavior such as movement, jumping, wall clinging, sliding, and wall jumping.
+- [movement tests commit](https://github.com/tseringwolfe/Hollow-Deer/commit/59d0601)
+
+For mouse aimed combat, I needed repeatable control over cursor position while retaining the actual movement and collision behavior. Headless testing does not provide a movable operating system cursor, so I used a test player subclass that overrides the mouse position source while inheriting the production player’s gameplay logic.
+- [mouse_player.gd](https://github.com/tseringwolfe/Hollow-Deer/blob/2f6d204/hollow-deer/test/support/mouse_player.gd)
+
+The mouse attack tests use controlled target bodies and real physics queries. This lets the tests check whether attacks actually reach valid targets, rather than only checking internal direction variables. For example, they verify that targets outside melee range and bodies on the terrain collision layer do not receive damage.
+- [mouse_attack_test.gd](https://github.com/tseringwolfe/Hollow-Deer/blob/2f6d204/hollow-deer/test/mouse_attack_test.gd)
+
+#### Development and Iteration
+My initial tests established basic movement behavior. Gabe left some comments on my PR which led me to then strengthening the wall slide test by checking the change in velocity against the expected acceleration over elapsed physics frames. I also positioned the player relative to the wall instead of relying on a fixed world coordinate.
+- [address player test feedback](https://github.com/tseringwolfe/Hollow-Deer/commit/ebaf900)
+- [PR #17](https://github.com/tseringwolfe/Hollow-Deer/pull/17)
+
+When I introduced mouse aimed attacks, I added coverage for arbitrary aiming angles, immediate direction changes, and interactions with bounce and dash restoration. I also updated existing tests to supply mouse aim explicitly.
+- [PR #59](https://github.com/tseringwolfe/Hollow-Deer/pull/59)
+
+Coderabbit AI reviewer found that replacing the player script reset serialized script properties to their defaults. This meant a test could exercise different settings from those configured in the shipped player scene, including whether attacks used animation controlled damage windows.
+
+I changed the helper to preserve and restore those properties and added a regression test covering animation mode, attack damage, attack distance, dash speed, and maximum health. I also adjusted affected tests to account for the scene’s animation windup. In the bounce test, I replaced a fixed delay with a bounded wait for damage to occur before checking the resulting movement.
+- [commit for adding regression test](https://github.com/tseringwolfe/Hollow-Deer/commit/2f6d204)
+
+#### Testing and Evaluation
+The automated coverage checks several important boundaries:
+- Hitbox direction and distance across multiple angles and cursor distances.
+- A cursor directly at the attack origin preserving the previous direction.
+- Aiming after changing the player’s position and scale.
+- A short attack still hitting after an immediate aim change.
+- An active swing being unable to damage an additional target after its first hit.
+- Downward diagonal hits restoring the air dash only within the qualifying cone.
+- Grounded downward attacks dealing damage without triggering a bounce.
+- The test helper preserving the player scene’s configured properties.
+
+[player_test.gd](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/test/player_test.gd)
+
+These tests provide repeatable evidence about combat rules and their interaction with physics. They do not establish whether aiming feels intuitive or whether a platforming section has appropriate difficulty; those questions required playtesting. Some tests also control animation windows manually to isolate collision behavior, so they complement tests that exercise the configured player animation.
+
+### Your Contribution
+
+Be clear about what work was yours, particularly when working
+on a system with other members of your team.
+
+Identify any significant use of existing code, engine
+functionality, third-party libraries, tutorials, or generative
+AI. What did you make use of and what did you have to figure
+out or implement yourself?
+
+#### Supporting Evidence
+I integrated GdUnit4, added the initial player movement tests, implemented the mouse aiming test helper and attack tests, and made the test setup and timing corrections described above.
+
+GdUnit4 is a third-party framework; I used its assertions and scene runner alongside Godot’s physics and scene functionality. Teammates contributed player features and additional test suites. My claim concerns the specific testing and debugging contributions linked here.
+
+Generative AI assistance: I used ChatGPT in order to help me set up the unit testing within the repository, specifically how to properly get the plugin set up. I also referred to previous exercises for more context.
+
+- [Player attack implementation and tests](https://github.com/tseringwolfe/Hollow-Deer/commit/3e33699): Extends testing from movement into melee behavior.
+- [Mouse aiming test helper](https://github.com/tseringwolfe/Hollow-Deer/blob/2f6d204/hollow-deer/test/support/mouse_aim.gd): Supplies controlled aim while preserving scene configuration.
+- [Mouse attack regression suite](https://github.com/tseringwolfe/Hollow-Deer/blob/2f6d204/hollow-deer/test/mouse_attack_test.gd): Documents expected behavior and edge cases as executable assertions.
+
+### Competency Claim: Versioning and Team Development - Developed
+
+**GitHub Username: tseringwolfe** 
+
+**Relevant Game System(s): Repository workflow, pull requests, and integration of gameplay, scenes, and assets.**  
+
+#### Claim
+I am claiming Developed in Versioning and Team Development for establishing parts of our team’s repository workflow and integrating changes developed concurrently by multiple teammates.
+
+My contributions included setting up pull request documentation and code ownership, developing features on branches, and resolving conflicts while preserving work from both my branch and the shared main branch.
+
+#### Technical Approach
+Our team worked on interconnected scenes and scripts, so separate features could affect the same files. For example, level geometry and background art could change simultaneously, while title screen changes depended on the evolving tutorial and scene transition flow.
+
+I added a pull request template and set up main branch protections in the repository:
+- [pr-template.md](https://github.com/tseringwolfe/Hollow-Deer/blob/main/.github/pull_request_template.md)
+
+I used feature branches and pull requests to keep related changes together and provide a record of their integration. When branches overlapped, the goal was to preserve the intended behavior of both contributions, including their scene resources and dependencies.
+
+I also added in Coderabbit AI Reviewer to try and speed up our process, but still make sure the code pushed from our developers wasn't buggy.
+
+#### Development and Iteration
+One integration problem occurred while I was changing the title screen to launch the opening cutscene. Meanwhile, main had received audio and tutorial changes. I resolved conflicts while integrating those changes, allowing my scene flow changes to coexist with the updated project.
+- [merge conflicts tutorial commit](https://github.com/tseringwolfe/Hollow-Deer/commit/2d7b8d8)
+
+Another example involved my Level 2 platforming adjustments and a teammate’s parallax backgrounds. I merged main into my platforming branch while preserving the backgrounds on my local device then pushed that merge into github. These changes affected shared scene files, so keeping only one version would have discarded part of the team’s work.
+- [merge conflicts background commit](https://github.com/tseringwolfe/Hollow-Deer/commit/2676c6e)
+
+These integrations required considering what each branch contributed and how the combined scene should behave.
+
+#### Testing and Evaluation
+The merge history records how work from separate branches was brought together. The Level 2 integration pull request provides a concrete example of combining gameplay adjustments with a teammate’s visual changes.
+
+Integration verification: After those merges, I always pulled from main and playtested in those specific scenes that were effected, making sure the behavior stayed as intended for our game. As far as I am aware from other playtesting and people's input, there have been no big issues or odd behaviors due to bad merge conflicts being resolved incorrectly. 
+
+#### Your Contribution
+I introduced the PR template, made the linked CODEOWNERS updates, developed my features on branches, and performed the integrations described above. My teammates created the audio, tutorial, and background contributions being integrated; I am claiming credit for coordinating their integration with my changes.
+
+I used Git and GitHub’s existing branching, pull request, and ownership features.
+
+#### Supporting Evidence
+- [Title screen and cutscene pull request](https://github.com/tseringwolfe/Hollow-Deer/pull/52): Records the feature branch and its integration into the evolving project.
+- [Level 2 platforming pull request](https://github.com/tseringwolfe/Hollow-Deer/pull/73): Shows a gameplay change incorporating concurrent background work.
+- [Parallax preservation merge](https://github.com/tseringwolfe/Hollow-Deer/commit/2676c6e): Demonstrates preserving contributions from both branches.
+
+### Competency Claim: Systems Interrelations - Developed
+
+**GitHub Username: tseringwolfe** 
+
+**Relevant Game System(s): Player aiming, melee hit detection, animation, visual effects, aerial movement, and tutorial interactions.**  
+
+#### Claim
+I am claiming Developed in System Interrelations for adapting mouse aimed melee combat to work with the game’s existing animation, collision, movement, and tutorial systems.
+
+The change required more than rotating an attack toward the cursor. I needed to account for how arbitrary attack directions affected damage detection, visual feedback, downward bouncing, recoil, and air dash restoration.
+
+#### Technical Approach
+Our combat and traversal systems share behavior where a successful downward attack can bounce the player and restore an air dash. Changing attacks from discrete directions to continuous mouse aiming therefore affected how players move through the game.
+
+In my mouse aimed attack implementation, I coordinated several related behaviors:
+- Aiming and collision: The hitbox’s position and rotation follow the attack direction. Shape queries use its current global transform and collision mask.
+- Collision and attack lifecycle: The hitbox checks for damage only during the active window and prevents additional hits after the swing has already connected.
+- Combat and movement: Airborne hits qualify for a bounce when the normalized attack direction has a downward component greater than 0.7. Grounded attacks do not trigger that bounce. Sideways recoil also uses the continuous aim direction.
+- Visual feedback and collision: The slash effect is parented to the hitbox so its position and rotation follow the attack.
+
+[mouse aiming attacks PR#59](https://github.com/tseringwolfe/Hollow-Deer/pull/59)
+
+These changes preserve the relationship between where the player aims, what the attack hits, and the movement response produced by a successful hit.
+
+#### Development and Iteration
+In my initial melee implementation, I connected the player’s attack to a dedicated hitbox and removed temporary proximity based attack handling from the level scripts. This moved normal melee behavior into the player and its component instead of maintaining separate attack logic in each level.
+- [implementing attack through command pattern](https://github.com/tseringwolfe/Hollow-Deer/commit/3e33699)
+
+When I later introduced mouse aiming, the existing downward bounce condition relied on an exact downward direction. Continuous aiming required adapting that condition to accept a downward cone. I also updated the slash effect to follow the moving hitbox and changed hit detection to query its current transformed shape.
+<img width="924" height="378" alt="Screenshot 2026-12-11 at 11 32 05 AM" src="https://github.com/user-attachments/assets/bfab63f8-c838-4b6c-9344-e5160abee572" />
+
+- [player.gd](https://github.com/tseringwolfe/Hollow-Deer/blob/main/hollow-deer/scripts/player.gd)
+
+The change affected existing movement and tutorial tests as well. I updated their aiming setup so they continued exercising the intended attacks under the new input system.
+
+#### Testing and Evaluation
+The [mouse attacks suite](https://github.com/tseringwolfe/Hollow-Deer/blob/2f6d204/hollow-deer/test/mouse_attack_test.gd) checks the boundaries between these systems:
+- Hitbox direction remains correct after changing the player’s position and scale.
+- The slash effect follows the hitbox’s position and rotation.
+- Changing aim during a swing does not grant another hit after the first target.
+- Qualifying downward diagonal hits bounce the airborne player and restore the air dash.
+- Grounded downward hits deal damage without bouncing.
+- Keyboard look actions do not override mouse aiming.
+
+Playtesting found that although some players are used to aiming with the mouse and hitting, others don't find the mouse aiming as intuitive, so this would probably need more iteration in the future to see what most players prefer for attacking. 
+
+#### Your Contribution
+I implemented the initial melee integration and the linked mouse aiming changes, including the transformed hit detection, slash attachment, directional bounce and recoil adaptations, and associated test updates.
+
+I built on movement, animation, effects, and tutorial systems developed with teammates. 
+
+I used Godot’s existing scene hierarchy, coordinate transforms, physics queries, and signals.
+
+#### Supporting Evidence
+- [Initial player attack integration](https://github.com/tseringwolfe/Hollow-Deer/commit/3e33699): Connects player combat to the hitbox and removes temporary level attack handling.
+- [Mouse aiming integration](https://github.com/tseringwolfe/Hollow-Deer/commit/afe607a): Shows coordinated changes across collision, effects, movement responses, and tests.
+- [Mouse aimed attacks pull request](https://github.com/tseringwolfe/Hollow-Deer/pull/59): Collects the feature’s development and integration history.
+
+### Competency Claim: Evaluation and Iteration - Mastered
+
+**GitHub Username: tseringwolfe** 
+
+**Relevant Game System(s): Tutorial, enemy and boss combat, and health/ammo pickup feedback.**  
+
+#### Claim
+I am claiming Mastered in Evaluation and Iteration for using repeated playtesting to identify problems with learning, combat readability, and item feedback, then revising those systems and evaluating the changes.
+
+I used both my own observations and feedback from friends and other playtesters. My revisions addressed situations where functioning mechanics were still difficult to understand or use.
+
+#### Technical Approach
+I evaluated whether players understood what the game was communicating, rather than only checking whether its mechanics executed correctly. The problems included players struggling with the tutorial’s crystal bounce sequence, unclear enemy attack feedback, and pickups appearing unresponsive when the player’s health or ammo was full.
+
+I used targeted revisions to address these different causes:
+- Simplifying the tutorial geometry when a sequence demanded too much precision.
+- Aligning the wolf’s swipe animation and effects with its damage window.
+- Adjusting enemy color feedback and melee hitbox dimensions.
+- Adding messages explaining why a pickup could not be collected.
+
+The team’s [playtesting notes](https://github.com/tseringwolfe/Hollow-Deer/blob/main/docs/player_feedback.md) provide additional context, including confusion about enemy colors, boss hitboxes, and the bounce mechanic. 
+
+#### Development and Iteration
+In the original bounce tutorial, players had to cross and bounce on three crystals. Friends reported that this was too difficult for someone learning the game. I also observed all of my friends struggle to get past that level. As a result, I replaced the outer crystals with platforms and raised the remaining crystal, giving players places to recover between attempts. I got this idea from watching the game juice videos on Celeste and how important having spaces for "safety" are for the player to slightly recover. Afterward, my friend reported that the revised version was better.
+- [revise tutorial bounce pr](https://github.com/tseringwolfe/Hollow-Deer/pull/64)
+
+Later feedback showed that bouncing remained confusing for some players. This indicates that simplifying the physical challenge did not fully resolve the instructional problem. More work could be done here.
+
+I also observed players trying to collect health and ammunition while already full. They asked what the objects were because the failed collection gave them little explanation. I added “Health is full” and “Ammo is full” prompts. On another playtest, users found the interaction a bit more intuitive.
+- [health ammo full](https://github.com/tseringwolfe/Hollow-Deer/pull/90)
+
+For combat, I revised the wolf and regular enemies in response to playtester feedback. I synchronized the wolf’s swipe animation and slash effect with its active attack, narrowed its melee hitbox, removed the slime and rat windup tint, and made their damage response flash red. I also adjusted terrain clearance for slime movement and collision behavior so bullets could pass through one-way platforms while retaining wall collisions. These were all in response to players feedback after playtesting.
+- [improve enemy combat PR](https://github.com/tseringwolfe/Hollow-Deer/pull/91)
+
+#### Testing and Evaluation
+The clearest documented follow-up results were:
+- A friend (Saavi) preferred the revised bounce tutorial.
+- Users (Kate) found the pickup behavior more intuitive after the explanatory prompts.
+- I playtested the combat revisions and verified that the Level 2 spike pit removed health after correcting its damage setting.
+
+Although some players found the combat with enemies like slimes and boss a bit easier to read, there are still some complaints / issues. In some cases it is still unclear if the wolf is interacting with you physically on the screen but you still take damage. An updated animation might be able to fix this later on. The slimes and rats also should turn red when damaged, but this doesn't always occur for some reason, confusing some players.
+
+These were qualitative playtests, not a controlled study. Positive comments support the changes, but do not establish that every player’s experience improved. The continuing bounce confusion also showed why repeated evaluation mattered.
+
+#### Your Contribution
+I implemented the tutorial geometry revision, pickup prompts, combat readability adjustments, and spike damage correction described above. I conducted the playtesting documented in my PRs and used feedback gathered by teammates.
+
+Gabe developed the original enemy and boss systems, and other teammates contributed animations, tutorial content, and feedback documentation. My claim concerns evaluating and revising those existing systems.
+
+#### Supporting Evidence
+- [PR #64: Bounce tutorial revision](https://github.com/tseringwolfe/Hollow-Deer/pull/64): Records the initial feedback, adjustment, and follow-up response.
+- [PR #90: Pickup feedback](https://github.com/tseringwolfe/Hollow-Deer/pull/90): Documents observed confusion and improved understanding after revision.
+- [PR #91: Combat readability](https://github.com/tseringwolfe/Hollow-Deer/pull/91): Connects playtester feedback to changes across combat presentation and collision.
+
+### Competency Claim: Game Design Reasoning - Mastered
+
+**GitHub Username: tseringwolfe** 
+
+**Relevant Game System(s): Tutorial progression, Level 2 platforming and encounter placement, and combat feedback.**  
+
+#### Claim
+I am claiming Mastered in Game Design Reasoning for making and evaluating decisions about how Hollow Deer teaches movement, introduces challenge, and communicates combat.
+
+My work balanced opportunities to learn and recover against the difficulty of executing movement and responding to enemies. I adjusted tutorial geometry, Level 2 hazards and enemy placement, and combat presentation to support those goals.
+
+#### Technical Approach
+The tutorial and later levels serve different purposes. The tutorial needs to let players learn a mechanic, while later sections can ask them to apply it under pressure.
+
+In the bounce tutorial revision, I retained the bounce mechanic but replaced two crystals with platforms. This reduced the need to perform several unfamiliar actions consecutively and provided safe places to regain composure. The tradeoff was a less demanding sequence, while preserving an opportunity to practice bouncing.
+- [bounce tutorial PR](https://github.com/tseringwolfe/Hollow-Deer/pull/64)
+
+For Level 2, I introduced wall jumping and a spike pit to give the approach more platforming challenge. I also moved the starting slime farther from the spawn point to provide initial safety and added another health potion before the boss. This again came from watching the game juice videos about Celeste from class for participation. The Celeste developer discussed the idea of safety from rock climbing and how that can transfer over to this platformer. It should feel challenging or frustrating while still providing areas of relief or break for the player.
+
+I wanted the challenge to come from navigating obstacles and encounters after players had a chance to orient themselves. The potion provided an opportunity to recover before the boss, although it could also reduce the consequences of earlier mistakes.
+
+- before this section had no spikes and the player just jumped down and then back up again, not providing any sort of interesting interaction
+- afterward i drew the section to look more like this:
+<img width="358" height="438" alt="Screenshot 2026-12-11 at 11 54 46 AM" src="https://github.com/user-attachments/assets/80d08ba0-9906-4438-98cc-e243a874bd6c" />
+
+#### Development and Iteration
+Playtesting showed that the original tutorial bounce sequence was too demanding for new players. Instead of removing bouncing, I changed the surrounding geometry so the mechanic could be practiced with more recovery space. This still needs more work as many players still find it quite difficult.
+
+Level 2 involved a different decision. I added a wall jump and spike section to make traversal more involved. Moving the slime away from spawn supported this by separating the player’s arrival from immediate enemy pressure. I later corrected the spike pit’s damage setting, so falling into the hazard had the intended health consequence, because originally I forgot to add the damage and players could fall over and over without any consequence. 
+- [adjusting level 2 platforming PR](https://github.com/tseringwolfe/Hollow-Deer/pull/73)
+- [spike damage PR](https://github.com/tseringwolfe/Hollow-Deer/pull/92)
+
+I also addressed combat readability. In the wolf revision, I held the swipe’s preparation pose during windup and played the strike animation and slash effect during the active interval. I narrowed the melee hitbox and moved it closer to the wolf.
+
+These changes were intended to make the visible attack a more useful guide to danger. A narrower hitbox also changes difficulty, so the decision involved balancing clearer apparent reach against the boss’s ability to threaten the player.
+- [wolf revision PR](https://github.com/tseringwolfe/Hollow-Deer/pull/91)
+
+The adjusted wolf change still needs more playtesting and iteration.
+
+#### Testing and Evaluation
+My friend preferred the simplified bounce section, and I playtested the Level 2 adjustments. I also verified that falling into its spike pit caused damage.
+
+Design evaluation: My personal thoughts after adding the spike and wall jumping section were that it added the intended challenge for the player and a more exciting game interaction. There are two ways I think the player would be able to pass this level, either through wall jumping or by dropping toward the pit then dashing and clinging to the other side. As I watched players playtest I enjoyed seeing people find their two ways around it and that there was no other way to "break" through or cheat the path. 
+
+#### Your Contribution
+I designed and implemented the linked tutorial geometry changes, Level 2 difficulty adjustments, spawn slime repositioning, additional potion placement, and combat readability revisions.
+
+I built on teammates’ movement mechanics, level layouts, enemy behavior, and artwork. Later Level 2 parkour additions and Vivian’s tutorial wording revisions were separate contributions.
+
+#### Supporting Evidence
+- [PR #73: Level 2 difficulty adjustments](https://github.com/tseringwolfe/Hollow-Deer/pull/73): Documents platforming, spawn safety, and recovery placement.
+- [PR #64: Tutorial difficulty adjustment](https://github.com/tseringwolfe/Hollow-Deer/pull/64): Shows a decision to preserve a mechanic while reducing consecutive execution demands.
+- [Combat revision commit](https://github.com/tseringwolfe/Hollow-Deer/commit/bfd2378): Shows the animation timing and hitbox changes behind the combat readability decision.
 
 ## Vivian Truong
 ### Main Role: Technical Artist  
@@ -73,7 +369,7 @@ Since my role affected all parts of the game, many of my contributions were deve
 ### Competency Claim: Versioning and Team Development - Developed
 
 **GitHub Username: vivtruon**  
-**Relevant Game System(s): Game Devleopment, Level Design**
+**Relevant Game System(s): Game Development, Level Design**
 
 #### Claim
 
