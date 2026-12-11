@@ -55,6 +55,9 @@ const MAX_REPEATS := 2
 @export var swipe_windup: float = 0.5
 @export var swipe_active_time: float = 0.15
 
+const SWIPE_EFFECT := preload("res://scenes/components/vfx/small_slash.tscn")
+var _swipe_effect: Node2D
+
 @export_group("Thrust")
 @export var thrust_damage: int = 1
 @export var thrust_windup: float = 0.65
@@ -177,6 +180,9 @@ func reset_fight() -> void:
 
 
 func _change_state(new_state: State) -> void:
+	if is_instance_valid(_swipe_effect):
+		_swipe_effect.queue_free()
+	_swipe_effect = null
 	_state = new_state
 	_state_time = 0.0
 	_sprite.modulate = Color.WHITE
@@ -287,7 +293,9 @@ func _begin_windup() -> void:
 		Attack.SWIPE:
 			_windup_time = swipe_windup
 			_sprite.modulate = melee_tint
-			_play("swipe")
+			_sprite.play("swipe")
+			_sprite.set_frame_and_progress(0, 0.0)
+			_sprite.pause()
 		Attack.THRUST:
 			_windup_time = thrust_windup
 			_sprite.modulate = melee_tint
@@ -309,6 +317,8 @@ func _begin_active() -> void:
 	match _attack:
 		Attack.SWIPE:
 			_active_time = swipe_active_time
+			_play_for_duration(_sprite, &"swipe_hit", _active_time)
+			_spawn_swipe_effect()
 		Attack.THRUST:
 			_active_time = thrust_time
 		Attack.MAGIC_BOLT:
@@ -418,3 +428,40 @@ func _on_detection_area_body_entered(body: Node2D) -> void:
 
 func _on_hazard_hit(body: Node2D, damage: int, attack: Attack) -> void:
 	attack_landed.emit(body, damage, _attack_name(attack))
+
+# helper to account for frames with different duration settings
+func _play_for_duration(
+		sprite: AnimatedSprite2D,
+		animation: StringName,
+		duration: float
+) -> void:
+	var frames := sprite.sprite_frames
+	var total_duration := 0.0
+
+	for i in range(frames.get_frame_count(animation)):
+		total_duration += frames.get_frame_duration(animation, i)
+
+	var normal_seconds := (
+		total_duration / frames.get_animation_speed(animation)
+	)
+
+	sprite.speed_scale = 1.0
+	sprite.stop()
+	sprite.play(animation, normal_seconds / maxf(duration, 0.01))
+
+
+func _spawn_swipe_effect() -> void:
+	_swipe_effect = SWIPE_EFFECT.instantiate()
+	_melee_area.add_child(_swipe_effect)
+
+	var hit_shape := (
+		_melee_area.get_node("CollisionShape2D") as CollisionShape2D
+	)
+	_swipe_effect.position = hit_shape.position
+
+	var effect_sprite := (
+		_swipe_effect.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	)
+	effect_sprite.position = Vector2.ZERO
+
+	_play_for_duration(effect_sprite, &"default", _active_time)

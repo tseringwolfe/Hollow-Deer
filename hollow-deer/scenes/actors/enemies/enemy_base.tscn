@@ -1,10 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://duinwto2ekx3d"]
 
-[ext_resource type="Script" path="res://scripts/actors/enemies/enemy_base.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bb2mvqxjxpp52" path="res://scripts/actors/enemies/enemy_base.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/enemy_sounds.tscn" id="9_sounds"]
 
 [sub_resource type="Gradient" id="Gradient_body"]
-offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(0.7, 0.7, 0.75, 1, 0.7, 0.7, 0.75, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_body"]
@@ -18,7 +17,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"attack",
 "speed": 5.0
 }, {
@@ -26,7 +25,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": false,
+"loop": 0,
 "name": &"death",
 "speed": 5.0
 }, {
@@ -34,7 +33,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }, {
@@ -42,7 +41,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("GradientTexture2D_body")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk",
 "speed": 5.0
 }]
@@ -56,39 +55,40 @@ radius = 80.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
 size = Vector2(14, 10)
 
-[node name="EnemyBase" type="CharacterBody2D"]
+[node name="EnemyBase" type="CharacterBody2D" unique_id=323369617]
 collision_layer = 4
+collision_mask = 9
 script = ExtResource("1_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=994383130]
 unique_name_in_owner = true
 position = Vector2(0, -5)
 sprite_frames = SubResource("SpriteFrames_placeholder")
 animation = &"idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=113190075]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=606069487]
 unique_name_in_owner = true
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1312700175]
 position = Vector2(0, -5)
 shape = SubResource("CircleShape2D_detection")
 
-[node name="AttackArea" type="Area2D" parent="."]
+[node name="AttackArea" type="Area2D" parent="." unique_id=524090372]
 unique_name_in_owner = true
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=106996169]
 position = Vector2(10, -5)
 shape = SubResource("RectangleShape2D_attack")
 
-[node name="EnemySounds" parent="." instance=ExtResource("9_sounds")]
+[node name="EnemySounds" parent="." unique_id=2080884080 instance=ExtResource("9_sounds")]
 unique_name_in_owner = true

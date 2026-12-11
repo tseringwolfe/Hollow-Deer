@@ -131,7 +131,6 @@ func _change_state(new_state: State) -> void:
 		State.ATTACK:
 			_has_struck = false
 			_play("attack")
-			_sprite.modulate = windup_tint
 			_play_windup_warning()
 			attack_started.emit()
 		State.HURT:
@@ -331,7 +330,7 @@ func _stop_windup_warning() -> void:
 
 
 func _flash_hurt() -> void:
-	_sprite.self_modulate = Color(2.0, 2.0, 2.0)
+	_sprite.self_modulate = Color.RED
 	create_tween().tween_property(_sprite, "self_modulate", Color.WHITE, 0.12)
 
 
