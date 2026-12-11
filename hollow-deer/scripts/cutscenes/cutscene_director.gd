@@ -95,6 +95,9 @@ func freeze(nodes: Array[Node]) -> void:
 	for node: Node in nodes:
 		if not is_instance_valid(node) or node in _frozen:
 			continue
+		# End any dash first, or it resumes on its own once physics turns back on.
+		if node.has_method("cancel_dash"):
+			node.cancel_dash()
 		node.set_physics_process(false)
 		if node is CharacterBody2D:
 			(node as CharacterBody2D).velocity = Vector2.ZERO
