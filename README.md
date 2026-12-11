@@ -7,6 +7,7 @@ Hollow Deer is a 2D dungeon combat platformer inspired by Hollow Knight where yo
 
 [Web-playable version of your game.](https://tseringwolfe.itch.io/hollow-deer)   
 [Proposal](https://docs.google.com/document/d/1q-i-ENYcR0PPbyV41pyZobtCOpHC2uwHk_ZpziRaCaI/edit?tab=t.0)  
+[Press kit](https://duran-suma.github.io/hollow-deer-press-kit/)  
 [Trailer](https://github.com/tseringwolfe/Hollow-Deer/releases/download/trailer/Hollow_Deer_Trailer.mp4)  
 ## Godot version
 4.7
@@ -61,6 +62,8 @@ I storyboarded the opening and ending (N01) and built how cutscenes play in the 
 
 ### Contributions Outside of Roles
 - [#69](https://github.com/tseringwolfe/Hollow-Deer/pull/69), [#80](https://github.com/tseringwolfe/Hollow-Deer/pull/80): tutorial damage no longer carries into Level 1 ([issue #62](https://github.com/tseringwolfe/Hollow-Deer/issues/62))
+- Made the game's trailer
+- Made the [press kit](https://duran-suma.github.io/hollow-deer-press-kit/) ([source](https://github.com/duran-suma/hollow-deer-press-kit)), with AI helping with the format and layout
 
 ### Competency Claim: Game Design Reasoning - Mastered
 
