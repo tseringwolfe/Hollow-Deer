@@ -13,6 +13,8 @@
 #
 # Needs the Godot 4.7 export templates (Editor > Manage Export Templates > Download).
 # Godot is found from $GODOT, or from "godot" / "godot4" on your PATH.
+# Zips are made with "zip" if it is installed. Otherwise, on Windows 10 and
+# later, the tar.exe that ships with Windows is used, so Git Bash needs nothing extra.
 set -uo pipefail
 
 EXPECTED_VERSION="4.7"
@@ -41,6 +43,29 @@ find_godot() {
 	done
 }
 
+# Prints the tool used to build the upload zips: "zip" if installed, otherwise
+# Windows' own tar.exe (bsdtar, which can write zip files). Git Bash's tar
+# can't write zips, so the Windows one is called by its full path.
+find_zipper() {
+	if command -v zip >/dev/null 2>&1; then echo "zip"; return; fi
+	local root="${SYSTEMROOT:-${WINDIR:-}}"
+	if [ -z "$root" ]; then return; fi
+	if command -v cygpath >/dev/null 2>&1; then root="$(cygpath -u "$root")"; fi
+	if [ -x "$root/System32/tar.exe" ]; then echo "$root/System32/tar.exe"; fi
+}
+
+# make_zip <folder> <zip file>
+# Zips the folder's contents, not the folder itself, so index.html sits at the
+# top of the archive where itch.io looks for it.
+make_zip() {
+	if [ "$ZIPPER" = "zip" ]; then
+		(cd "$1" && zip -qr "$2" .)
+	else
+		(cd "$1" && "$ZIPPER" --format=zip -cf "$2" -- *)
+	fi
+}
+
+ZIPPER="$(find_zipper)"
 GODOT_BIN="$(find_godot)"
 if [ -z "$GODOT_BIN" ]; then
 	echo "Godot not found. Set GODOT to your Godot $EXPECTED_VERSION executable."
@@ -115,17 +140,17 @@ export_one() {
 		FAILED=1
 		return
 	fi
-	# The handoff path uploads a zip, so a missing zip is a hard failure
+	# The handoff path uploads a zip, so a missing zip tool is a hard failure
 	# instead of a silent skip. Delete the old archive only after a new one
 	# is in hand.
-	if ! command -v zip >/dev/null 2>&1; then
-		echo "zip not installed. Install it or run this on a machine that has it; the release upload needs the archive."
+	if [ -z "$ZIPPER" ]; then
+		echo "No zip tool found. Install zip (on Windows 10 and later, the built-in tar.exe is used instead); the release upload needs the archive."
 		FAILED=1
 		return
 	fi
 	local new_zip="$BUILD_DIR/$zip_name.new"
 	rm -f "$new_zip"
-	if ! (cd "$out_dir" && zip -qr "$new_zip" .); then
+	if ! make_zip "$out_dir" "$new_zip"; then
 		echo "zip failed for $preset"
 		rm -f "$new_zip"
 		FAILED=1

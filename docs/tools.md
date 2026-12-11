@@ -87,6 +87,8 @@ Output:
 | `--debug` | Web | `build/web-debug/index.html` | `build/hollow-deer-web-debug.zip` |
 | `--debug` | Windows | `build/windows-debug/HollowDeer.exe` | `build/hollow-deer-windows-debug.zip` |
 
+Zips are made with `zip` if it is installed. Git Bash on Windows doesn't include `zip`, so there the script uses the `tar.exe` built into Windows 10 and later instead. Nothing extra to install.
+
 Debug builds land in a sibling folder so they never overwrite the release artifacts. Each build folder has a `BUILD_COMMIT.txt` with the commit and the build mode (release or debug). A `-dirty` suffix on the commit means the build included uncommitted changes. `build/` is ignored by Git.
 
 **To play the web build locally**, browsers won't run it straight from the file. Serve it instead:
