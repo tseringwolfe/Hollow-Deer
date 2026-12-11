@@ -18,9 +18,9 @@ config/icon="res://icon.svg"
 [autoload]
 
 SceneManager="*res://scripts/autoload/scene_manager.gd"
-CheckpointManager="*res://scripts/autoload/checkpoint_manager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 VFXManager="*uid://dsc3pamr73qk7"
+CheckpointManager="*res://scripts/autoload/checkpoint_manager.gd"
 PerfOverlay="*res://scenes/debug/perf_overlay.tscn"
 
 [debug]
@@ -108,6 +108,7 @@ run_stress_test={
 2d_physics/layer_1="world"
 2d_physics/layer_2="player"
 2d_physics/layer_3="enemies"
+2d_physics/layer_4="platforms"
 
 [physics]
 
