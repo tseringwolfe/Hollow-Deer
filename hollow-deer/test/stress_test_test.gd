@@ -66,6 +66,8 @@ func test_a_full_run_writes_one_row_per_stage() -> void:
 				.is_true()
 		assert_int(int(row["frames"])).is_greater(0)
 		assert_str(row["enemy_count"]).is_equal("2")
+		assert_bool(row["vsync"] == "none" or row["vsync"] in StressTest.VSYNC_NAMES) \
+			.override_failure_message("unknown vsync value '%s'" % row["vsync"]).is_true()
 	# The Wolf rows were measured in phase 3; the others had no Wolf.
 	assert_str(rows[2]["wolf_phase"]).is_equal("3")
 	assert_str(rows[4]["wolf_phase"]).is_equal("3")

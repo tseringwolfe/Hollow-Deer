@@ -17,12 +17,18 @@ const STAGES := {
 	&"combined": [&"enemies", &"wolf", &"vfx"],
 }
 const COLUMNS: Array[String] = [
-	"platform", "build", "stage", "frames", "avg_fps", "avg_frame_ms", "p95_frame_ms",
+	"platform", "build", "vsync", "stage", "frames", "avg_fps", "avg_frame_ms", "p95_frame_ms",
 	"p99_frame_ms", "worst_frame_ms", "avg_draw_calls", "max_nodes", "max_objects",
 	"wolf_phase", "enemy_count", "vfx_per_second", "stage_seconds",
 ]
-## Columns shown on screen: stage, then avg_fps to max_objects.
-const TABLE_COLUMNS: Array[int] = [2, 4, 5, 6, 7, 8, 9, 10, 11]
+## Columns shown in the on-screen table.
+const TABLE_COLUMNS: Array[String] = [
+	"stage", "avg_fps", "avg_frame_ms", "p95_frame_ms", "p99_frame_ms", "worst_frame_ms",
+	"avg_draw_calls", "max_nodes", "max_objects",
+]
+## DisplayServer.VSyncMode names, in enum order. With vsync on, frame times
+## mostly show the wait for the screen, not the game's own cost.
+const VSYNC_NAMES: Array[String] = ["off", "on", "adaptive", "mailbox"]
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const PlayerScript := preload("res://scripts/player.gd")
 const ENEMY_SCENES: Array[PackedScene] = [
@@ -224,7 +230,8 @@ func _summarize() -> PackedStringArray:
 	if &"wolf" in _parts() and wolf_phase < 3:
 		push_warning("[Stress] The Wolf never reached phase 3, so the %s row is not valid." % _stage_name())
 	return PackedStringArray([
-		OS.get_name(), "debug" if OS.is_debug_build() else "release", _stage_name(), str(frames.size()),
+		OS.get_name(), "debug" if OS.is_debug_build() else "release", _vsync_name(),
+		_stage_name(), str(frames.size()),
 		"%.1f" % (1000.0 / avg_ms if avg_ms > 0.0 else 0.0), "%.2f" % avg_ms,
 		"%.2f" % _percentile(frames, 0.95), "%.2f" % _percentile(frames, 0.99),
 		"%.2f" % _percentile(frames, 1.0), "%.1f" % (draw_calls / count),
@@ -260,10 +267,10 @@ func _finish() -> void:
 	var table := "[table=%d]" % TABLE_COLUMNS.size()
 	for line in lines:
 		for column in TABLE_COLUMNS:
-			table += "[cell padding=0,0,14,2]%s[/cell]" % line.split(",")[column]
+			table += "[cell padding=0,0,14,2]%s[/cell]" % line.split(",")[COLUMNS.find(column)]
 	_results.text = table + "[/table]"
 	_results.show()
-	_status.text = "Done. CSV: %s" % ProjectSettings.globalize_path(log_path)
+	_status.text = "Done (vsync %s). CSV: %s" % [_vsync_name(), ProjectSettings.globalize_path(log_path)]
 	if not PerfOverlay.visible:
 		PerfOverlay.toggle()
 	finished.emit()
@@ -275,3 +282,10 @@ func _parts() -> Array:
 
 func _stage_name() -> StringName:
 	return STAGES.keys()[_stage_index]
+
+
+## Headless runs (the tests) report vsync on, but there is no screen to wait for.
+func _vsync_name() -> String:
+	if DisplayServer.get_name() == "headless":
+		return "none"
+	return VSYNC_NAMES[DisplayServer.window_get_vsync_mode()]
