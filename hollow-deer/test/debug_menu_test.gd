@@ -12,9 +12,10 @@ func _wait_physics_frames(count: int) -> void:
 
 func test_warp_list_starts_with_the_play_order() -> void:
 	var scenes := DebugMenu.find_warp_scenes()
-	assert_array(scenes.slice(0, 5)).contains_exactly([
+	assert_array(scenes.slice(0, 6)).contains_exactly([
 		"res://scenes/ui/title_screen.tscn",
 		"res://scenes/cutscenes/opening.tscn",
+		"res://scenes/levels/tutorial.tscn",
 		"res://scenes/levels/level_1.tscn",
 		"res://scenes/levels/level_2.tscn",
 		"res://scenes/cutscenes/ending.tscn",

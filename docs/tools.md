@@ -100,7 +100,7 @@ Then open <http://localhost:8000>.
 **Settings are in `hollow-deer/export_presets.cfg`:**
 
 - The web build is single-threaded, so it runs on itch.io and GitHub Pages without special server headers.
-- Tests and the gdUnit4 plugin are left out of both builds.
+- Tests and the gdUnit4 plugin are left out of the Windows build. The Web preset includes them (about 1 MB extra).
 
 ## Release checklist
 

@@ -23,6 +23,7 @@ const WARP_FOLDERS: Array[String] = ["res://scenes/ui", "res://scenes/cutscenes"
 const WARP_ORDER: Array[String] = [
 	"res://scenes/ui/title_screen.tscn",
 	"res://scenes/cutscenes/opening.tscn",
+	"res://scenes/levels/tutorial.tscn",
 	"res://scenes/levels/level_1.tscn",
 	"res://scenes/levels/level_2.tscn",
 	"res://scenes/cutscenes/ending.tscn",
@@ -33,6 +34,10 @@ const WARP_SKIP: Array[String] = [
 	"res://scenes/cutscenes/cutscene_player.tscn",
 	"res://scenes/ui/hud.tscn",
 	"res://scenes/ui/boss_health_bar.tscn",
+	"res://scenes/ui/credits_panel.tscn",
+	"res://scenes/ui/low_health_glow.tscn",
+	"res://scenes/ui/tutorial_prompt.tscn",
+	"res://scenes/ui/bounce_demo.tscn",
 ]
 
 var god_mode: bool = false
