@@ -74,6 +74,9 @@ var _can_air_dash := true #we have a one-air-dash limit
 var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 @onready var animated_sprite := $AnimatedSprite2D
 
+@onready var _pickup_prompt: TutorialPrompt = $PickupPrompt
+var _pickup_message_timer: Tween
+
 var _wall_jump_lockout := 0.0
 var _wall_cling_time := 0.0
 var _coyote_left := 0.0
@@ -531,3 +534,17 @@ func _update_attack_aim() -> void:
 # Kept separate so headless tests can supply a cursor without an OS window.
 func _attack_mouse_position() -> Vector2:
 	return get_global_mouse_position()
+
+# show ammo full or health full msg to player
+func show_pickup_message(message: String) -> void:
+	if _pickup_message_timer:
+		_pickup_message_timer.kill()
+
+	_pickup_prompt.show_text(message)
+	_pickup_message_timer = create_tween()
+	_pickup_message_timer.tween_interval(1.5)
+	_pickup_message_timer.tween_callback(_pickup_prompt.hide_text)
+
+
+func is_ammo_full() -> bool:
+	return %Gun.visible and %Gun.get_ammo() >= %Gun.max_ammo

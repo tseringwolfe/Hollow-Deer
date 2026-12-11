@@ -13,6 +13,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if heal_amount <= 0: #require heal_amount > 0 before healing or consuming the potion
 		return
 	if body.health >= body.max_health: #leave the potion for later
+		body.show_pickup_message("Health is full")
 		return
 	body.heal(heal_amount)
 	AudioManager.play_sfx(PICKUP_SOUND, global_position) #play the sound (keeps playing after the potion is gone)
