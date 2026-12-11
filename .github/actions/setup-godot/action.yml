@@ -1,0 +1,68 @@
+# Installs one exact Godot editor build on a Linux runner and puts a `godot`
+# command on PATH. All three CI jobs use this, so there is only one place that
+# decides where Godot comes from.
+#
+# The binary comes from the official godotengine/godot GitHub release and is
+# checked against that release's SHA512-SUMS.txt. It is cached by version, so
+# only the first run for a new version downloads it (about 78 MB).
+name: Set up Godot
+description: Download, verify, cache, and add to PATH the official Godot Linux editor.
+
+inputs:
+  version:
+    description: Godot version number, for example 4.7.2
+    required: true
+  status:
+    description: Release status, for example stable or rc1
+    required: false
+    default: stable
+
+runs:
+  using: composite
+  steps:
+    # Restore the editor from the cache if this exact version was downloaded before.
+    - name: Restore cached Godot editor
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/godot/${{ inputs.version }}-${{ inputs.status }}
+        key: godot-editor-${{ runner.os }}-${{ inputs.version }}-${{ inputs.status }}-linux.x86_64
+
+    # On a cache miss, download the zip and its checksum file from the release,
+    # refuse to continue if the checksum is wrong, then unpack.
+    - name: Download Godot ${{ inputs.version }}-${{ inputs.status }}
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        TAG: ${{ inputs.version }}-${{ inputs.status }}
+      run: |
+        zip="Godot_v${TAG}_linux.x86_64.zip"
+        url="https://github.com/godotengine/godot/releases/download/${TAG}"
+        dest="$HOME/godot/${TAG}"
+        work="$(mktemp -d)"
+        cd "$work"
+        curl -fsSL --retry 3 -o "$zip" "$url/$zip"
+        curl -fsSL --retry 3 -o SHA512-SUMS.txt "$url/SHA512-SUMS.txt"
+        sha512sum --check --ignore-missing --strict SHA512-SUMS.txt
+        mkdir -p "$dest"
+        unzip -q "$zip" -d "$dest"
+        mv "$dest/Godot_v${TAG}_linux.x86_64" "$dest/godot"
+        chmod +x "$dest/godot"
+        rm -rf "$work"
+
+    # Put `godot` on PATH for later steps, and make sure it reports the
+    # version we asked for. A different version would import and export
+    # differently from the team's editors.
+    - name: Add Godot to PATH
+      shell: bash
+      env:
+        TAG: ${{ inputs.version }}-${{ inputs.status }}
+        EXPECTED: ${{ inputs.version }}.${{ inputs.status }}
+      run: |
+        echo "$HOME/godot/${TAG}" >> "$GITHUB_PATH"
+        actual="$("$HOME/godot/${TAG}/godot" --headless --version)"
+        echo "Godot reports version: $actual"
+        case "$actual" in
+          "$EXPECTED".*) ;;
+          *) echo "::error::Expected Godot $EXPECTED but got $actual"; exit 1 ;;
+        esac

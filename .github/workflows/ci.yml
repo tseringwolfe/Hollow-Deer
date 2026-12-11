@@ -1,0 +1,314 @@
+# Hollow Deer CI
+#
+# Runs on every pull request and on every push to main. Three jobs run in order,
+# and each starts only if the one before it passed:
+#
+#   1. import-check  Imports the project headless, loads every scene and
+#                    script, and fails on broken references or script errors,
+#                    which Godot itself often exits 0 on.
+#   2. tests         Runs the gdUnit4 suite in hollow-deer/test.
+#   3. web-export    Exports the "Web" preset and uploads the playable build.
+#
+# Godot version: change GODOT_VERSION / GODOT_STATUS below. Every job uses
+# that exact editor build and matching export templates, because mismatched
+# templates break exports.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only token: CI only reads the repo and uploads artifacts. No secrets.
+permissions:
+  contents: read
+
+# All runs for one PR share a group, so a new commit on the PR cancels that
+# PR's older, still-running CI run. A push to main gets a group of its own
+# (its commit SHA), so main runs are never cancelled or replaced by a later push.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_STATUS: stable
+
+# Explicit "shell: bash" runs every step with "set -eo pipefail", so a command
+# that fails before a "| tee" still fails the step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Import check
+  # ---------------------------------------------------------------------------
+  import-check:
+    name: Import check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      # Official Godot Linux editor, checksum-verified and cached by version.
+      # See .github/actions/setup-godot/action.yml.
+      - name: Install Godot
+        uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          status: ${{ env.GODOT_STATUS }}
+
+      # Imported textures/audio live in .godot/imported (gitignored). Reusing
+      # them skips re-importing unchanged assets. The key changes whenever any
+      # file under hollow-deer/assets/ changes; restore-keys then falls back to
+      # the newest older cache, and Godot only re-imports what changed.
+      # This job is the only one that saves the cache; the others only read it.
+      - name: Restore imported-assets cache
+        uses: actions/cache@v6
+        with:
+          path: hollow-deer/.godot/imported
+          key: godot-imported-${{ env.GODOT_VERSION }}-${{ hashFiles('hollow-deer/assets/**') }}
+          restore-keys: godot-imported-${{ env.GODOT_VERSION }}-
+
+      # Scan and import the whole project. Output goes to the job log and to
+      # import.log for the log check.
+      - name: Import the project
+        timeout-minutes: 10
+        run: godot --headless --path hollow-deer --import 2>&1 | tee import.log
+
+      # --import never opens scenes or scripts, so on its own it misses a scene
+      # that points at a missing script, or a script with a syntax error.
+      # (Tested: both import with exit 0 and a clean log.) Loading every file
+      # once makes Godot resolve each reference and print what's broken.
+      - name: Load every scene, resource, and script
+        timeout-minutes: 5
+        run: |
+          godot --headless --path hollow-deer --script "$GITHUB_WORKSPACE/tools/ci/load_all_resources.gd" \
+            2>&1 | tee load.log
+
+      # Godot can exit 0 even when a scene points at a missing script, so read
+      # the logs. Matching lines are printed and added as error annotations.
+      - name: Check the logs for errors
+        run: |
+          status=0
+          bash tools/ci/check_godot_log.sh import.log || status=1
+          bash tools/ci/check_godot_log.sh load.log || status=1
+          exit "$status"
+
+  # ---------------------------------------------------------------------------
+  # 2. Unit tests (gdUnit4 6.2.0, already committed in hollow-deer/addons)
+  # ---------------------------------------------------------------------------
+  tests:
+    name: Unit tests
+    needs: import-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install Godot
+        uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          status: ${{ env.GODOT_STATUS }}
+
+      # Same cache as import-check, read-only.
+      - name: Restore imported-assets cache
+        uses: actions/cache/restore@v6
+        with:
+          path: hollow-deer/.godot/imported
+          key: godot-imported-${{ env.GODOT_VERSION }}-${{ hashFiles('hollow-deer/assets/**') }}
+          restore-keys: godot-imported-${{ env.GODOT_VERSION }}-
+
+      # Each job runs on a fresh machine, so import again. With the cache this
+      # only rebuilds the class and UID caches the tests need.
+      - name: Import the project
+        timeout-minutes: 10
+        run: godot --headless --path hollow-deer --import
+
+      # tools/ci/run_tests.sh runs each suite in hollow-deer/test through
+      # gdUnit4's own runtest.sh, one Godot process per suite. Some tests
+      # leave state behind (player.gd's static _carried_health), so in one
+      # shared process the results depended on file order, which differs
+      # between Windows and Linux. The script passes runtest.sh:
+      #   --headless            no window or GPU needed on the CI machine
+      #   --ignoreHeadlessMode  gdUnit4 6.x refuses to run headless without it.
+      #                         Our tests set input state directly
+      #                         (Input.action_press, simulate_action_press),
+      #                         so they don't need real window events. The full
+      #                         suite gives the same results headless and
+      #                         windowed, so xvfb isn't needed.
+      #   -c                    keep going after a failure, so the report
+      #                         lists every failing test, not only the first
+      #   -i <suite:test>       skip one test; one per line of
+      #                         tools/ci/known_failing_tests.txt
+      # Each suite's log is a collapsible group; failed tests become error
+      # annotations. Developers run the same script locally.
+      - name: Run gdUnit4 tests
+        timeout-minutes: 15
+        run: bash tools/ci/run_tests.sh "$(command -v godot)"
+
+      # Upload the HTML/XML report even when tests fail (but not when the run
+      # was cancelled). Download it from the run's Summary page.
+      - name: Upload test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: hollow-deer/reports/
+          retention-days: 7
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # 3. Web export
+  # ---------------------------------------------------------------------------
+  web-export:
+    name: Web export
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install Godot
+        uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          status: ${{ env.GODOT_STATUS }}
+
+      - name: Restore imported-assets cache
+        uses: actions/cache/restore@v6
+        with:
+          path: hollow-deer/.godot/imported
+          key: godot-imported-${{ env.GODOT_VERSION }}-${{ hashFiles('hollow-deer/assets/**') }}
+          restore-keys: godot-imported-${{ env.GODOT_VERSION }}-
+
+      # Export templates for this exact Godot version, cached by version.
+      # This is the folder Godot looks in: export_templates/<version>.<status>
+      # Restore and save are separate steps so the cache is saved right after
+      # the download, even if the export later fails.
+      - name: Restore cached export templates
+        id: templates-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_STATUS }}
+          key: godot-templates-web-${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}
+
+      # On a cache miss: download the official templates (.tpz, about 1.3 GB,
+      # every platform), verify the checksum, and keep only the web templates
+      # and version.txt. That keeps the cache small; add more patterns here if
+      # we ever export to another platform.
+      - name: Install export templates
+        if: steps.templates-cache.outputs.cache-hit != 'true'
+        run: |
+          tag="${GODOT_VERSION}-${GODOT_STATUS}"
+          tpz="Godot_v${tag}_export_templates.tpz"
+          url="https://github.com/godotengine/godot/releases/download/${tag}"
+          dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}"
+          work="$(mktemp -d)"
+          cd "$work"
+          curl -fsSL --retry 3 -o "$tpz" "$url/$tpz"
+          curl -fsSL --retry 3 -o SHA512-SUMS.txt "$url/SHA512-SUMS.txt"
+          sha512sum --check --ignore-missing --strict SHA512-SUMS.txt
+          mkdir -p "$dir"
+          unzip -q -j "$tpz" 'templates/web_*' 'templates/version.txt' -d "$dir"
+          rm -rf "$work"
+          # Godot refuses templates whose version.txt doesn't match the editor.
+          test "$(cat "$dir/version.txt")" = "${GODOT_VERSION}.${GODOT_STATUS}"
+          ls -la "$dir"
+
+      - name: Save export templates to the cache
+        if: steps.templates-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_STATUS }}
+          key: godot-templates-web-${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}
+
+      - name: Import the project
+        timeout-minutes: 10
+        run: godot --headless --path hollow-deer --import
+
+      # The output path is relative to the project folder, so this writes
+      # hollow-deer/build/web/ (gitignored). It matches the preset's
+      # export_path, so local exports land in the same place.
+      #
+      # Known Godot 4.7.2 crash: after the export has finished and every file
+      # is written, Godot segfaults while shutting down, and its crash handler
+      # exits with 134 (SIGABRT). On PR #85 this happened with --headless and
+      # under xvfb, with and without the gdUnit4 editor plugin, and for
+      # --export-pack too. The trigger is packing addons/gdUnit4 into the game:
+      # the Web preset exports "all_resources", and with
+      # exclude_filter="addons/gdUnit4/*" Godot exits 0.
+      # So exit 134 is accepted only when the log shows the export finished
+      # ("[ DONE ] savepack") and has no "ERROR:" lines. The next steps check
+      # the log and the files. Any other non-zero exit fails here.
+      # Drop the 134 case once the preset excludes addons/gdUnit4/*.
+      - name: Export the Web build
+        timeout-minutes: 10
+        env:
+          # If Godot aborts inside glibc, glibc writes the reason to /dev/tty,
+          # which CI doesn't have. This sends it to the log instead.
+          LIBC_FATAL_STDERR_: "1"
+        run: |
+          mkdir -p hollow-deer/build/web
+          set +e
+          godot --headless --path hollow-deer --export-release "Web" build/web/index.html 2>&1 | tee export.log
+          code=${PIPESTATUS[0]}
+          set -e
+          clean_log="$(sed 's/\x1b\[[0-9;]*[A-Za-z]//g' export.log)"
+          if [ "$code" -eq 134 ] \
+              && grep -q '\[ DONE \] savepack' <<< "$clean_log" \
+              && ! grep -q 'ERROR:' <<< "$clean_log"; then
+            echo "::warning title=Godot crashed after exporting::Godot exited with 134 while shutting down, after a complete export (known Godot 4.7.2 crash, see ci.yml). The next steps check the build."
+            exit 0
+          fi
+          exit "$code"
+
+      # Only after a failure: show what the export did write, for debugging.
+      - name: List the build folder
+        if: failure()
+        run: ls -la hollow-deer/build/web || true
+
+      # Same log check as import-check. Exporting loads every resource, so it
+      # catches broken references the import scan doesn't touch.
+      - name: Check the export log for errors
+        run: bash tools/ci/check_godot_log.sh export.log
+
+      # Every file the page needs is there and not empty, the engine is the
+      # official template's engine byte for byte, and the game data starts
+      # with Godot's pack header. This proves the export is complete even
+      # when Godot crashed on the way out.
+      - name: Check the build is complete
+        run: |
+          web=hollow-deer/build/web
+          ls -la "$web"
+          for f in index.html index.js index.pck index.wasm; do
+            test -s "$web/$f" || { echo "::error::Missing or empty build/web/$f"; exit 1; }
+          done
+          # The Web preset has threads and extensions off, so Godot uses this template.
+          template="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}/web_nothreads_release.zip"
+          unzip -p "$template" godot.wasm | cmp - "$web/index.wasm" \
+            || { echo "::error::index.wasm doesn't match the export template"; exit 1; }
+          test "$(head -c 4 "$web/index.pck")" = "GDPC" \
+            || { echo "::error::index.pck doesn't start with Godot's pack header"; exit 1; }
+          echo "Build is complete."
+
+      # Name the artifact after the commit the PR shows (on a PR, github.sha
+      # is GitHub's temporary merge commit, which nobody recognizes).
+      - name: Work out the short commit SHA
+        id: sha
+        env:
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "short=${SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the Web build
+        uses: actions/upload-artifact@v7
+        with:
+          name: hollow-deer-web-${{ steps.sha.outputs.short }}
+          path: hollow-deer/build/web/
+          retention-days: 7
+          if-no-files-found: error

@@ -1,5 +1,7 @@
 # Hollow Deer
 
+[![CI](https://github.com/tseringwolfe/Hollow-Deer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tseringwolfe/Hollow-Deer/actions/workflows/ci.yml?query=branch%3Amain)
+
 A 2D dungeon platformer where a deer fights its way through a wolf's dungeon to get back its stolen antlers.
 
 ## Godot version
