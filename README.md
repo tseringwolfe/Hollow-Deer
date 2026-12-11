@@ -46,7 +46,39 @@ Duran Suma
 Tsering Wolfe
 Gabriel Venezia
 Nithya Sunku
-Vivian Truong
+
+## Vivian Truong
+### Main Role: Technical Artist  
+As a technical artist, my role was to bridge the gap between the code of the game and its visuals. While other members of my team set up core aspects of the game through code, I worked mostly on the visual aspect of the game, including: 
+- Finding free assets, creating assets, and animating
+  - [#15](https://github.com/tseringwolfe/Hollow-Deer/pull/15): Uploaded tileset
+  - [#58](https://github.com/tseringwolfe/Hollow-Deer/pull/58): Created player spritesheet and added animations
+  - [#15](https://github.com/tseringwolfe/Hollow-Deer/pull/15), [#23](https://github.com/tseringwolfe/Hollow-Deer/pull/23): Created slime spritesheet and connected slime animations
+  - [#53](https://github.com/tseringwolfe/Hollow-Deer/pull/53):Created rat spritesheet and connected rat animations
+  - [#56](https://github.com/tseringwolfe/Hollow-Deer/pull/56): Created wolf spritesheet and connected wolf animations
+  - [#61](https://github.com/tseringwolfe/Hollow-Deer/pull/61): Illustrated cutscene art
+- Setting up tilesets and re-tiling levels
+  - [#72](https://github.com/tseringwolfe/Hollow-Deer/pull/72): Configured parallax background
+  - [#77](https://github.com/tseringwolfe/Hollow-Deer/pull/77): Set up tilemap with collisions and completely re-tiled all levels, including the tutorial
+- Creating and organizing VFX effects
+  - [#18](https://github.com/tseringwolfe/Hollow-Deer/pull/18): Set up VFXManager for organization of VFX effects
+  - [#18](https://github.com/tseringwolfe/Hollow-Deer/pull/18), [#24](https://github.com/tseringwolfe/Hollow-Deer/pull/24): Created dash smoke animation
+  - [#42](https://github.com/tseringwolfe/Hollow-Deer/pull/42): Created particle effects for landing, wall jump, death
+ 
+### Sub-Role: Player Onboarding and Tutorial Design
+As part of this role, I sought to understand which parts of the game were most confusing for new players in order to adjust the tutorial to their needs.
+- [#78](https://github.com/tseringwolfe/Hollow-Deer/pull/78): Gathered player feedback, including major points of confusion in the game
+- [#88](https://github.com/tseringwolfe/Hollow-Deer/pull/88): Adjusted tutorial instructions based on feedback; Added additional tutorial instructions and tutorial area for "panning screen" feature, which was not previously introduced.
+
+### Contributions Outside of Roles
+- [#87](https://github.com/tseringwolfe/Hollow-Deer/pull/87): Adjusted level design by preventing bypassing encounter-based barriers
+
+### Joint Contributions
+Since my role affected all parts of the game, many of my contributions were developed alongside or were dependent on other roles. Some examples are listed below:
+- The cutscene was a joint effort between Nithya, Tsering, and I. Nithya set up the cutscene in the Scene and Filesystem, Tsering adjusted its position in the game and added music, and I created the illustrations for it.
+- All enemies were developed jointly with Gabe, as he created the scripts for their actions and used placeholders while I developed their assets. Furthermore, we had to be communicative about which animations were needed so that he could code them in, and I could illustrate or find assets for them.
+- Levels were developed jointly with almost all team members, as we tweaked level design when necessary. Furthermore, I used the existing level designs of other members as a general guide for re-tiling the levels.
+
 
 ## Bhavya Paleru
 ### Main Role: User Interface and Input
