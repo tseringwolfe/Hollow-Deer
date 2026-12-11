@@ -24,7 +24,11 @@ Hollow Deer is a 2D dungeon combat platformer inspired by Hollow Knight where yo
   | Skip tutorial | Hold E |
   | Pause / skip cutscene | Esc |
 
-Once you finish the opening cutscene, there is a tutorial level that shows you how to play the game. You move through the levels, fighting enemies and platforming, in order to reach the boss fight against a big bad wolf who stole your antlers. 
+Once you finish the opening cutscene, there is a tutorial level that shows you how to play the game. You move through the levels, fighting enemies and platforming, in order to reach the boss fight against a big bad wolf who stole your antlers. After completing a level, you stand a trapdoor which transports you to the next level.
+
+In combat, prioritize using your melee and gun to fight. A gun will drop in level 1 at a 25% chance when killing enemies, then ammo drops from enemies as well. 
+
+After defeating the boss, walk over the fallen antlers to begin ending cutscene. After cutscene, game loads you back into title screen.
 
 # External Code, Ideas, and Structure #
 - Some ChatGPT and Claude usage was used according to some team members and should be disclosed in each PR (and competency claim) that involved AI usage.
