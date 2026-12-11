@@ -12,9 +12,14 @@ extends CutsceneStep
 
 
 func run(director: CutsceneDirector) -> void:
-	if not frozen:
-		director.unfreeze_all()
-		return
+	var nodes := _selected(director)
+	if frozen:
+		director.freeze(nodes)
+	else:
+		director.unfreeze(nodes)
+
+
+func _selected(director: CutsceneDirector) -> Array[Node]:
 	var nodes: Array[Node] = []
 	if include_player and director.get_player() != null:
 		nodes.append(director.get_player())
@@ -26,4 +31,4 @@ func run(director: CutsceneDirector) -> void:
 		if node is CharacterBody2D:
 			nodes.append(node)
 		nodes.append_array(node.find_children("*", "CharacterBody2D", true, false))
-	director.freeze(nodes)
+	return nodes

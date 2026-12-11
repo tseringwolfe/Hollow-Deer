@@ -37,7 +37,8 @@ func _on_body_entered(_body: Node2D) -> void:
 	if once_per_run and _played.has(key):
 		return
 	_played[key] = true
-	set_deferred("monitoring", false)
+	if once_per_run:
+		set_deferred("monitoring", false)
 	director.play()
 
 

@@ -24,7 +24,7 @@ func run(director: CutsceneDirector) -> void:
 	node.connect(signal_name, callback, CONNECT_ONE_SHOT)
 	var elapsed := 0.0
 	while not state.fired and is_instance_valid(node):
-		if timeout > 0.0 and elapsed >= timeout:
+		if timeout > 0.0 and elapsed >= director.scaled(timeout):
 			push_warning("WaitForSignalStep: timed out waiting for %s.%s" % [source, signal_name])
 			break
 		await director.get_tree().process_frame

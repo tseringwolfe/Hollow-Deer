@@ -10,11 +10,12 @@ func run(director: CutsceneDirector) -> void:
 	var cam := director.get_viewport().get_camera_2d()
 	if cam == null:
 		return
+	var base := cam.offset
 	var tween := director.create_tween()
 	var shakes := maxi(int(duration / 0.05), 1)
 	for i: int in shakes:
 		var fade := 1.0 - float(i) / shakes
 		var jolt := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * fade
-		tween.tween_property(cam, "offset", jolt, director.scaled(0.05))
-	tween.tween_property(cam, "offset", Vector2.ZERO, director.scaled(0.05))
+		tween.tween_property(cam, "offset", base + jolt, director.scaled(0.05))
+	tween.tween_property(cam, "offset", base, director.scaled(0.05))
 	await tween.finished

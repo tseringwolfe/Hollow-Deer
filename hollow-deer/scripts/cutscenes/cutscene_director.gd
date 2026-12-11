@@ -101,6 +101,15 @@ func freeze(nodes: Array[Node]) -> void:
 		_frozen.append(node)
 
 
+## Restarts only these actors; anything else stays frozen.
+func unfreeze(nodes: Array[Node]) -> void:
+	for node: Node in nodes:
+		if node in _frozen:
+			if is_instance_valid(node):
+				node.set_physics_process(true)
+			_frozen.erase(node)
+
+
 func unfreeze_all() -> void:
 	for node: Node in _frozen:
 		if is_instance_valid(node):

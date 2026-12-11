@@ -12,6 +12,15 @@ func run(director: CutsceneDirector) -> void:
 	if sound == null:
 		return
 	var node := director.resolve(at) as Node2D if not at.is_empty() else null
-	var pos := node.global_position if node != null \
-			else director.get_viewport().get_camera_2d().get_screen_center_position()
+	if not at.is_empty() and node == null:
+		push_warning("PlaySoundStep: no Node2D at %s, using screen centre" % at)
+	var pos: Vector2
+	if node != null:
+		pos = node.global_position
+	else:
+		var cam := director.get_viewport().get_camera_2d()
+		if cam == null:
+			push_warning("PlaySoundStep: no camera to place the sound")
+			return
+		pos = cam.get_screen_center_position()
 	AudioManager.play_sfx(sound, pos, 400.0, volume_db)

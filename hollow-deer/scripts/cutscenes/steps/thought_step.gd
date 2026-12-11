@@ -14,6 +14,8 @@ func run(director: CutsceneDirector) -> void:
 	if who == null:
 		push_warning("ThoughtStep: no speaker at %s" % speaker)
 		return
-	ThoughtBubble.show_on(who, text, director.scaled(duration), offset)
-	# The bubble fades in for 0.25 s and out for 0.4 s around its duration.
-	await director.wait(duration + 0.65)
+	var bubble := ThoughtBubble.show_on(who, text, director.scaled(duration), offset,
+			false, director.scaled(1.0))
+	# Done when the bubble has faded out and freed itself.
+	if is_instance_valid(bubble) and bubble.is_inside_tree():
+		await bubble.tree_exited
